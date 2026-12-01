@@ -1,0 +1,165 @@
+# Tools for the two worked examples. Input data are supplied separately.
+make_long <- function(Y, x, ids = seq_len(nrow(Y))) {
+  stopifnot(is.matrix(Y), nrow(Y)==length(x), nrow(Y)==length(ids),
+            !anyDuplicated(ids), !is.null(colnames(Y)), !anyDuplicated(colnames(Y)),
+            !anyNA(Y), all(Y %in% 0:1), !anyNA(x))
+  n <- nrow(Y); p <- ncol(Y)
+  data.frame(value=as.vector(Y), trait=factor(rep(sprintf('i%02d',seq_len(p)),each=n)),
+             unit=factor(rep(seq_len(n),times=p)), x=rep(x,times=p))
+}
+
+make_priors <- function(d, fixed_sd = NULL, loading_sd = .75, predictor=TRUE) {
+  X <- model.matrix(if(predictor) ~ 0 + trait + trait:x else ~0 + trait, data=d)
+  if (is.null(fixed_sd)) return(data.frame(prior=sprintf('normal(0,%s)',loading_sd),class='ranef',coef='unit'))
+  data.frame(prior=c(rep(sprintf('normal(0,%s)',fixed_sd),ncol(X)),sprintf('normal(0,%s)',loading_sd)),
+             class=c(rep('fixef',ncol(X)),'ranef'),coef=c(colnames(X),'unit'))
+}
+
+fit_glmmtmb <- function(d, q, fixed_sd=NULL, loading_sd=.75, seeds=c(101L,202L,303L,404L,505L,606L), predictor=TRUE) {
+  stopifnot(requireNamespace('glmmTMB',quietly=TRUE))
+  priors <- make_priors(d,fixed_sd,loading_sd,predictor); results <- vector('list',length(seeds)); anchor <- NULL
+  formula <- if(predictor) value~0+trait+trait:x+rr(0+trait|unit,d=q) else value~0+trait+rr(0+trait|unit,d=q)
+  template <- glmmTMB::glmmTMB(formula,data=d,family=binomial('probit'),priors=priors,doFit=FALSE)$parameters
+  for (j in seq_along(seeds)) {
+    set.seed(seeds[j]); warns <- character(); start <- NULL
+    if (j > 1L) {
+      b <- if(is.null(anchor)) template$beta else anchor$fit$par[names(anchor$fit$par)=='beta']
+      th <- if(is.null(anchor)) template$theta else anchor$fit$par[names(anchor$fit$par)=='theta']
+      start <- list(beta=unname(b+rnorm(length(b),0,.15)),theta=unname(th+rnorm(length(th),0,.15)))
+    }
+    fit <- tryCatch(withCallingHandlers(glmmTMB::glmmTMB(formula,
+      data=d, family=binomial('probit'),priors=priors,start=start,
+      control=glmmTMB::glmmTMBControl(optCtrl=list(iter.max=3000L,eval.max=6000L,rel.tol=1e-11))),
+      warning=function(w){warns<<-c(warns,conditionMessage(w));invokeRestart('muffleWarning')}),error=identity)
+    if (inherits(fit,'error')) { results[[j]]<-list(seed=seeds[j],qualified=FALSE,error=conditionMessage(fit),warnings=warns); next }
+    gradient <- tryCatch(max(abs(fit$obj$gr(fit$fit$par))),error=function(e)NA_real_)
+    severe <- any(grepl('false convergence|non-positive-definite|NaN|NA/NaN|failed|Hessian|convergence problem',warns,ignore.case=TRUE))
+    qualified <- fit$fit$convergence==0L && isTRUE(fit$sdr$pdHess) && is.finite(gradient) && gradient<=.001 && !severe
+    if (is.null(anchor) && all(is.finite(fit$fit$par))) anchor <- fit
+    results[[j]]<-list(seed=seeds[j],qualified=qualified,objective=fit$fit$objective,gradient=gradient,pd=isTRUE(fit$sdr$pdHess),warnings=warns,fit=fit)
+  }
+  valid<-which(vapply(results,function(z)isTRUE(z$qualified),logical(1)))
+  if(!length(valid)) return(list(selected=NULL,attempts=results))
+  best<-valid[which.min(vapply(results[valid],function(z)z$objective,numeric(1)))]
+  list(selected=results[[best]]$fit,attempts=results)
+}
+
+latent_cor_glmmtmb <- function(fit) {
+  S<-as.matrix(glmmTMB::VarCorr(fit)$cond$unit)
+  R<-S/outer(sqrt(diag(S)+1),sqrt(diag(S)+1));diag(R)<-1;R
+}
+
+# Joint and conditional coding probabilities at a specified predictor value.
+# For probit responses, integrating over the normal latent variables yields a
+# bivariate normal distribution for a selected pair of latent responses.
+pair_probabilities <- function(fit, s, t, x=0, predictor=TRUE) {
+  S<-as.matrix(glmmTMB::VarCorr(fit)$cond$unit);beta<-glmmTMB::fixef(fit)$cond
+  n<-nrow(S); expected<-paste0('trait',sprintf('i%02d',seq_len(n)))
+  expected_beta<-if(predictor)c(expected,paste0(expected,':x')) else expected
+  stopifnot(s!=t,s>=1,t>=1,s<=n,t<=n,length(beta)==length(expected_beta),
+            identical(names(beta),expected_beta))
+  eta<-if(predictor)unname(beta[seq_len(n)]+x*beta[n+seq_len(n)]) else unname(beta); v<-sqrt(diag(S)+1)
+  rho<-S[s,t]/(v[s]*v[t]);stopifnot(abs(rho)<1)
+  a<-eta[s]/v[s];b<-eta[t]/v[t]
+  joint<-integrate(function(z) dnorm(z)*pnorm((b+rho*z)/sqrt(1-rho^2)),lower=-a,upper=Inf,rel.tol=1e-10)$value
+  ps<-pnorm(a);pt<-pnorm(b)
+  if(!is.finite(ps) || ps<=0 || ps>=1) stop('Conditioning probability is zero or numerically one; conditional probabilities are unavailable.')
+  setNames(unname(c(ps,pt,joint,joint/ps,(pt-joint)/(1-ps))),c('item_s','item_t','joint','t_given_s','t_given_not_s'))
+}
+
+read_food <- function(path) {
+  a<-readRDS(path);stopifnot(all(c('Y','X','year') %in% names(a)),nrow(a$Y)==227L,ncol(a$Y)==11L,
+                            all(abs(a$X$year_dec-(a$year-2018)/10)<1e-10))
+  if(!is.null(rownames(a$Y))) stopifnot(!anyDuplicated(rownames(a$Y)))
+  if(!is.null(rownames(a$Y)) && !is.null(names(a$year))) stopifnot(identical(rownames(a$Y),names(a$year)))
+  list(Y=a$Y,x=a$X$year_dec,ids=seq_len(nrow(a$Y)),name=colnames(a$Y))
+}
+
+read_wash <- function(outcomes_path,inclusion_path) {
+  a<-read.csv(outcomes_path,check.names=FALSE,stringsAsFactors=FALSE)
+  b<-read.csv(inclusion_path,check.names=FALSE,stringsAsFactors=FALSE)
+  stopifnot(!anyDuplicated(a$record_id),!anyDuplicated(b$record_id),setequal(a$record_id,b$record_id))
+  b<-b[match(a$record_id,b$record_id),,drop=FALSE];stopifnot(identical(a$record_id,b$record_id),all(b$gesi %in% 0:1))
+  Y<-as.matrix(a[,setdiff(names(a),c('record_id','source_publication_ids')),drop=FALSE]);stopifnot(!anyNA(Y),all(Y %in% 0:1))
+  Y<-Y[,colSums(Y)>=10,drop=FALSE];stopifnot(nrow(Y)==463L,ncol(Y)==21L)
+  list(Y=Y,x=b$gesi,ids=seq_len(nrow(Y)),name=colnames(Y))
+}
+
+fit_gllvm_comparison <- function(a,q,link='probit') {
+  stopifnot(requireNamespace('gllvm',quietly=TRUE));warnings<-character()
+  fit<-withCallingHandlers(gllvm::gllvm(y=a$Y,X=data.frame(x=a$x),family=binomial(link),
+    formula=~x,num.lv=q,num.lv.c=0L,scale.X=FALSE,method='LA',link=link,seed=101,sd.errors=FALSE),
+    warning=function(w){warnings<<-c(warnings,conditionMessage(w));invokeRestart('muffleWarning')})
+  gradient<-tryCatch(max(abs(fit$TMBfn$gr(fit$TMBfn$par))),error=function(e)NA_real_)
+  severe<-any(grepl('large gradients|false convergence|non-positive-definite|NaN|failed|Hessian',warnings,ignore.case=TRUE))
+  qualified<-isTRUE(fit$convergence)&&is.finite(gradient)&&gradient<=.05&&!severe
+  list(fit=fit,warnings=warnings,gradient=gradient,qualified=qualified)
+}
+
+pair_probabilities_gllvm <- function(fit,s,t,x,nodes=c(45L,81L,161L), tolerance=1e-6) {
+  stopifnot(fit$num.lv.c==0L,fit$num.RR==0L,fit$num.lv %in% c(1L,2L),
+            length(unique(fit$link))==1L,unique(fit$link) %in% c('probit','logit'),s!=t,ncol(fit$params$Xcoef)==1L)
+  L<-sweep(fit$params$theta,2,fit$params$sigma.lv,'*')
+  eta<-unname(fit$params$beta0+fit$params$Xcoef[,1]*x)
+  if(unique(fit$link)=='probit') {
+    S<-tcrossprod(L[c(s,t),,drop=FALSE]);v<-sqrt(diag(S)+1);rho<-S[1,2]/(v[1]*v[2])
+    a<-eta[s]/v[1];b<-eta[t]/v[2];ps<-pnorm(a);pt<-pnorm(b)
+    if(!is.finite(ps) || ps<=0 || ps>=1) stop('Conditioning probability is zero or numerically one; conditional probabilities are unavailable.')
+    joint<-integrate(function(z)dnorm(z)*pnorm((b+rho*z)/sqrt(1-rho^2)),lower=-a,upper=Inf,rel.tol=1e-10)$value
+    answer<-setNames(c(ps,pt,joint,joint/ps,(pt-joint)/(1-ps)),c('item_s','item_t','joint','t_given_s','t_given_not_s'))
+    attr(answer,'integration')<-'bivariate normal integral';return(answer)
+  }
+  inv<-plogis
+  calc<-function(n) {
+    J<-matrix(0,n,n);ii<-seq_len(n-1L);J[cbind(ii,ii+1L)]<-sqrt(ii);J[cbind(ii+1L,ii)]<-sqrt(ii)
+    e<-eigen(J,symmetric=TRUE);g<-e$values;w<-e$vectors[1,]^2
+    Z<-if(fit$num.lv==1L) matrix(g,ncol=1) else as.matrix(expand.grid(g,g))
+    weights<-if(fit$num.lv==1L) w else as.vector(outer(w,w))
+    P<-inv(sweep(Z%*%t(L[c(s,t),,drop=FALSE]),2,eta[c(s,t)],'+'))
+    ps<-sum(weights*P[,1]);pt<-sum(weights*P[,2]);joint<-sum(weights*P[,1]*P[,2])
+    if(!is.finite(ps) || ps<=0 || ps>=1) stop('Conditioning probability is zero or numerically one; conditional probabilities are unavailable.')
+    setNames(c(ps,pt,joint,joint/ps,(pt-joint)/(1-ps)),c('item_s','item_t','joint','t_given_s','t_given_not_s'))
+  }
+  stopifnot(length(nodes)>=2L,all(nodes>=2L),all(diff(nodes)>0),is.finite(tolerance),tolerance>0)
+  previous<-calc(nodes[1]);change<-Inf
+  for(n in nodes[-1]) {current<-calc(n);change<-max(abs(current-previous));if(change<tolerance) break;previous<-current}
+  attr(current,'quadrature_nodes')<-n;attr(current,'max_refinement_change')<-change
+  if(change>=tolerance) warning('Probability integration did not meet the requested refinement tolerance; increase the node sequence before interpreting it.')
+  current
+}
+
+fit_gllvmtmb_comparison <- function(d,q,fixed_sd=NULL,loading_sd=.75,predictor=TRUE,n_init=1L) {
+  stopifnot(requireNamespace('gllvmTMB',quietly=TRUE))
+  X<-model.matrix(if(predictor) ~0+trait+trait:x else ~0+trait,d)
+  control_args<-list(integration='laplace',aghq=FALSE,laplace_auto_refit=FALSE,loading_ridge=loading_sd,n_init=n_init,se=TRUE)
+  if(!is.null(fixed_sd)) control_args$fixed_effect_priors<-data.frame(coefficient=colnames(X),mean=0,sd=fixed_sd)
+  formula<-if(predictor) value~0+trait+trait:x+latent(0+trait|unit,d=q,unique=FALSE) else value~0+trait+latent(0+trait|unit,d=q,unique=FALSE)
+  fit<-gllvmTMB::gllvmTMB(formula,
+    data=d,trait='trait',unit='unit',family=binomial('probit'),
+    control=do.call(gllvmTMB::gllvmTMBcontrol,control_args))
+  if(!isFALSE(fit$aghq$used) || !identical(fit$control$integration,'laplace') || !isFALSE(fit$control$laplace_auto_refit))
+    stop('Could not verify that the fitted model used the requested Laplace approximation.')
+  if(!isTRUE(all.equal(fit$control$loading_ridge,loading_sd))) stop('Fitted loading penalty differs from the requested value.')
+  if(!is.null(fixed_sd)) {
+    p<-fit$fixed_effect_priors$specification
+    if(is.null(p) || !identical(as.character(p$coefficient),colnames(X)) || any(p$mean!=0) || any(p$sd!=fixed_sd))
+      stop('Could not verify the requested fixed-effect penalties.')
+  }
+  fit
+}
+
+# The matched comparison uses item-specific intercepts and slopes, a probit
+# link and standard-normal latent scores, as in the two examples.
+pair_probabilities_gllvmtmb <- function(fit, s, t, x=0, predictor=TRUE) {
+  L <- fit$report$Lambda_B; S <- tcrossprod(L); n <- nrow(S)
+  beta <- unname(fit$opt$par[names(fit$opt$par)=='b_fix'])
+  stopifnot(length(beta)==if(predictor) 2*n else n, s!=t, s>=1, t>=1, s<=n, t<=n)
+  eta <- if(predictor) beta[seq_len(n)] + x*beta[n+seq_len(n)] else beta
+  v <- sqrt(diag(S)+1); rho <- S[s,t]/(v[s]*v[t]); stopifnot(abs(rho)<1)
+  a <- eta[s]/v[s]; b <- eta[t]/v[t]
+  joint <- integrate(function(z) dnorm(z)*pnorm((b+rho*z)/sqrt(1-rho^2)),
+                     lower=-a,upper=Inf,rel.tol=1e-10)$value
+  ps <- pnorm(a); pt <- pnorm(b)
+  if(!is.finite(ps) || ps<=0 || ps>=1) stop('Conditioning probability is numerically zero or one.')
+  c(t_given_s=unname(joint/ps),t_given_not_s=unname((pt-joint)/(1-ps)))
+}
