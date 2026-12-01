@@ -29,6 +29,13 @@ checks <- data.frame(convergence = fit$fit$convergence,
             positive_hessian = fit$sdr$pdHess,
             max_gradient = max(abs(fit$obj$gr(fit$fit$par))))
 print(checks)
+if (!isTRUE(checks$convergence == 0 &&
+            checks$positive_hessian &&
+            is.finite(checks$max_gradient) &&
+            checks$max_gradient <= 0.001)) {
+  stop("Fit failed the numerical checks. Inspect the diagnostics before interpreting it.",
+       call. = FALSE)
+}
 
 ## ---- first-result ----
 # Add unit residual variance on each item's probit scale.
