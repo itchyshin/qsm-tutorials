@@ -102,7 +102,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#first-fit" id="toc-first-fit" class="nav-link" data-scroll-target="#first-fit">Run your first fit</a></li>
   <li><a href="#fitting-workflow" id="toc-fitting-workflow" class="nav-link" data-scroll-target="#fitting-workflow">Follow the fitting workflow</a></li>
   <li><a href="#check-the-fit-and-uncertainty" id="toc-check-the-fit-and-uncertainty" class="nav-link" data-scroll-target="#check-the-fit-and-uncertainty">Check the fit and uncertainty</a></li>
-  <li><a href="#specify-the-model-in-three-packages" id="toc-specify-the-model-in-three-packages" class="nav-link" data-scroll-target="#specify-the-model-in-three-packages">Specify the model in three packages</a>
+  <li><a href="#specify-the-model-in-three-packages" id="toc-specify-the-model-in-three-packages" class="nav-link" data-scroll-target="#specify-the-model-in-three-packages">Optional: specify the model in three packages</a>
   <ul class="collapse">
   <li><a href="#wide-format-in-gllvmtmb" id="toc-wide-format-in-gllvmtmb" class="nav-link" data-scroll-target="#wide-format-in-gllvmtmb">Wide format in gllvmTMB</a></li>
   </ul></li>
@@ -141,14 +141,15 @@ document.addEventListener("DOMContentLoaded", () => {
 </header>
 
 
-<p>A systematic map tells us how often records address a topic. Quantitative systematic mapping can also ask which codes tend to occur together and whether their co-occurrence differs with a record’s characteristics. A joint model analyses several coded items at once. That lets us use the full set of items while focusing on questions such as whether greenhouse-gas emissions are more often reported in food-policy articles that also cover animal-source food consumption.</p>
-<p><a href="#guided-r-lab">Try Box 2 in R</a> to see how the same loadings produce arrows, correlations and coding probabilities.</p>
+<p>A systematic map tells us how often articles or studies address a topic. Quantitative systematic mapping can also ask which codes tend to occur together and whether their co-occurrence differs with a record’s characteristics. A joint model analyses several coded items at once. That lets us use the full set of items while focusing on questions such as whether greenhouse-gas emissions are more often reported in food-policy articles that also cover animal-source food consumption.</p>
+<p><a href="#guided-r-lab">Try Box 2 in R</a> to see why items that appear often on their own can still appear together rarely.</p>
 <p>Start with an original workbook in <a href="food-policy.html#open-the-workbook">Food Policy</a> or <a href="wash.html#open-the-workbook">WASH</a>. Food Policy groups interventions into articles. WASH groups publications into studies.</p>
 <p>The accompanying manuscript is <em>Quantitative systematic mapping: modelling connections in evidence maps and scoping reviews</em> (manuscript under review).</p>
 <section id="decide-what-a-record-means" class="level2">
 <h2 class="anchored" data-anchor-id="decide-what-a-record-means">Decide what a record means</h2>
 <p>A row may be a publication, a study, or an evidence synthesis. First decide which unit answers the research question and check whether several source rows refer to the same unit. In the food-policy example, intervention records are combined by article; in WASH, one row represents a study, which may have several linked publications. The meaning of two items appearing together follows this choice.</p>
-<p>Each response-matrix column is a coded item. A 1 records that the map assigned the code. A 0 is appropriate when the coding procedure establishes that the code is absent. Keep unknown or unassessed entries marked as missing. Before fitting, check identifiers, duplicates, missing values, item definitions, coding rules, and the alignment of each row with its predictor. Keep a record of how the sources were transformed so that the matrix can be rebuilt. A coded feature can be a response item in one study and a predictor in another. For example, the WASH tutorial uses a recorded inclusion component to explain differences in the coding of 21 themes. Choose each role from the research question.</p>
+<p>Put one record in each row and one coded item in each column. We call this table the <em>response matrix</em>. A 1 records that the map assigned the code. A 0 is appropriate when the coding procedure establishes that the code is absent. Keep unknown or unassessed entries marked as missing. Before fitting, check identifiers, duplicates, missing values, item definitions and coding rules. Check that each predictor value belongs to the same study or article as the codes in that row. Keep a record of how the sources were transformed so that the matrix can be rebuilt.</p>
+<p>A <em>predictor</em> is a recorded characteristic we use to ask how coding patterns differ between records. What counts as a predictor depends on the question. For example, the WASH tutorial uses a recorded inclusion component to explain differences in the coding of 21 themes. Choose each role from the research question.</p>
 </section>
 <section id="read-the-coded-matrix" class="level2">
 <h2 class="anchored" data-anchor-id="read-the-coded-matrix">Read the coded matrix</h2>
@@ -254,7 +255,7 @@ greenhouse_gas greenhouse_gas        2       1       1</code></pre>
 <section id="choose-a-model-and-the-number-of-latent-variables" class="level2">
 <h2 class="anchored" data-anchor-id="choose-a-model-and-the-number-of-latent-variables">Choose a model and the number of latent variables</h2>
 <p>A latent variable is an unobserved variable that represents a shared pattern across response items. Each record has a value on that variable, called its score. For a binary item, a probit or logit link connects its coding probability to an intercept, predictor effects and the latent-variable scores. The intercept describes a baseline on the link scale; item-specific slopes allow a characteristic such as publication year to relate differently to different items. The shared pattern describes variation remaining after the included predictors are accounted for.</p>
-<p>A loading says how an item’s underlying tendency to be coded changes with a latent score. One latent variable gives a simple summary and constrains the correlations to what one set of loadings can represent. More latent variables can represent a wider variety of associations, at the cost of more parameters and potentially harder estimation. Compare candidate models fitted to the same records and items using scientific interpretation, diagnostics and the observed versus fitted patterns. Use ordinary AIC to compare numerically usable, unpenalised maximum-likelihood fits to the same response data with comparable likelihood approximations. Revisit the number of latent variables after adding predictors. Some fits use a penalty that discourages extreme parameter values; an AIC calculated with that penalty included should not be interpreted as ordinary AIC, particularly when the penalties differ. Convergence alone does not establish that the approximation or chosen number of latent variables is adequate.</p>
+<p>A loading says how an item’s underlying tendency to be coded changes with a latent score. One latent variable gives a simple summary and constrains the correlations to what one set of loadings can represent. More latent variables can represent a wider variety of associations, at the cost of more parameters and potentially harder estimation. Compare candidate models fitted to the same records and items using scientific interpretation, diagnostics and the observed versus fitted patterns. If several fits pass the numerical checks, you can use the Akaike information criterion (AIC) to compare how well they fit while accounting for their complexity. Use ordinary AIC for unpenalised maximum-likelihood fits to the same response data with comparable likelihood approximations. Revisit the number of latent variables after adding predictors. A <em>penalty</em> discourages extreme estimates. An <em>unpenalised</em> fit leaves out that restriction. When fitting with penalties, compare the conclusions across choices and use the observed patterns to judge the fit. Convergence alone does not establish that the approximation or chosen number of latent variables is adequate.</p>
 </section>
 <section id="translate-the-output-back-to-a-question" class="level2">
 <h2 class="anchored" data-anchor-id="translate-the-output-back-to-a-question">Translate the output back to a question</h2>
@@ -382,7 +383,7 @@ Figure&nbsp;2: From the paper. Panel A connects a record’s position to a codin
 </section>
 <section id="predict-what-happens-when-an-arrow-changes-direction" class="level3">
 <h3 class="anchored" data-anchor-id="predict-what-happens-when-an-arrow-changes-direction">Predict what happens when an arrow changes direction</h3>
-<p>Look back at items 1 and 3. Imagine turning item 3’s arrow all the way around while keeping its length. Which changes sign: the correlation, the communality, or both? Make a guess before running the code.</p>
+<p>Look back at items 1 and 3. Imagine turning item 3’s arrow by 180° while keeping its length. Which changes sign: the correlation, the communality, or both? Make a guess before running the code.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>turned <span class="ot">&lt;-</span> Lambda</span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>turned[<span class="dv">3</span>, ] <span class="ot">&lt;-</span> <span class="sc">-</span>turned[<span class="dv">3</span>, ]</span>
@@ -477,16 +478,14 @@ item_1    0    1
 </div>
 <p>Compare these with the proportions from the simulated counts. They estimate the same quantities in different ways. The count uses a draw of the residual for each item. The probability calculation uses <code>pnorm()</code> to average over that residual before averaging over scores. In <a href="food-policy.html#read-the-communality-and-year-effect">Food Policy</a>, publication year supplies the fixed predictor value.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
 Try shortening an arrow
 </div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Halve item 3’s two loadings without turning its arrow. Predict what happens to its communality and to the strength of its correlation with item 1.</p>
 <div class="cell">
@@ -505,7 +504,6 @@ Try shortening an arrow
 </div>
 </div>
 <p>The item shares less variation with the latent variables, so its communality falls. The arrow still points in the same direction, but its correlation with item 1 is closer to zero.</p>
-</div>
 </div>
 </div>
 </section>
@@ -561,7 +559,7 @@ Try shortening an arrow
 3601     1      cost      1</code></pre>
 </div>
 </div>
-<p>Give each item its own intercept and fit one latent variable with <code>rr()</code>. The tighter optimiser tolerance helps this fit settle. Look for convergence code 0, a positive-definite Hessian (<code>TRUE</code>) and a maximum absolute gradient at or below 0.001.</p>
+<p>Give each item its own intercept and fit one latent variable with <code>rr()</code>. The tighter optimiser tolerance helps this fit settle. Before reading the correlation, check how the optimiser stopped and whether the estimates have settled. The note below explains the three numbers and flags to look for.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>),</span>
 <span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>),</span>
@@ -701,10 +699,10 @@ flowchart TD
 <p>Each row has one new score shared by the two items. In a fitted analysis, <code>eta_fixed</code> includes the fitted intercepts and the observed predictors, and <code>loadings</code> contains the fitted loadings. We then refit the same model to each simulated matrix. The analysis functions and worker code show the corresponding procedure for the two examples, including starts and numerical checks.</p>
 </section>
 <section id="specify-the-model-in-three-packages" class="level2">
-<h2 class="anchored" data-anchor-id="specify-the-model-in-three-packages">Specify the model in three packages</h2>
+<h2 class="anchored" data-anchor-id="specify-the-model-in-three-packages">Optional: specify the model in three packages</h2>
 <p>Both tutorials fit the manuscript models in <code>glmmTMB</code> and then show the corresponding <code>gllvmTMB</code> calls for each fitting stage. The models use long data, with one row per record and item. <code>0 + trait</code> gives each item an intercept, and the adjusted model adds <code>trait:x</code> for item-specific slopes. The shared term is <code>rr()</code> in <code>glmmTMB</code> and <code>latent()</code> in <code>gllvmTMB</code>. The <code>d</code> argument sets the rank, or number of shared dimensions.</p>
 <p>Call these implementations matched when they fit the same records, item order, link, rank, predictor, penalties and fitting approximation. Compare familiar quantities such as a probability or a correlation first. Rotating a latent solution can change the coordinates while leaving those quantities the same.</p>
-<p>The third route supplies the wide response matrix to <code>gllvm::gllvm()</code> as <code>y</code>, a separate predictor table as <code>X</code>, and the number of dimensions as <code>num.lv</code>. The demonstrated <code>gllvm</code> specification omits the coefficient-specific penalties used in the matched analyses, so it answers a related question with an unpenalised model. The displayed model calls are for running in R. The rendered worked examples read saved fits and report their numerical checks and warnings. The <code>gllvm</code> <a href="https://cran.r-project.org/web/packages/gllvm/vignettes/vignette6.html#random-slopes">random-slope option <code>randomB</code></a> shrinks predictor slopes in constrained or concurrent ordination. That is a different model from the loading and item-coefficient penalties used here.</p>
+<p>The third route supplies the wide response matrix to <code>gllvm::gllvm()</code> as <code>y</code>, a separate predictor table as <code>X</code>, and the number of dimensions as <code>num.lv</code>. The <code>gllvm</code> examples ask the same research questions using models without the penalties that discourage extreme estimates in the two TMB fits. Differences can therefore reflect the model settings as well as the software. The displayed model calls are for running in R. The rendered worked examples read saved fits and report their numerical checks and warnings. The <code>gllvm</code> <a href="https://cran.r-project.org/web/packages/gllvm/vignettes/vignette6.html#random-slopes">random-slope option <code>randomB</code></a> shrinks predictor slopes in constrained or concurrent ordination. That is a different model from the loading and item-coefficient penalties used here.</p>
 <section id="wide-format-in-gllvmtmb" class="level3">
 <h3 class="anchored" data-anchor-id="wide-format-in-gllvmtmb">Wide format in gllvmTMB</h3>
 <p>A wide response table has one row per record, one column per item, and separate columns for the record ID and predictor. If your installed version documents <code>traits()</code>, you can name the item columns there and pass the wide data frame directly. For example, this illustrates a predictor-free probit model for two binary items named <code>item_a</code> and <code>item_b</code>, with one latent variable shared across items.</p>

@@ -82,22 +82,25 @@ document.addEventListener("DOMContentLoaded", () => {
 </header>
 
 
-<p>Start with <a href="foundations.html">Foundations</a> to see how we go from a map’s codes to a joint model. Both worked examples describe associations across the records before adding the predictor that answers their main question.</p>
-<ul>
-<li><a href="food-policy.html">Food policy</a> asks how articles report outcomes together and how coding probabilities vary with publication year.</li>
-<li><a href="wash.html">WASH</a> asks how study themes occur together and whether coding probabilities differ by recorded inclusion component.</li>
-</ul>
+<p>When you review a body of research, you can count how many studies cover each topic. You can also ask which topics tend to appear together. For example, do food-policy articles that report changes in animal-source food consumption also report greenhouse-gas emissions? Does that pattern change over time? These tutorials show how to answer questions like these using the information in your review workbook.</p>
 <section id="before-you-start" class="level2">
 <h2 class="anchored" data-anchor-id="before-you-start">Before you start</h2>
-<ul>
-<li><strong>Read online.</strong> Start with Foundations. Follow the links to the worked examples and read their displayed results.</li>
-<li><strong>Run a first fit.</strong> See <a href="foundations.html#first-fit">Run your first fit</a>. Install <code>glmmTMB</code> with <code>install.packages("glmmTMB")</code>. The preview uses R 4.6.0 and <code>glmmTMB</code> 1.1.14. Run the chunks in order or run the downloadable script in a clean folder.</li>
-<li><strong>Run a worked example.</strong> In the private example bundle, start R in <code>tutorials</code> and run the chapter from workbook or prepared data through setup, one fitting route and interpretation. Install <code>readxl</code>, <code>glmmTMB</code>, <code>digest</code>, <code>knitr</code> and <code>ggplot2</code> for the main route. The optional unpenalised route uses <code>gllvm</code> 2.0.13. The matched predictor-free and WASH routes use <code>gllvmTMB</code> 0.8.0, and the saved adjusted Food Policy comparison used development build 0.8.0.9000. Package comparisons can wait until after the first fit. The private bundle can prepare both datasets, render all pages and replay the predictor-free package comparison with the specified library. It contains saved bootstrap summaries. A full bootstrap rerun requires additional inputs.</li>
-</ul>
-<p>The accompanying manuscript is <em>Quantitative systematic mapping: modelling connections in evidence maps and scoping reviews</em> (manuscript under review).</p>
-<p>Both examples show <code>glmmTMB</code> and <code>gllvmTMB</code> specifications side by side where the settings match. They also show a related unpenalised <code>gllvm</code> fit. Each page identifies the saved results it reads, explains the warnings and distinguishes numerical agreement from how well the model represents the observed codes.</p>
-<p>To run the worked examples, ask the tutorial authors for the private example bundle via the <a href="https://github.com/itchyshin/qsm-tutorials/issues">tutorial issue tracker</a>. The bundle includes build instructions.</p>
-<p>The private review bundle includes the original workbooks, preparation scripts and prepared inputs. The provenance notes show where the numerical inputs match historical analyses and where the source linkage is incomplete. Check the source-data reuse terms before public distribution. Further examples across fields are planned.</p>
+<p>You can read all three tutorials online and see the results without running R.</p>
+<ol type="1">
+<li><a href="foundations.html">Start with Foundations</a> to see how we turn a review workbook into a table of codes and use it to ask which topics go together.</li>
+<li><a href="foundations.html#first-fit">Try the first R exercise</a>. The exercise makes its own data. All you need is R and the <code>glmmTMB</code> package.</li>
+<li>Follow a worked example from spreadsheet to conclusion. <a href="food-policy.html">Food Policy</a> asks how reporting changes over time. <a href="wash.html">WASH</a> asks whether studies of water, sanitation and hygiene report different themes depending on whether they record a gender-equality or social-inclusion component.</li>
+</ol>
+<p><a href="food-policy.html#try-your-own-map">Using your own workbook?</a> Start with the short example that shows which columns to select and how to turn the results into a sentence for your review.</p>
+<details>
+<summary>
+Running the code and getting the example files
+</summary>
+<p>For the first exercise, install <code>glmmTMB</code> in R with <code>install.packages("glmmTMB")</code>. Run the code on the page in order, or download the R script from the exercise. We tested it with R 4.6.0 and <code>glmmTMB</code> 1.1.14.</p>
+<p>To run the two worked examples, ask the authors for the example bundle through the <a href="https://github.com/itchyshin/qsm-tutorials/issues">tutorial issue tracker</a>. The bundle includes the workbooks, prepared data and build instructions. Open R in its <code>tutorials</code> folder. For the main walkthroughs, install <code>readxl</code>, <code>glmmTMB</code>, <code>digest</code>, <code>knitr</code> and <code>ggplot2</code>.</p>
+The optional package comparisons show how to use <code>gllvmTMB</code> and <code>gllvm</code> for the same research questions. The saved comparisons use <code>gllvm</code> 2.0.13 and <code>gllvmTMB</code> 0.8.0, with development build 0.8.0.9000 for the Food Policy model that includes year. The bundle includes the saved uncertainty summaries. Rerunning the full bootstrap requires additional inputs.
+</details>
+<p>The tutorials accompany <em>Quantitative systematic mapping: modelling connections in evidence maps and scoping reviews</em> (manuscript under review). Further examples across fields are planned.</p>
 </section>
 
 </main>

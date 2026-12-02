@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#what-can-we-learn-from-this-map" id="toc-what-can-we-learn-from-this-map" class="nav-link active" data-scroll-target="#what-can-we-learn-from-this-map">What can we learn from this map?</a></li>
-  <li><a href="#define-the-records-and-response-items" id="toc-define-the-records-and-response-items" class="nav-link" data-scroll-target="#define-the-records-and-response-items">Define the records and response items</a>
+  <li><a href="#define-the-records-and-response-items" id="toc-define-the-records-and-response-items" class="nav-link" data-scroll-target="#define-the-records-and-response-items">Decide what one row and one code mean</a>
   <ul class="collapse">
   <li><a href="#open-the-workbook" id="toc-open-the-workbook" class="nav-link" data-scroll-target="#open-the-workbook">Open the workbook</a></li>
   <li><a href="#turn-outcome-labels-into-0s-and-1s" id="toc-turn-outcome-labels-into-0s-and-1s" class="nav-link" data-scroll-target="#turn-outcome-labels-into-0s-and-1s">Turn outcome labels into 0s and 1s</a></li>
@@ -89,16 +89,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#use-the-prepared-data" id="toc-use-the-prepared-data" class="nav-link" data-scroll-target="#use-the-prepared-data">Use the prepared data</a></li>
   </ul></li>
   <li><a href="#inspect-the-codes-and-the-predictor" id="toc-inspect-the-codes-and-the-predictor" class="nav-link" data-scroll-target="#inspect-the-codes-and-the-predictor">Inspect the codes and the predictor</a></li>
-  <li><a href="#describe-associations-without-a-predictor" id="toc-describe-associations-without-a-predictor" class="nav-link" data-scroll-target="#describe-associations-without-a-predictor">Describe associations without a predictor</a>
+  <li><a href="#describe-associations-without-a-predictor" id="toc-describe-associations-without-a-predictor" class="nav-link" data-scroll-target="#describe-associations-without-a-predictor">See which codes occur together</a>
   <ul class="collapse">
   <li><a href="#fit-with-glmmtmb" id="toc-fit-with-glmmtmb" class="nav-link" data-scroll-target="#fit-with-glmmtmb">Fit without the predictor (glmmTMB)</a></li>
   <li><a href="#inspect-and-interpret-the-fit" id="toc-inspect-and-interpret-the-fit" class="nav-link" data-scroll-target="#inspect-and-interpret-the-fit">Inspect and interpret the fit</a></li>
   </ul></li>
-  <li><a href="#add-the-predictor" id="toc-add-the-predictor" class="nav-link" data-scroll-target="#add-the-predictor">Add the predictor</a>
+  <li><a href="#add-the-predictor" id="toc-add-the-predictor" class="nav-link" data-scroll-target="#add-the-predictor">Ask how reporting changes with year</a>
   <ul class="collapse">
   <li><a href="#fit-with-glmmtmb-1" id="toc-fit-with-glmmtmb-1" class="nav-link" data-scroll-target="#fit-with-glmmtmb-1">Fit with the predictor (glmmTMB)</a></li>
   <li><a href="#inspect-and-interpret-the-fit-1" id="toc-inspect-and-interpret-the-fit-1" class="nav-link" data-scroll-target="#inspect-and-interpret-the-fit-1">Inspect and interpret the fit</a></li>
-  <li><a href="#read-the-communality-and-year-effect" id="toc-read-the-communality-and-year-effect" class="nav-link" data-scroll-target="#read-the-communality-and-year-effect">Read the communality and year effect</a></li>
+  <li><a href="#read-the-communality-and-year-effect" id="toc-read-the-communality-and-year-effect" class="nav-link" data-scroll-target="#read-the-communality-and-year-effect">Read the communality and compare years</a></li>
   </ul></li>
   <li><a href="#check-the-fit-and-its-uncertainty" id="toc-check-the-fit-and-its-uncertainty" class="nav-link" data-scroll-target="#check-the-fit-and-its-uncertainty">Check the fit and its uncertainty</a>
   <ul class="collapse">
@@ -112,7 +112,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#repeat-with-gllvmtmb" id="toc-repeat-with-gllvmtmb" class="nav-link" data-scroll-target="#repeat-with-gllvmtmb">Without the predictor</a></li>
   <li><a href="#repeat-with-gllvmtmb-1" id="toc-repeat-with-gllvmtmb-1" class="nav-link" data-scroll-target="#repeat-with-gllvmtmb-1">With the predictor</a></li>
   </ul></li>
-  <li><a href="#compare-an-unpenalised-model-and-explore-further" id="toc-compare-an-unpenalised-model-and-explore-further" class="nav-link" data-scroll-target="#compare-an-unpenalised-model-and-explore-further">Optional: compare an unpenalised model and explore further</a>
+  <li><a href="#compare-an-unpenalised-model-and-explore-further" id="toc-compare-an-unpenalised-model-and-explore-further" class="nav-link" data-scroll-target="#compare-an-unpenalised-model-and-explore-further">Optional: try the same question in gllvm and explore further</a>
   <ul class="collapse">
   <li><a href="#fit-the-related-model-with-gllvm" id="toc-fit-the-related-model-with-gllvm" class="nav-link" data-scroll-target="#fit-the-related-model-with-gllvm">Fit the related model with gllvm</a></li>
   <li><a href="#change-the-link" id="toc-change-the-link" class="nav-link" data-scroll-target="#change-the-link">Change the link</a></li>
@@ -158,13 +158,12 @@ document.addEventListener("DOMContentLoaded", () => {
 <section id="what-can-we-learn-from-this-map" class="level2">
 <h2 class="anchored" data-anchor-id="what-can-we-learn-from-this-map">What can we learn from this map?</h2>
 <p>When articles study food-policy interventions, how often do they report greenhouse-gas emissions alongside changes in animal-source food consumption? Does that pattern change across publication years? We start with how outcomes occur together across all years, then use publication year to see how the estimated coding probabilities change over time.</p>
-<p>The <a href="assets/food-summary.png">food-policy figure with bootstrap intervals</a> gives an overview. The first panels show how the 11 outcomes relate to a shared pattern and to one another. The last panel turns one relationship into probabilities of greenhouse-gas coding over time. <a href="foundations.html">Foundations</a> explains the shared workflow, and <a href="wash.html">WASH</a> uses it to compare two groups.</p>
-<p>We fit the model without predictors and then with a predictor in <code>glmmTMB</code> and <code>gllvmTMB</code>. The <code>gllvm</code> section shows a related unpenalised model with the predictor.</p>
+<p>The <a href="assets/food-summary.png">food-policy results figure</a> gives an overview. The first panels show how the 11 outcomes relate to a shared pattern and to one another. The last panel turns one relationship into probabilities of greenhouse-gas coding over time. <a href="foundations.html">Foundations</a> explains the shared workflow, and <a href="wash.html">WASH</a> uses it to compare two groups.</p>
 <p><a href="#try-your-own-map">Using your own workbook?</a> See how to carry your data into a fresh fit.</p>
-<p>Jump to a package: <a href="#fit-with-glmmtmb">glmmTMB</a>, <a href="#repeat-the-fits-with-gllvmtmb">gllvmTMB</a>, or <a href="#fit-the-related-model-with-gllvm">gllvm</a>.</p>
+<p>Already familiar with the workflow? Go straight to <a href="#fit-with-glmmtmb">glmmTMB</a>, <a href="#repeat-the-fits-with-gllvmtmb">gllvmTMB</a>, or <a href="#fit-the-related-model-with-gllvm">gllvm</a>.</p>
 </section>
 <section id="define-the-records-and-response-items" class="level2">
-<h2 class="anchored" data-anchor-id="define-the-records-and-response-items">Define the records and response items</h2>
+<h2 class="anchored" data-anchor-id="define-the-records-and-response-items">Decide what one row and one code mean</h2>
 <p><a href="#use-the-prepared-data">Skip to the prepared data</a> if you want to start with the models.</p>
 <section id="open-the-workbook" class="level3">
 <h3 class="anchored" data-anchor-id="open-the-workbook">Open the workbook</h3>
@@ -279,7 +278,7 @@ See the eleven exact workbook labels
 </section>
 <section id="use-the-prepared-data" class="level3">
 <h3 class="anchored" data-anchor-id="use-the-prepared-data">Use the prepared data</h3>
-<p>The workbook code above creates the response matrix <code>Y</code> and predictor vector <code>x</code>, in the same record order. The fitting code below uses <code>food$Y</code> and <code>food$x</code> from the prepared copy. To use the workbook output directly, run <code>source("qsm-workflow.R")</code> and replace the prepared-data read with <code>food &lt;- list(Y = Y, x = x, ids = seq_len(nrow(Y)), name = colnames(Y))</code>. Continue with the preview and setup below. The hidden checks during the HTML build compare the workbook with the prepared copy. See <a href="index.html#before-you-start">how to get the example files</a>.</p>
+<p>The workbook code gives us two objects. <code>Y</code> holds the 0s and 1s, and <code>x</code> holds publication year on the scale used by the model. Both follow the same row order. The fitting code below uses <code>food$Y</code> and <code>food$x</code> from the prepared copy. To use the workbook output directly, run <code>source("qsm-workflow.R")</code> and replace the prepared-data read with <code>food &lt;- list(Y = Y, x = x, ids = seq_len(nrow(Y)), name = colnames(Y))</code>. Continue with the preview and setup below. See <a href="index.html#before-you-start">how to get the example files</a>.</p>
 <p>The supplied input contains the same article matrix and predictor.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"qsm-workflow.R"</span>)</span>
@@ -385,7 +384,7 @@ animal_food   0   1
 <p>These are three rows for the first record in the wide table. The first model unit is Abadie (2016) (ID:69085471). Here <code>i01</code>, <code>i02</code> and <code>i03</code> are the three outcomes in the preview. Keeping the order of the records and outcomes the same matters when we compare models across packages.</p>
 </section>
 <section id="describe-associations-without-a-predictor" class="level2">
-<h2 class="anchored" data-anchor-id="describe-associations-without-a-predictor">Describe associations without a predictor</h2>
+<h2 class="anchored" data-anchor-id="describe-associations-without-a-predictor">See which codes occur together</h2>
 <p>First, fit all 11 outcomes without publication year. One latent variable gives each article a position on a shared pattern of coding. Each outcome has a <em>loading</em> that says how its underlying tendency to be coded moves with that pattern. We use one dimension as a simple illustration and look at more flexible alternatives later. We use a probit link to translate the model’s underlying scale into a coding probability. A zero-centred normal penalty with standard deviation (SD) 0.75 shrinks large loadings. The item intercepts are unpenalised.</p>
 <section id="fit-with-glmmtmb" class="level3">
 <h3 class="anchored" data-anchor-id="fit-with-glmmtmb">Fit without the predictor (glmmTMB)</h3>
@@ -433,9 +432,9 @@ animal_food   0   1
 </section>
 </section>
 <section id="add-the-predictor" class="level2">
-<h2 class="anchored" data-anchor-id="add-the-predictor">Add the predictor</h2>
+<h2 class="anchored" data-anchor-id="add-the-predictor">Ask how reporting changes with year</h2>
 <p>Now ask how greenhouse-gas coding probabilities vary with publication year. Use the same 11 outcomes and one latent variable, and add a separate year slope for each outcome (<code>trait:x</code>). A slope gives the change in an item’s probit-scale predictor over a decade, holding its latent score fixed.</p>
-<p>The predictor can change marginal, joint and conditional probabilities. This model holds the loadings and residual scale fixed across predictor values, so the latent-response correlations stay fixed too.</p>
+<p>At each year, we can ask about the chance of greenhouse-gas coding across all articles, the chance of both codes together, or the chance of greenhouse-gas coding among articles with the food code. This model holds the loadings and residual scale fixed across predictor values, so the latent-response correlations stay fixed too.</p>
 <section id="fit-with-glmmtmb-1" class="level3">
 <h3 class="anchored" data-anchor-id="fit-with-glmmtmb-1">Fit with the predictor (glmmTMB)</h3>
 <p><a href="wash.html#fit-with-glmmtmb-1">See the corresponding WASH section</a>.</p>
@@ -478,7 +477,7 @@ animal_food   0   1
 <p>In 2018, the fitted greenhouse-gas probability is 30.8% among articles with the animal-source food code and 13.8% among those without it. These are estimates for a specific year. The predictor-free probabilities of 31.6% and 12.6% came from a separate fit without year. An interval for the difference between models would require a comparison designed to estimate that difference.</p>
 </section>
 <section id="read-the-communality-and-year-effect" class="level3">
-<h3 class="anchored" data-anchor-id="read-the-communality-and-year-effect">Read the communality and year effect</h3>
+<h3 class="anchored" data-anchor-id="read-the-communality-and-year-effect">Read the communality and compare years</h3>
 <p><strong>Communality.</strong> Take the shared variance for greenhouse-gas coding and divide it by the total latent-response variance. In this probit model the total is the shared variance plus one. The result tells us how much of the underlying variation in greenhouse-gas coding the common pattern represents after accounting for year.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>shared <span class="ot">&lt;-</span> <span class="fu">diag</span>(<span class="fu">as.matrix</span>(<span class="fu">VarCorr</span>(food_year_glmm)<span class="sc">$</span>cond<span class="sc">$</span>unit))</span>
@@ -507,7 +506,7 @@ animal_food   0   1
 2 2020              24.2</code></pre>
 </div>
 </div>
-<p>The fitted percentage is higher in 2020 (24.2%) than in 2015 (16.1%). That is a change in estimated reporting across articles. Check uncertainty before drawing a conclusion about a time trend. This comparison averages across articles at each year. The preceding comparison fixes year at 2018 and asks how reporting differs by animal-source food code.</p>
+<p>The fitted percentage is higher in 2020 (24.2%) than in 2015 (16.1%). That is a change in estimated reporting across articles. Check uncertainty before drawing a conclusion about a time trend. The estimate for each year applies to articles regardless of food-code status. The model averages over possible latent scores. The preceding comparison fixes year at 2018 and asks how reporting differs by animal-source food code.</p>
 </section>
 </section>
 <section id="check-the-fit-and-its-uncertainty" class="level2">
@@ -861,11 +860,11 @@ gllvmTMB              30.8             13.8</code></pre>
 </section>
 </section>
 <section id="compare-an-unpenalised-model-and-explore-further" class="level2">
-<h2 class="anchored" data-anchor-id="compare-an-unpenalised-model-and-explore-further">Optional: compare an unpenalised model and explore further</h2>
+<h2 class="anchored" data-anchor-id="compare-an-unpenalised-model-and-explore-further">Optional: try the same question in gllvm and explore further</h2>
 <section id="fit-the-related-model-with-gllvm" class="level3">
 <h3 class="anchored" data-anchor-id="fit-the-related-model-with-gllvm">Fit the related model with gllvm</h3>
 <p><a href="wash.html#fit-the-related-model-with-gllvm">See the corresponding WASH section</a>.</p>
-<p>The third package takes the wide response matrix and a separate predictor table. This call keeps the records, item order, year predictor, probit link, one latent variable and Laplace approximation. Its specification leaves out the normal loading penalty used above. This is an <strong>unpenalised</strong> comparison. With different penalties, a difference can reflect the model specification as well as the estimation and package.</p>
+<p>We use the same articles and ask the same question about publication year. The <code>gllvm</code> call uses one row per article, with outcomes in one table and year in another. It leaves out the loading penalty that discouraged extreme estimates in the earlier fits. This is what we mean by an <em>unpenalised</em> fit. Differences in the results can reflect that choice as well as how each package fits the model. The comparison keeps the item order, probit link, one latent variable and Laplace approximation.</p>
 <p><strong>Choose a route.</strong> Use either the fresh fit or the saved fit below. Both routes create <code>food_year_gllvm</code>. Skip the saved-load chunk when using a fresh fit. Check the fresh fit’s diagnostics and warnings before interpreting it. See <a href="foundations.html#is-the-fit-ready">Is the fit ready?</a> and the diagnostics described for this package.</p>
 <div class="cell">
 <details class="code-fold">
@@ -956,7 +955,7 @@ gllvmTMB              30.8             13.8</code></pre>
 </section>
 <section id="try-your-own-map" class="level2">
 <h2 class="anchored" data-anchor-id="try-your-own-map">Try this with your own map</h2>
-<p>Start in the <code>tutorials</code> directory so R can find <code>qsm-workflow.R</code>. In the workbook steps above, replace the file, sheet, identifier, response labels and predictor with yours. Follow your codebook when combining rows. Check one combined record by hand. If your workbook already has one row per analysis record and one column per item, select those columns directly and skip the grouping step.</p>
+<p>Open R in the bundle’s <code>tutorials</code> folder, or <a href="qsm-workflow.R">download the R helper</a> into the folder where you run your code. In the workbook steps above, replace the file, sheet, identifier, response labels and predictor with yours. Follow your codebook when combining rows. Check one combined record by hand. If your workbook already has one row per analysis record and one column per item, select those columns directly and skip the grouping step.</p>
 <p>Here is a starting point for a sheet with one row per record. Replace the file, sheet and column names with yours. Select the item columns to form <code>Y</code> and keep the workbook ID beside it. If you bring a predictor from another sheet, match it by ID before this step.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
@@ -965,75 +964,82 @@ gllvmTMB              30.8             13.8</code></pre>
 <span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a>id <span class="ot">&lt;-</span> records[[<span class="st">"record_id"</span>]]</span>
 <span id="cb68-5"><a href="#cb68-5" aria-hidden="true" tabindex="-1"></a>Y <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(records[items])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>If you have no predictor, skip the next chunk and use <code>x &lt;- rep(0, nrow(Y))</code> to give the reshaping helper a placeholder. Run the model without <code>trait:x</code> and use <code>my_fit</code> when extracting a result. The zero column plays no part in that model.</p>
-<p>For a binary predictor recorded as Yes and No, check the labels before converting them. Here No becomes 0 and Yes becomes 1. If you use a numerical predictor such as publication year, use its numerical column and explain any centring or scaling.</p>
+<p><strong>No predictor.</strong> Skip the predictor chunks and use <code>x &lt;- rep(0, nrow(Y))</code> to give the reshaping helper a placeholder. Run the model without <code>trait:x</code> and use <code>my_fit</code> when extracting a result. The zero column plays no part in that model.</p>
+<p><strong>Numerical predictor.</strong> Replace <code>year</code> with the name of your numerical column. Here we subtract 2018 so that zero represents 2018, then divide by ten so the coefficient describes a decade.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a>group <span class="ot">&lt;-</span> <span class="fu">tolower</span>(<span class="fu">trimws</span>(<span class="fu">as.character</span>(records[[<span class="st">"inclusion"</span>]])))</span>
-<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">is.na</span>(group) <span class="sc">|</span> group <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"no"</span>, <span class="st">"yes"</span>)))</span>
-<span id="cb69-3"><a href="#cb69-3" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">match</span>(group, <span class="fu">c</span>(<span class="st">"no"</span>, <span class="st">"yes"</span>)) <span class="sc">-</span> <span class="dv">1</span>L</span>
-<span id="cb69-4"><a href="#cb69-4" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(group, x, <span class="at">useNA =</span> <span class="st">"ifany"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a>year <span class="ot">&lt;-</span> records[[<span class="st">"year"</span>]]</span>
+<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">is.numeric</span>(year), <span class="fu">length</span>(year) <span class="sc">==</span> <span class="fu">nrow</span>(Y))</span>
+<span id="cb69-3"><a href="#cb69-3" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> (year <span class="sc">-</span> <span class="dv">2018</span>) <span class="sc">/</span> <span class="dv">10</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><strong>Yes/no predictor.</strong> Check the labels before converting them. Here No becomes 0 and Yes becomes 1. If your predictor is numerical, use the numerical example instead.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a>group <span class="ot">&lt;-</span> <span class="fu">tolower</span>(<span class="fu">trimws</span>(<span class="fu">as.character</span>(records[[<span class="st">"inclusion"</span>]])))</span>
+<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">length</span>(group) <span class="sc">==</span> <span class="fu">nrow</span>(Y))</span>
+<span id="cb70-3"><a href="#cb70-3" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">is.na</span>(group) <span class="sc">|</span> group <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"no"</span>, <span class="st">"yes"</span>)))</span>
+<span id="cb70-4"><a href="#cb70-4" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">match</span>(group, <span class="fu">c</span>(<span class="st">"no"</span>, <span class="st">"yes"</span>)) <span class="sc">-</span> <span class="dv">1</span>L</span>
+<span id="cb70-5"><a href="#cb70-5" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(group, x, <span class="at">useNA =</span> <span class="st">"ifany"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Run these checks whether or not you have a predictor.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyNA</span>(id), <span class="sc">!</span><span class="fu">anyDuplicated</span>(id),</span>
-<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a>          <span class="fu">is.numeric</span>(Y), <span class="fu">all</span>(<span class="fu">is.na</span>(Y) <span class="sc">|</span> Y <span class="sc">%in%</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>))</span>
-<span id="cb70-3"><a href="#cb70-3" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(Y))</span>
-<span id="cb70-4"><a href="#cb70-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(x))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyNA</span>(id), <span class="sc">!</span><span class="fu">anyDuplicated</span>(id),</span>
+<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a>          <span class="fu">is.numeric</span>(Y), <span class="fu">all</span>(<span class="fu">is.na</span>(Y) <span class="sc">|</span> Y <span class="sc">%in%</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>))</span>
+<span id="cb71-3"><a href="#cb71-3" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(Y))</span>
+<span id="cb71-4"><a href="#cb71-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(x))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p><strong>If there are unknowns</strong>, first check whether the workbook distinguishes them from assessed absences. Download <a href="qsm-workflow.R">the R helper</a> into your working folder. The reshaping helper requires complete inputs. For unknown responses, see the <a href="foundations.html#missing-responses-and-predictors">missing-response options in Foundations</a> and use a fitting route that handles them explicitly. A missing predictor can affect every response from a record. Decide which records can contribute or use a supported missing-predictor model, and report your choice.</p>
+<p><strong>If there are unknowns</strong>, first check whether the workbook distinguishes them from assessed absences. The reshaping helper requires complete inputs. For unknown responses, see the <a href="foundations.html#missing-responses-and-predictors">missing-response options in Foundations</a> and use a fitting route that handles them explicitly. A missing predictor can affect every response from a record. Decide which records can contribute or use a supported missing-predictor model, and report your choice.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
-<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"qsm-workflow.R"</span>)</span>
-<span id="cb71-3"><a href="#cb71-3" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">make_long</span>(Y, x, id)</span>
-<span id="cb71-4"><a href="#cb71-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb71-5"><a href="#cb71-5" aria-hidden="true" tabindex="-1"></a><span class="co"># The model uses row numbers as units. Keep the link to your workbook.</span></span>
-<span id="cb71-6"><a href="#cb71-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">data.frame</span>(<span class="at">unit =</span> <span class="fu">seq_along</span>(id), <span class="at">workbook_id =</span> id))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
+<span id="cb72-2"><a href="#cb72-2" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"qsm-workflow.R"</span>)</span>
+<span id="cb72-3"><a href="#cb72-3" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">make_long</span>(Y, x, id)</span>
+<span id="cb72-4"><a href="#cb72-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb72-5"><a href="#cb72-5" aria-hidden="true" tabindex="-1"></a><span class="co"># The model uses row numbers as units. Keep the link to your workbook.</span></span>
+<span id="cb72-6"><a href="#cb72-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">data.frame</span>(<span class="at">unit =</span> <span class="fu">seq_along</span>(id), <span class="at">workbook_id =</span> id))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>If an observed count or cross-tabulation answers your question, you can report it here. For shared patterns, start with a model without predictors. This first call illustrates one latent variable and no penalty. Examine the warnings and fit before trying more latent variables or adding a penalty.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a>my_fit <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
-<span id="cb72-2"><a href="#cb72-2" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">1</span>),</span>
-<span id="cb72-3"><a href="#cb72-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>)</span>
-<span id="cb72-4"><a href="#cb72-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<p>If you have a predictor and the question concerns an adjusted association, add <code>trait:x</code>. This gives each item its own predictor coefficient. Check sparse item-by-predictor combinations and reconsider the number of latent variables after adding the predictor.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a>my_adjusted <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
-<span id="cb73-2"><a href="#cb73-2" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> trait<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">1</span>),</span>
+<div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a>my_fit <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
+<span id="cb73-2"><a href="#cb73-2" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">1</span>),</span>
 <span id="cb73-3"><a href="#cb73-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>)</span>
 <span id="cb73-4"><a href="#cb73-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
+<p>If you have a predictor and the question concerns an adjusted association, add <code>trait:x</code>. This gives each item its own predictor coefficient. Check sparse item-by-predictor combinations and reconsider the number of latent variables after adding the predictor.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a>my_adjusted <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
+<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> trait<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">1</span>),</span>
+<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>)</span>
+<span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
 <p>Choose the fit that answers your question. Use <code>my_fit</code> if you fitted without a predictor.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a>candidate <span class="ot">&lt;-</span> my_adjusted</span>
-<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a>fit_checks <span class="ot">&lt;-</span> <span class="cf">function</span>(model) {</span>
-<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
-<span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">code =</span> model<span class="sc">$</span>fit<span class="sc">$</span>convergence,</span>
-<span id="cb74-5"><a href="#cb74-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">positive_hessian =</span> <span class="fu">isTRUE</span>(model<span class="sc">$</span>sdr<span class="sc">$</span>pdHess),</span>
-<span id="cb74-6"><a href="#cb74-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_gradient =</span> <span class="fu">max</span>(<span class="fu">abs</span>(model<span class="sc">$</span>obj<span class="sc">$</span><span class="fu">gr</span>(model<span class="sc">$</span>fit<span class="sc">$</span>par)))</span>
-<span id="cb74-7"><a href="#cb74-7" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb74-8"><a href="#cb74-8" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb74-9"><a href="#cb74-9" aria-hidden="true" tabindex="-1"></a><span class="fu">fit_checks</span>(candidate)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a>candidate <span class="ot">&lt;-</span> my_adjusted</span>
+<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a>fit_checks <span class="ot">&lt;-</span> <span class="cf">function</span>(model) {</span>
+<span id="cb75-3"><a href="#cb75-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb75-4"><a href="#cb75-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">code =</span> model<span class="sc">$</span>fit<span class="sc">$</span>convergence,</span>
+<span id="cb75-5"><a href="#cb75-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">positive_hessian =</span> <span class="fu">isTRUE</span>(model<span class="sc">$</span>sdr<span class="sc">$</span>pdHess),</span>
+<span id="cb75-6"><a href="#cb75-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_gradient =</span> <span class="fu">max</span>(<span class="fu">abs</span>(model<span class="sc">$</span>obj<span class="sc">$</span><span class="fu">gr</span>(model<span class="sc">$</span>fit<span class="sc">$</span>par)))</span>
+<span id="cb75-7"><a href="#cb75-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb75-8"><a href="#cb75-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb75-9"><a href="#cb75-9" aria-hidden="true" tabindex="-1"></a><span class="fu">fit_checks</span>(candidate)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>The worked analyses use code 0, a positive-definite Hessian and a finite maximum absolute gradient at or below 0.001 as part of their screen. A fit can pass the first two checks and still miss the gradient threshold. If that happens, pause before reporting the estimate. Try the same model with a tighter optimiser tolerance, then compare both sets of checks.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a>retry <span class="ot">&lt;-</span> <span class="fu">update</span>(candidate, <span class="at">control =</span> <span class="fu">glmmTMBControl</span>(</span>
-<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-12</span>)</span>
-<span id="cb75-3"><a href="#cb75-3" aria-hidden="true" tabindex="-1"></a>))</span>
-<span id="cb75-4"><a href="#cb75-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">original =</span> <span class="fu">fit_checks</span>(candidate), <span class="at">retry =</span> <span class="fu">fit_checks</span>(retry))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a>retry <span class="ot">&lt;-</span> <span class="fu">update</span>(candidate, <span class="at">control =</span> <span class="fu">glmmTMBControl</span>(</span>
+<span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-12</span>)</span>
+<span id="cb76-3"><a href="#cb76-3" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb76-4"><a href="#cb76-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">original =</span> <span class="fu">fit_checks</span>(candidate), <span class="at">retry =</span> <span class="fu">fit_checks</span>(retry))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Read the warnings for both fits. If the retry passes the checks and has no unresolved warnings, use it in the interpretation below and compare the focal estimate with the original as a stability check. If the fit still fails or the estimates change materially, investigate the coding and compare starts before interpreting either fit.</p>
 <p>Use your own fitted object below. Use <code>candidate</code> after it passes the checks, or replace it with <code>retry</code> after checking the retry. The earlier chunks that load saved fits with <code>readRDS()</code> are for the bundled data. Find your chosen item names in the original matrix, then use their positions to look up the fitted correlation.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a>pair <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"item_a"</span>, <span class="st">"item_b"</span>)</span>
-<span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a>position <span class="ot">&lt;-</span> <span class="fu">match</span>(pair, <span class="fu">colnames</span>(Y))</span>
-<span id="cb76-3"><a href="#cb76-3" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyNA</span>(position), <span class="sc">!</span><span class="fu">anyDuplicated</span>(position))</span>
-<span id="cb76-4"><a href="#cb76-4" aria-hidden="true" tabindex="-1"></a>report_fit <span class="ot">&lt;-</span> candidate  <span class="co"># Replace with retry if it passed and you chose it.</span></span>
-<span id="cb76-5"><a href="#cb76-5" aria-hidden="true" tabindex="-1"></a>checks <span class="ot">&lt;-</span> <span class="fu">fit_checks</span>(report_fit)</span>
-<span id="cb76-6"><a href="#cb76-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(checks<span class="sc">$</span>code <span class="sc">==</span> <span class="dv">0</span>, checks<span class="sc">$</span>positive_hessian,</span>
-<span id="cb76-7"><a href="#cb76-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">is.finite</span>(checks<span class="sc">$</span>max_gradient), checks<span class="sc">$</span>max_gradient <span class="sc">&lt;=</span> <span class="fl">0.001</span>)</span>
-<span id="cb76-8"><a href="#cb76-8" aria-hidden="true" tabindex="-1"></a>rho <span class="ot">&lt;-</span> <span class="fu">latent_cor_glmmtmb</span>(report_fit)[position[<span class="dv">1</span>], position[<span class="dv">2</span>]]</span>
-<span id="cb76-9"><a href="#cb76-9" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(rho, <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a>pair <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"item_a"</span>, <span class="st">"item_b"</span>)</span>
+<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a>position <span class="ot">&lt;-</span> <span class="fu">match</span>(pair, <span class="fu">colnames</span>(Y))</span>
+<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyNA</span>(position), <span class="sc">!</span><span class="fu">anyDuplicated</span>(position))</span>
+<span id="cb77-4"><a href="#cb77-4" aria-hidden="true" tabindex="-1"></a>report_fit <span class="ot">&lt;-</span> candidate  <span class="co"># Replace with retry if it passed and you chose it.</span></span>
+<span id="cb77-5"><a href="#cb77-5" aria-hidden="true" tabindex="-1"></a>checks <span class="ot">&lt;-</span> <span class="fu">fit_checks</span>(report_fit)</span>
+<span id="cb77-6"><a href="#cb77-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(checks<span class="sc">$</span>code <span class="sc">==</span> <span class="dv">0</span>, checks<span class="sc">$</span>positive_hessian,</span>
+<span id="cb77-7"><a href="#cb77-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">is.finite</span>(checks<span class="sc">$</span>max_gradient), checks<span class="sc">$</span>max_gradient <span class="sc">&lt;=</span> <span class="fl">0.001</span>)</span>
+<span id="cb77-8"><a href="#cb77-8" aria-hidden="true" tabindex="-1"></a>rho <span class="ot">&lt;-</span> <span class="fu">latent_cor_glmmtmb</span>(report_fit)[position[<span class="dv">1</span>], position[<span class="dv">2</span>]]</span>
+<span id="cb77-9"><a href="#cb77-9" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(rho, <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>For example, if you obtain 0.32, you could write: “After accounting for publication year, the underlying tendencies to record these two items were positively associated (estimated correlation 0.32).” Name the two items and the actual predictor in your conclusion. If a plausible alternative fit materially changes that result, report both estimates and explain which setting changed.</p>
 <p>If the fit warns about a large loading or fails its numerical checks, inspect which items are rare, overlap or separate by predictor, and compare starts. Keep scientifically important items where possible and consider a penalty. If you compare penalties, keep the data and other settings fixed and compare the result you plan to report. If no fit gives a satisfactory account of the data, report the observed patterns and explain the fitting difficulty.</p>
