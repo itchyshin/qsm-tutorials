@@ -128,6 +128,18 @@ pair_probabilities_gllvm <- function(fit,s,t,x,nodes=c(45L,81L,161L), tolerance=
   current
 }
 
+check_gllvmtmb_settings <- function(fit, loading_sd, fixed_sd = NULL, coefficients = NULL) {
+  if(!isFALSE(fit$aghq$used) || !identical(fit$control$integration,'laplace') || !isFALSE(fit$control$laplace_auto_refit))
+    stop('Could not verify that the fitted model used the requested Laplace approximation.')
+  if(!isTRUE(all.equal(fit$control$loading_ridge,loading_sd))) stop('Fitted loading penalty differs from the requested value.')
+  if(!is.null(fixed_sd)) {
+    p<-fit$fixed_effect_priors$specification
+    if(is.null(p) || !identical(as.character(p$coefficient),coefficients) || any(p$mean!=0) || any(p$sd!=fixed_sd))
+      stop('Could not verify the requested fixed-effect penalties.')
+  }
+  invisible(fit)
+}
+
 fit_gllvmtmb_comparison <- function(d,q,fixed_sd=NULL,loading_sd=.75,predictor=TRUE,n_init=1L) {
   stopifnot(requireNamespace('gllvmTMB',quietly=TRUE))
   X<-model.matrix(if(predictor) ~0+trait+trait:x else ~0+trait,d)
@@ -137,14 +149,7 @@ fit_gllvmtmb_comparison <- function(d,q,fixed_sd=NULL,loading_sd=.75,predictor=T
   fit<-gllvmTMB::gllvmTMB(formula,
     data=d,trait='trait',unit='unit',family=binomial('probit'),
     control=do.call(gllvmTMB::gllvmTMBcontrol,control_args))
-  if(!isFALSE(fit$aghq$used) || !identical(fit$control$integration,'laplace') || !isFALSE(fit$control$laplace_auto_refit))
-    stop('Could not verify that the fitted model used the requested Laplace approximation.')
-  if(!isTRUE(all.equal(fit$control$loading_ridge,loading_sd))) stop('Fitted loading penalty differs from the requested value.')
-  if(!is.null(fixed_sd)) {
-    p<-fit$fixed_effect_priors$specification
-    if(is.null(p) || !identical(as.character(p$coefficient),colnames(X)) || any(p$mean!=0) || any(p$sd!=fixed_sd))
-      stop('Could not verify the requested fixed-effect penalties.')
-  }
+  check_gllvmtmb_settings(fit, loading_sd, fixed_sd, colnames(X))
   fit
 }
 
@@ -162,4 +167,12 @@ pair_probabilities_gllvmtmb <- function(fit, s, t, x=0, predictor=TRUE) {
   ps <- pnorm(a); pt <- pnorm(b)
   if(!is.finite(ps) || ps<=0 || ps>=1) stop('Conditioning probability is numerically zero or one.')
   c(t_given_s=unname(joint/ps),t_given_not_s=unname((pt-joint)/(1-ps)))
+}
+
+fit_checks <- function(model) {
+  data.frame(
+    code = model$fit$convergence,
+    positive_hessian = isTRUE(model$sdr$pdHess),
+    max_gradient = max(abs(model$obj$gr(model$fit$par)))
+  )
 }

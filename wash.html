@@ -159,7 +159,7 @@ document.addEventListener("DOMContentLoaded", () => {
 <p>Among studies of water, sanitation and hygiene (WASH) with a knowledge code in the map, how often do we also see a service-quality code? Does that pattern differ between studies with and without a recorded gender-equality or social-inclusion component? We first describe how themes occur together across all studies. Then we compare the estimated probabilities in the two groups.</p>
 <p>The <a href="assets/wash-summary.png">WASH results figure</a> gives an overview. Its first panel maps studies and selected themes on two shared patterns. The other panels show relationships among themes and the fitted probability of service-quality coding among studies coded for WASH knowledge. <a href="foundations.html">Foundations</a> explains the shared workflow, and <a href="food-policy.html">food policy</a> uses it with a continuous predictor.</p>
 <p><a href="#try-your-own-map">Using your own workbook?</a> See how to carry your data into a fresh fit.</p>
-<p>Already familiar with the workflow? Go straight to <a href="#fit-with-glmmtmb">glmmTMB</a>, <a href="#repeat-the-fits-with-gllvmtmb">gllvmTMB</a>, or <a href="#fit-the-related-model-with-gllvm">gllvm</a>.</p>
+<p>Run <a href="#define-the-records-and-response-items">data preparation</a> and <a href="#inspect-the-codes-and-the-predictor">model setup</a> before jumping to <a href="#fit-with-glmmtmb">glmmTMB</a>, <a href="#repeat-the-fits-with-gllvmtmb">gllvmTMB</a>, or <a href="#fit-the-related-model-with-gllvm">gllvm</a>.</p>
 </section>
 <section id="define-the-records-and-response-items" class="level2">
 <h2 class="anchored" data-anchor-id="define-the-records-and-response-items">Decide what one row and one code mean</h2>
@@ -355,9 +355,11 @@ Why does the workbook give 105 rather than 104?
 </div>
 </div>
 <p>To give <code>glmmTMB</code> and <code>gllvmTMB</code> the same data in long form, we make one row per study and theme. The same study has the same <code>unit</code> and <code>x</code> on each row. The <code>trait</code> column identifies the theme, and <code>value</code> gives its 0/1 code.</p>
+<p>Choose one route for this chapter. Keep the same route for both packages when comparing their results. Use <code>"saved"</code> to reproduce the displayed values or change it to <code>"fresh"</code> before running any model calls. If you switch routes, start a new R session and run the setup and fits again.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">make_long</span>(wash<span class="sc">$</span>Y, wash<span class="sc">$</span>x, wash<span class="sc">$</span>ids)</span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>long[long<span class="sc">$</span>unit <span class="sc">==</span> long<span class="sc">$</span>unit[<span class="dv">1</span>], ][<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, ]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>fit_route <span class="ot">&lt;-</span> <span class="st">"saved"</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">make_long</span>(wash<span class="sc">$</span>Y, wash<span class="sc">$</span>x, wash<span class="sc">$</span>ids)</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>long[long<span class="sc">$</span>unit <span class="sc">==</span> long<span class="sc">$</span>unit[<span class="dv">1</span>], ][<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, ]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    value trait unit x
 1       1   i01    1 0
@@ -373,32 +375,45 @@ Why does the workbook give 105 rather than 104?
 <p>We use two zero-centred normal penalties. A standard deviation (SD) of 0.75 shrinks the loadings, and SD 10 shrinks the item intercepts. The fixed-effect penalty can stabilise intercepts and, once the predictor enters, slopes for sparsely coded items. Smaller SDs give stronger shrinkage.</p>
 <section id="fit-with-glmmtmb" class="level3">
 <h3 class="anchored" data-anchor-id="fit-with-glmmtmb">Fit without the predictor (glmmTMB)</h3>
+<p>If you jumped here, run <a href="#define-the-records-and-response-items">data preparation</a> and <a href="#inspect-the-codes-and-the-predictor">model setup</a> first.</p>
 <p><a href="food-policy.html#fit-with-glmmtmb">See the corresponding food policy section</a>.</p>
 <p>The formula gives each theme its own intercept (<code>0 + trait</code>) and gives each study two shared dimensions (<code>rr()</code> with <code>d = 2</code>). The call shows the model for one start, or initial set of parameter values for the optimiser. It is displayed for running in R. The page reads the saved three-start analysis.</p>
-<p><strong>Choose a route.</strong> Use either the fresh fit or the saved fit below. Both routes create <code>wash_free_glmm</code>. Run only one, then continue to the interpretation. For a fresh fit, follow <a href="foundations.html#is-the-fit-ready">Is the fit ready?</a> before interpreting the output. The printed numbers on this page describe the saved fit.</p>
+<p><strong>Choose a route.</strong> With <code>fit_route = "fresh"</code>, run <strong>Fresh fit</strong> and check its output. With <code>fit_route = "saved"</code>, run <strong>Saved fit</strong>. Then continue to the interpretation.</p>
+<p><strong>Fresh fit</strong></p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>free_priors <span class="ot">&lt;-</span> <span class="fu">make_priors</span>(long, <span class="at">fixed_sd =</span> <span class="dv">10</span>, <span class="at">loading_sd =</span> <span class="fl">0.75</span>,</span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>                           <span class="at">predictor =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>wash_free_glmm <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
-<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">2</span>),</span>
-<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">priors =</span> free_priors</span>
-<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(fit_route, <span class="st">"fresh"</span>))</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>free_priors <span class="ot">&lt;-</span> <span class="fu">make_priors</span>(long, <span class="at">fixed_sd =</span> <span class="dv">10</span>, <span class="at">loading_sd =</span> <span class="fl">0.75</span>,</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>                           <span class="at">predictor =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>wash_free_glmm_fresh <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">2</span>),</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">priors =</span> free_priors,</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">control =</span> <span class="fu">glmmTMBControl</span>(<span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-12</span>))</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>checks <span class="ot">&lt;-</span> <span class="fu">fit_checks</span>(wash_free_glmm_fresh)</span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(checks)</span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="st">"Fresh fit did not pass the numerical checks"</span> <span class="ot">=</span></span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>            checks<span class="sc">$</span>code <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;&amp;</span> checks<span class="sc">$</span>positive_hessian <span class="sc">&amp;&amp;</span></span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>            <span class="fu">is.finite</span>(checks<span class="sc">$</span>max_gradient) <span class="sc">&amp;&amp;</span> checks<span class="sc">$</span>max_gradient <span class="sc">&lt;=</span> <span class="fl">0.001</span>)</span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>wash_free_glmm <span class="ot">&lt;-</span> wash_free_glmm_fresh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
+<p><strong>Saved fit</strong></p>
+<div class="cell">
+<details class="code-fold">
+<summary>Saved fit code</summary>
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"saved"</span>)) {</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">library</span>(glmmTMB)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  wash_free <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/package-routes/wash-predictor-free-gllvmTMB.rds"</span>)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  wash_free_glmm <span class="ot">&lt;-</span> wash_free<span class="sc">$</span>glmm_fit</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>The fresh-fit chunk stops if the <a href="foundations.html#is-the-fit-ready">three numerical checks</a> fail. If it stops, inspect the warnings and try another starting value for this model before interpreting it. Read any warnings even when all three checks pass.</p>
 </section>
 <section id="inspect-and-interpret-the-fit" class="level3">
 <h3 class="anchored" data-anchor-id="inspect-and-interpret-the-fit">Inspect and interpret the fit</h3>
 <p>Use your selected fit to see how WASH knowledge and service-quality coding relate. The probabilities average over studies’ unobserved positions on the shared dimensions.</p>
-<p>The saved comparison file contains both fits. Here we use its <code>glmmTMB</code> fit.</p>
-<div class="cell">
-<details class="code-fold">
-<summary>Load the saved glmmTMB fit</summary>
-<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>wash_free <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/package-routes/wash-predictor-free-gllvmTMB.rds"</span>)</span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>wash_free_glmm <span class="ot">&lt;-</span> wash_free<span class="sc">$</span>glmm_fit</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-</div>
 <p>Here <code>s</code> denotes WASH knowledge and <code>t</code> denotes service-quality coding. The output gives each item’s probability (<code>item_s</code>, <code>item_t</code>), the probability of both (<code>joint</code>), and the probability of <code>t</code> among records where <code>s</code> is present (<code>t_given_s</code>) or absent (<code>t_given_not_s</code>).</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>free_r <span class="ot">&lt;-</span> <span class="fu">latent_cor_glmmtmb</span>(wash_free_glmm)</span>
@@ -421,30 +436,43 @@ Why does the workbook give 105 rather than 104?
 <p>For each inclusion group, we can ask about the chance of service-quality coding across all studies, the chance of both codes together, or the chance of service-quality coding among studies with the knowledge code. This model holds the loadings and residual scale fixed across predictor values, so the latent-response correlations stay fixed too.</p>
 <section id="fit-with-glmmtmb-1" class="level3">
 <h3 class="anchored" data-anchor-id="fit-with-glmmtmb-1">Fit with the predictor (glmmTMB)</h3>
+<p>If you jumped here, run <a href="#define-the-records-and-response-items">data preparation</a> and <a href="#inspect-the-codes-and-the-predictor">model setup</a> first.</p>
 <p><a href="food-policy.html#fit-with-glmmtmb-1">See the corresponding food policy section</a>.</p>
 <p>This call shows the adjusted specification for one start. If you start here, run the data preparation and long-table setup first. The displayed output uses the saved fit selected from six starting values. All six passed the numerical checks.</p>
-<p><strong>Choose a route.</strong> Use either the fresh fit or the saved fit below. Both routes create <code>wash_incl_glmm</code>. Run only one, then continue to the interpretation. For a fresh fit, follow <a href="foundations.html#is-the-fit-ready">Is the fit ready?</a> before interpreting the output. The printed numbers on this page describe the saved fit.</p>
+<p><strong>Choose a route.</strong> With <code>fit_route = "fresh"</code>, run <strong>Fresh fit</strong> and check its output. With <code>fit_route = "saved"</code>, run <strong>Saved fit</strong>. Then continue to the interpretation.</p>
+<p><strong>Fresh fit</strong></p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>wash_priors <span class="ot">&lt;-</span> <span class="fu">make_priors</span>(long, <span class="at">fixed_sd =</span> <span class="dv">10</span>, <span class="at">loading_sd =</span> <span class="fl">0.75</span>)</span>
-<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>wash_incl_glmm <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
-<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> trait<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">2</span>),</span>
-<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">priors =</span> wash_priors</span>
-<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(fit_route, <span class="st">"fresh"</span>))</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>wash_priors <span class="ot">&lt;-</span> <span class="fu">make_priors</span>(long, <span class="at">fixed_sd =</span> <span class="dv">10</span>, <span class="at">loading_sd =</span> <span class="fl">0.75</span>)</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>wash_incl_glmm_fresh <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> trait<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">2</span>),</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">priors =</span> wash_priors</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>checks <span class="ot">&lt;-</span> <span class="fu">fit_checks</span>(wash_incl_glmm_fresh)</span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(checks)</span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="st">"Fresh fit did not pass the numerical checks"</span> <span class="ot">=</span></span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>            checks<span class="sc">$</span>code <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;&amp;</span> checks<span class="sc">$</span>positive_hessian <span class="sc">&amp;&amp;</span></span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>            <span class="fu">is.finite</span>(checks<span class="sc">$</span>max_gradient) <span class="sc">&amp;&amp;</span> checks<span class="sc">$</span>max_gradient <span class="sc">&lt;=</span> <span class="fl">0.001</span>)</span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a>wash_incl_glmm <span class="ot">&lt;-</span> wash_incl_glmm_fresh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
+<p><strong>Saved fit</strong></p>
+<div class="cell">
+<details class="code-fold">
+<summary>Saved fit code</summary>
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"saved"</span>)) {</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">library</span>(glmmTMB)</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  wash_incl_saved <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/current-baselines/wash-result.rds"</span>)</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>  wash_incl_glmm <span class="ot">&lt;-</span> wash_incl_saved<span class="sc">$</span>selected</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>The fresh-fit chunk stops if the <a href="foundations.html#is-the-fit-ready">three numerical checks</a> fail. If it stops, inspect the warnings and try another starting value for this model before interpreting it. Read any warnings even when all three checks pass.</p>
 </section>
 <section id="inspect-and-interpret-the-fit-1" class="level3">
 <h3 class="anchored" data-anchor-id="inspect-and-interpret-the-fit-1">Inspect and interpret the fit</h3>
 <p>Look up the adjusted correlation for the same pair. Then ask what the model predicts for each inclusion group.</p>
-<div class="cell">
-<details class="code-fold">
-<summary>Load the saved glmmTMB fit</summary>
-<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>wash_incl_saved <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/current-baselines/wash-result.rds"</span>)</span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>wash_incl_glmm <span class="ot">&lt;-</span> wash_incl_saved<span class="sc">$</span>selected</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-</div>
 <p>Here <code>s</code> is WASH knowledge and <code>t</code> is service quality. In the output, <code>item_s</code> and <code>item_t</code> give each theme’s own coding probability. <code>joint</code> gives the probability of both codes. <code>t_given_s</code> gives service-quality coding among studies with the knowledge code, and <code>t_given_not_s</code> gives it among studies without that code. Each row refers to one inclusion group. This is the same change of denominator you saw in the <a href="foundations.html#ask-three-questions-of-the-same-records">Box 2 lab</a>.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>wash_r <span class="ot">&lt;-</span> <span class="fu">latent_cor_glmmtmb</span>(wash_incl_glmm)</span>
@@ -676,7 +704,7 @@ See all 21 theme correlations and communalities
 <h3 class="anchored" data-anchor-id="check-rank-and-the-penalties">Check rank and the penalties</h3>
 <p>Investments in WASH was coded in 3 of 105 studies with a recorded inclusion component and 7 of 358 without one. In simulated datasets, an item can be absent throughout a group. A separate unpenalised binary regression may then lack a finite group coefficient. For the joint model, also check convergence, gradient, objective curvature (the Hessian) and whether starts reach similar estimates. The saved six-start result records those checks.</p>
 <p>Some results change substantially with rank. Going from two to three dimensions gave a largest absolute change in any pair correlation of 0.673. For Participation and Safe MHM, the correlation changed from 0.002 to −0.671. At rank two with fixed-effect SD 10, loading SDs from 0.5 to 2 gave focal probabilities of 17.04–17.74% without inclusion and 13.25–13.90% with inclusion among knowledge-coded studies. The largest changes from loading SD 0.75 were 0.081 in a correlation and 0.088 in a communality, the share of an item’s latent-response variance represented by the shared dimensions. At loading SD 0.75, changing the fixed-effect SD to 5 or 20 moved correlations by less than 0.004 and communalities by less than 0.005. See the saved quantity summaries and fit diagnostics. The penalised objectives are unsuitable for ordinary AIC comparisons across penalties.</p>
-<p>For the focal pair, two versus three latent variables gave correlations of −0.345 and −0.341. Service-quality probabilities among knowledge-coded studies were 17.3% and 17.5% without inclusion, and 13.5% and 13.7% with it. Both fits used the same penalties.</p>
+<p>For the focal pair, two versus three latent variables gave correlations of −0.345 and −0.341. Service-quality probabilities among knowledge-coded studies were 17.3% and 17.5% without inclusion, and 13.5% and 13.7% with it. Both fits used the same penalties. The fitted contrast (with minus without inclusion) was −3.82 percentage points with two latent variables and −3.76 with three.</p>
 </section>
 <section id="read-the-bootstrap-intervals" class="level3">
 <h3 class="anchored" data-anchor-id="read-the-bootstrap-intervals">Read the bootstrap intervals</h3>
@@ -687,7 +715,7 @@ See all 21 theme correlations and communalities
 <figcaption>WASH estimates and bootstrap intervals.</figcaption>
 </figure>
 </div>
-<p>The last panel uses the fitted probability among knowledge-coded studies in each inclusion group. We calculate a separate interval for each displayed estimate. To get an interval for a difference, calculate that difference within each simulated dataset.</p>
+<p>In panel A, each crosshair at an arrow tip shows the bootstrap limits for its horizontal and vertical coordinates. In panel C, the cells above the diagonal show fitted correlations. The cells below it show their lower and upper interval limits. In panel D, triangles show the adjusted fitted probabilities and circles show observed proportions among knowledge-coded studies. The observed 16.7% comes from 4 of 24 studies with recorded inclusion. The separate model without the inclusion predictor also estimates 16.7%, using the full study set. We calculate a separate interval for each displayed estimate. To get an interval for a difference, calculate that difference within each simulated dataset.</p>
 <p>The parametric bootstrap keeps inclusion indicators fixed, draws fresh latent scores and simulates new 0/1 codes. It refits the same model with the same penalties and tracks failed attempts. The adjusted WASH procedure used twelve starting values per dataset, with six additional starts for each of 64 datasets as a stability check. The intervals leave model and penalty choice outside the calculation, and coverage has not been assessed. They apply to the Laplace fit. The <a href="foundations.html#check-the-fit-and-uncertainty">bootstrap walkthrough</a> shows how to generate one new response matrix.</p>
 <p>Each of the separate campaigns (with and without the predictor) simulated 1,000 datasets, and all 1,000 had a qualifying refit. The interval endpoints are the 2.5th and 97.5th percentiles of the replicate estimates. Optimiser starts are attempts within a dataset.</p>
 <p>Here are the saved probabilities for each inclusion group and the paired difference. The group rows are percentages and the difference row is in percentage points.</p>
@@ -710,7 +738,7 @@ With minus without  -3.8 -11.0   3.8</code></pre>
 </section>
 <section id="what-would-i-report" class="level3">
 <h3 class="anchored" data-anchor-id="what-would-i-report">What would I report?</h3>
-<p>Among studies coded for WASH knowledge, fitted service-quality coding was 17.3% without recorded inclusion and 13.5% with inclusion. The difference, with minus without, was <strong>−3.8 percentage points</strong> (95% parametric bootstrap interval <strong>−11.0 to +3.8</strong>). We subtracted within each replicate before taking the percentiles. The interval includes zero. The focal probabilities changed by less than half a percentage point when we added a third latent variable or used adaptive quadrature. Other results were more sensitive. For example, with adaptive quadrature the empowerment-and-agency communality fell from 0.75 to 0.65. The workbook contained no studies with zero retained themes, while the model expected some. Check how studies entered the matrix before using this model to describe the whole map.</p>
+<p>Among studies coded for WASH knowledge, fitted service-quality coding was 17.3% without recorded inclusion and 13.5% with inclusion. The difference, with minus without, was <strong>−3.8 percentage points</strong> (95% parametric bootstrap interval <strong>−11.0 to +3.8</strong>). We subtracted within each replicate before taking the percentiles. The interval includes zero. The focal probabilities changed by less than half a percentage point when we added a third latent variable or used adaptive quadrature. Other results were more sensitive. For example, with adaptive quadrature the empowerment-and-agency communality fell from 0.75 to 0.65. The workbook contained no studies with zero retained themes, while the model expected some. This mismatch limits what the model can tell us about how many studies in the mapped population cover none of the retained themes. The reason for the mismatch remains unresolved.</p>
 </section>
 </section>
 <section id="repeat-the-fits-with-gllvmtmb" class="level2">
@@ -718,40 +746,53 @@ With minus without  -3.8 -11.0   3.8</code></pre>
 <p>We use long data here to match the <code>glmmTMB</code> walkthrough. <code>gllvmTMB</code> can also take a wide table with one row per record and one column per response. See <a href="foundations.html#wide-format-in-gllvmtmb">the wide-format route</a>.</p>
 <section id="repeat-with-gllvmtmb" class="level3">
 <h3 class="anchored" data-anchor-id="repeat-with-gllvmtmb">Without the predictor</h3>
+<p>If you jumped here, start with <a href="#define-the-records-and-response-items">data preparation</a> and <a href="#inspect-the-codes-and-the-predictor">model setup</a>. For the comparison table, also run the <a href="#fit-with-glmmtmb">glmmTMB fit without the predictor</a> and its interpretation code using the same route.</p>
 <p>Start with the model without predictors.</p>
 <p><a href="food-policy.html#repeat-with-gllvmtmb">See the corresponding food policy section</a>.</p>
 <p>Keep the long table, probit link, two dimensions and the same penalties. The fixed-effect prior table names the 21 intercepts from the model matrix. Both fits use the Laplace approximation to average over latent scores during fitting. Setting <code>aghq = FALSE</code> and <code>laplace_auto_refit = FALSE</code> keeps the comparison on that approximation.</p>
-<p><strong>Choose a route.</strong> Use either the fresh fit or the saved fit below. Both routes create <code>wash_free_native</code>. For a fresh comparison, use the corresponding fresh <code>glmmTMB</code> fit and check both fits before reading the table. See <a href="foundations.html#is-the-fit-ready">Is the fit ready?</a>.</p>
+<p><strong>Choose a route.</strong> With <code>fit_route = "fresh"</code>, run <strong>Fresh fit</strong> and check its output. With <code>fit_route = "saved"</code>, run <strong>Saved fit</strong>. Then continue to the interpretation.</p>
+<p><strong>Fresh fit</strong></p>
 <div class="cell">
 <details class="code-fold">
-<summary>Fit or inspect the model without a predictor code</summary>
-<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>free_X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait, long)</span>
-<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>free_fixed <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">coefficient =</span> <span class="fu">colnames</span>(free_X), <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="dv">10</span>)</span>
-<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>wash_free_control <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMBcontrol</span>(</span>
-<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">integration =</span> <span class="st">"laplace"</span>, <span class="at">aghq =</span> <span class="cn">FALSE</span>, <span class="at">laplace_auto_refit =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">loading_ridge =</span> <span class="fl">0.75</span>, <span class="at">fixed_effect_priors =</span> free_fixed,</span>
-<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">n_init =</span> <span class="dv">6</span>L, <span class="at">se =</span> <span class="cn">TRUE</span></span>
-<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>wash_free_native <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMB</span>(</span>
-<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> <span class="fu">latent</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">2</span>, <span class="at">unique =</span> <span class="cn">FALSE</span>),</span>
-<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">trait =</span> <span class="st">"trait"</span>, <span class="at">unit =</span> <span class="st">"unit"</span>,</span>
-<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">control =</span> wash_free_control</span>
-<span id="cb43-13"><a href="#cb43-13" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<summary>Fresh fit code</summary>
+<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(fit_route, <span class="st">"fresh"</span>))</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">packageVersion</span>(<span class="st">"gllvmTMB"</span>) <span class="sc">&lt;</span> <span class="st">"0.8.0"</span>) {</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">"Use gllvmTMB 0.8.0 or newer for this comparison."</span>)</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>free_X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait, long)</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>free_fixed <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">coefficient =</span> <span class="fu">colnames</span>(free_X), <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="dv">10</span>)</span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>wash_free_control <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMBcontrol</span>(</span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">integration =</span> <span class="st">"laplace"</span>, <span class="at">aghq =</span> <span class="cn">FALSE</span>, <span class="at">laplace_auto_refit =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">loading_ridge =</span> <span class="fl">0.75</span>, <span class="at">fixed_effect_priors =</span> free_fixed,</span>
+<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">n_init =</span> <span class="dv">6</span>L, <span class="at">se =</span> <span class="cn">TRUE</span></span>
+<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb43-13"><a href="#cb43-13" aria-hidden="true" tabindex="-1"></a>wash_free_native_fresh <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMB</span>(</span>
+<span id="cb43-14"><a href="#cb43-14" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> <span class="fu">latent</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">2</span>, <span class="at">unique =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb43-15"><a href="#cb43-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">trait =</span> <span class="st">"trait"</span>, <span class="at">unit =</span> <span class="st">"unit"</span>,</span>
+<span id="cb43-16"><a href="#cb43-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">control =</span> wash_free_control</span>
+<span id="cb43-17"><a href="#cb43-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb43-18"><a href="#cb43-18" aria-hidden="true" tabindex="-1"></a><span class="fu">check_gllvmtmb_settings</span>(wash_free_native_fresh, <span class="at">loading_sd =</span> <span class="fl">0.75</span>, <span class="at">fixed_sd =</span> <span class="dv">10</span>, <span class="at">coefficients =</span> <span class="fu">colnames</span>(free_X))</span>
+<span id="cb43-19"><a href="#cb43-19" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(wash_free_native_fresh<span class="sc">$</span>fit_health[<span class="fu">c</span>(<span class="st">"convergence"</span>, <span class="st">"pd_hessian"</span>, <span class="st">"max_gradient"</span>)])</span>
+<span id="cb43-20"><a href="#cb43-20" aria-hidden="true" tabindex="-1"></a>wash_free_native <span class="ot">&lt;-</span> wash_free_native_fresh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<p>In version 0.8.0, <code>n_init = 6</code> gives seven optimiser runs: the initial values, one data-informed start and five jittered starts. All seven returned convergence code zero, and run 6 was selected. The saved package receipt records these attempts. The two results below come from the saved fits.</p>
+<p><strong>Saved fit</strong></p>
 <div class="cell">
 <details class="code-fold">
-<summary>Load the saved predictor-free gllvmTMB fit</summary>
-<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>wash_free_native <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(</span>
-<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"../analysis/package-routes/wash-predictor-free-gllvmTMB.rds"</span></span>
-<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>)<span class="sc">$</span>fit</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<summary>Saved fit code</summary>
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"saved"</span>)) {</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  wash_free_native <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"../analysis/package-routes/wash-predictor-free-gllvmTMB.rds"</span></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  )<span class="sc">$</span>fit</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
+<p>For a fresh fit, look for convergence code 0, a positive-definite Hessian and a finite maximum absolute gradient at or below 0.001, the threshold used for the matched numerical check. Read any warnings, including warnings about how the fit averages over latent scores. The numerical comparisons and warning summaries on this page describe the saved fits.</p>
+<p>In version 0.8.0, <code>n_init = 6</code> gives seven optimiser runs: the initial values, one data-informed start and five jittered starts. All seven returned convergence code zero, and run 6 was selected. The saved package receipt records these attempts. The displayed results come from the saved fits.</p>
 <div class="cell">
 <details class="code-fold">
-<summary>Fit or inspect the model without a predictor code (step 2)</summary>
+<summary>Calculate the fitted probabilities</summary>
 <div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>prob_free_glmm <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(wash_free_glmm, knowledge, service, <span class="at">predictor =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>prob_free_native <span class="ot">&lt;-</span> <span class="fu">pair_probabilities_gllvmtmb</span>(wash_free_native, knowledge, service,</span>
 <span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>                                               <span class="at">predictor =</span> <span class="cn">FALSE</span>)</span>
@@ -771,41 +812,54 @@ gllvmTMB     0.167         0.351</code></pre>
 </section>
 <section id="repeat-with-gllvmtmb-1" class="level3">
 <h3 class="anchored" data-anchor-id="repeat-with-gllvmtmb-1">With the predictor</h3>
+<p>If you jumped here, start with <a href="#define-the-records-and-response-items">data preparation</a> and <a href="#inspect-the-codes-and-the-predictor">model setup</a>. For the comparison table, also run the <a href="#fit-with-glmmtmb-1">glmmTMB fit with the predictor</a> and its interpretation code using the same route.</p>
 <p>Now fit the model with the predictor.</p>
 <p><a href="food-policy.html#repeat-with-gllvmtmb-1">See the corresponding food policy section</a>.</p>
 <p>The formula and model matrix now include <code>trait:x</code>. Use the 42 coefficient names to assign the same SD 10 to both intercepts and slopes. That SD is the setting for this WASH analysis. The other matching settings are the two dimensions, probit link, loading SD 0.75 and Laplace approximation.</p>
-<p><strong>Choose a route.</strong> Use either the fresh fit or the saved fit below. Both routes create <code>wash_incl_native</code>. Skip the saved-load chunk when using a fresh fit. Check the fresh fit’s diagnostics and warnings before interpreting it. See <a href="foundations.html#is-the-fit-ready">Is the fit ready?</a> and the diagnostics described for this package.</p>
+<p><strong>Choose a route.</strong> With <code>fit_route = "fresh"</code>, run <strong>Fresh fit</strong> and check its output. With <code>fit_route = "saved"</code>, run <strong>Saved fit</strong>. Then continue to the interpretation.</p>
+<p><strong>Fresh fit</strong></p>
 <div class="cell">
 <details class="code-fold">
-<summary>Fit or inspect the model with a predictor code</summary>
-<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>incl_X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> trait<span class="sc">:</span>x, long)</span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>incl_fixed <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">coefficient =</span> <span class="fu">colnames</span>(incl_X), <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="dv">10</span>)</span>
-<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>wash_incl_control <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMBcontrol</span>(</span>
-<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">integration =</span> <span class="st">"laplace"</span>, <span class="at">aghq =</span> <span class="cn">FALSE</span>, <span class="at">laplace_auto_refit =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">loading_ridge =</span> <span class="fl">0.75</span>, <span class="at">fixed_effect_priors =</span> incl_fixed,</span>
-<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">n_init =</span> <span class="dv">1</span>L, <span class="at">se =</span> <span class="cn">TRUE</span></span>
-<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>wash_incl_native <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMB</span>(</span>
-<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> trait<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">latent</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">2</span>, <span class="at">unique =</span> <span class="cn">FALSE</span>),</span>
-<span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">trait =</span> <span class="st">"trait"</span>, <span class="at">unit =</span> <span class="st">"unit"</span>,</span>
-<span id="cb47-12"><a href="#cb47-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">control =</span> wash_incl_control</span>
-<span id="cb47-13"><a href="#cb47-13" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<summary>Fresh fit code</summary>
+<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(fit_route, <span class="st">"fresh"</span>))</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">packageVersion</span>(<span class="st">"gllvmTMB"</span>) <span class="sc">&lt;</span> <span class="st">"0.8.0"</span>) {</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">"Use gllvmTMB 0.8.0 or newer for this comparison."</span>)</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>incl_X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> trait<span class="sc">:</span>x, long)</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>incl_fixed <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">coefficient =</span> <span class="fu">colnames</span>(incl_X), <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="dv">10</span>)</span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>wash_incl_control <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMBcontrol</span>(</span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">integration =</span> <span class="st">"laplace"</span>, <span class="at">aghq =</span> <span class="cn">FALSE</span>, <span class="at">laplace_auto_refit =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">loading_ridge =</span> <span class="fl">0.75</span>, <span class="at">fixed_effect_priors =</span> incl_fixed,</span>
+<span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">n_init =</span> <span class="dv">1</span>L, <span class="at">se =</span> <span class="cn">TRUE</span></span>
+<span id="cb47-12"><a href="#cb47-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb47-13"><a href="#cb47-13" aria-hidden="true" tabindex="-1"></a>wash_incl_native_fresh <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMB</span>(</span>
+<span id="cb47-14"><a href="#cb47-14" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> trait<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">latent</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">2</span>, <span class="at">unique =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb47-15"><a href="#cb47-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">trait =</span> <span class="st">"trait"</span>, <span class="at">unit =</span> <span class="st">"unit"</span>,</span>
+<span id="cb47-16"><a href="#cb47-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">control =</span> wash_incl_control</span>
+<span id="cb47-17"><a href="#cb47-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb47-18"><a href="#cb47-18" aria-hidden="true" tabindex="-1"></a><span class="fu">check_gllvmtmb_settings</span>(wash_incl_native_fresh, <span class="at">loading_sd =</span> <span class="fl">0.75</span>, <span class="at">fixed_sd =</span> <span class="dv">10</span>, <span class="at">coefficients =</span> <span class="fu">colnames</span>(<span class="fu">model.matrix</span>(<span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> trait<span class="sc">:</span>x, long)))</span>
+<span id="cb47-19"><a href="#cb47-19" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(wash_incl_native_fresh<span class="sc">$</span>fit_health[<span class="fu">c</span>(<span class="st">"convergence"</span>, <span class="st">"pd_hessian"</span>, <span class="st">"max_gradient"</span>)])</span>
+<span id="cb47-20"><a href="#cb47-20" aria-hidden="true" tabindex="-1"></a>wash_incl_native <span class="ot">&lt;-</span> wash_incl_native_fresh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
+<p><strong>Saved fit</strong></p>
+<div class="cell">
+<details class="code-fold">
+<summary>Saved fit code</summary>
+<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"saved"</span>)) {</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  wash_incl_route <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/package-routes/wash-gllvmTMB.rds"</span>)</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">identical</span>(wash_incl_route<span class="sc">$</span>key<span class="sc">$</span>input, digest<span class="sc">::</span><span class="fu">digest</span>(<span class="fu">list</span>(wash<span class="sc">$</span>Y, wash<span class="sc">$</span>x))))</span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>  wash_incl_native <span class="ot">&lt;-</span> wash_incl_route<span class="sc">$</span>result</span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>For a fresh fit, look for convergence code 0, a positive-definite Hessian and a finite maximum absolute gradient at or below 0.001, the threshold used for the matched numerical check. Read any warnings, including warnings about how the fit averages over latent scores. The numerical comparisons and warning summaries on this page describe the saved fits.</p>
 <p>The adjusted call uses <code>n_init = 1</code>, while the predictor-free call above uses six. The saved WASH comparison used released <code>gllvmTMB</code> 0.8.0. It converged with a positive-definite Hessian and maximum absolute gradient of about 0.00052. The largest difference in pair correlations from <code>glmmTMB</code> was 0.00000947. The comparison receipt also records probabilities with and without the knowledge code for each inclusion group.</p>
-<div class="cell">
-<details class="code-fold">
-<summary>Fit or inspect the model with a predictor code (step 2)</summary>
-<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>wash_incl_route <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/package-routes/wash-gllvmTMB.rds"</span>)</span>
-<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(wash_incl_route<span class="sc">$</span>key<span class="sc">$</span>input, digest<span class="sc">::</span><span class="fu">digest</span>(<span class="fu">list</span>(wash<span class="sc">$</span>Y, wash<span class="sc">$</span>x))))</span>
-<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>wash_incl_native <span class="ot">&lt;-</span> wash_incl_route<span class="sc">$</span>result</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-</div>
 <p>Both rows use studies with the WASH knowledge code. The columns compare the fitted percentage with service-quality coding by inclusion group.</p>
 <div class="cell">
 <details class="code-fold">
-<summary>Fit or inspect the model with a predictor code (step 3)</summary>
+<summary>Calculate the fitted probabilities</summary>
 <div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>native_without <span class="ot">&lt;-</span> <span class="fu">pair_probabilities_gllvmtmb</span>(wash_incl_native, knowledge, service, <span class="at">x =</span> <span class="dv">0</span>)</span>
 <span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>native_with <span class="ot">&lt;-</span> <span class="fu">pair_probabilities_gllvmtmb</span>(wash_incl_native, knowledge, service, <span class="at">x =</span> <span class="dv">1</span>)</span>
 <span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -845,37 +899,47 @@ What did the WASH warnings flag?
 <h2 class="anchored" data-anchor-id="compare-an-unpenalised-model-and-explore-further">Optional: try the same question in gllvm and explore further</h2>
 <section id="fit-the-related-model-with-gllvm" class="level3">
 <h3 class="anchored" data-anchor-id="fit-the-related-model-with-gllvm">Fit the related model with gllvm</h3>
+<p>If you jumped here, start with <a href="#define-the-records-and-response-items">data preparation</a> and <a href="#inspect-the-codes-and-the-predictor">model setup</a>. You can run this section without fitting either of the other package models.</p>
 <p><a href="food-policy.html#fit-the-related-model-with-gllvm">See the corresponding food policy section</a>.</p>
 <p>We use the same studies and ask the same question about inclusion. The <code>gllvm</code> call uses one row per study, with themes in one table and inclusion status in another. It leaves out the penalties that discouraged large loadings, intercepts and inclusion coefficients in the earlier fits. This is what we mean by an <em>unpenalised</em> fit. Differences in the results can reflect that choice as well as how each package fits the model. The comparison keeps the item order, probit link, two latent variables and Laplace approximation.</p>
-<p><strong>Choose a route.</strong> Use either the fresh fit or the saved fit below. Both routes create <code>wash_incl_gllvm</code>. Skip the saved-load chunk when using a fresh fit. Check the fresh fit’s diagnostics and warnings before interpreting it. See <a href="foundations.html#is-the-fit-ready">Is the fit ready?</a> and the diagnostics described for this package.</p>
+<p><strong>Choose a route.</strong> With <code>fit_route = "fresh"</code>, run <strong>Fresh fit</strong> and check its output. With <code>fit_route = "saved"</code>, run <strong>Saved fit</strong>. Then continue to the interpretation.</p>
+<p><strong>Fresh fit</strong></p>
 <div class="cell">
 <details class="code-fold">
-<summary>Fit or inspect the unpenalised gllvm model code</summary>
-<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>wash_incl_gllvm <span class="ot">&lt;-</span> gllvm<span class="sc">::</span><span class="fu">gllvm</span>(</span>
-<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> wash<span class="sc">$</span>Y, <span class="at">X =</span> <span class="fu">data.frame</span>(<span class="at">x =</span> wash<span class="sc">$</span>x), <span class="at">formula =</span> <span class="sc">~</span> x,</span>
-<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">link =</span> <span class="st">"probit"</span>,</span>
-<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">num.lv =</span> <span class="dv">2</span>, <span class="at">num.lv.c =</span> <span class="dv">0</span>, <span class="at">scale.X =</span> <span class="cn">FALSE</span>, <span class="at">method =</span> <span class="st">"LA"</span>,</span>
-<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">101</span>, <span class="at">sd.errors =</span> <span class="cn">FALSE</span></span>
-<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<summary>Fresh fit code</summary>
+<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(fit_route, <span class="st">"fresh"</span>))</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>wash_incl_gllvm_fresh <span class="ot">&lt;-</span> gllvm<span class="sc">::</span><span class="fu">gllvm</span>(</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> wash<span class="sc">$</span>Y, <span class="at">X =</span> <span class="fu">data.frame</span>(<span class="at">x =</span> wash<span class="sc">$</span>x), <span class="at">formula =</span> <span class="sc">~</span> x,</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">link =</span> <span class="st">"probit"</span>,</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">num.lv =</span> <span class="dv">2</span>, <span class="at">num.lv.c =</span> <span class="dv">0</span>, <span class="at">scale.X =</span> <span class="cn">FALSE</span>, <span class="at">method =</span> <span class="st">"LA"</span>,</span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">101</span>, <span class="at">sd.errors =</span> <span class="cn">FALSE</span></span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">data.frame</span>(<span class="at">converged =</span> <span class="fu">isTRUE</span>(wash_incl_gllvm_fresh<span class="sc">$</span>convergence),</span>
+<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a>             <span class="at">max_gradient =</span> <span class="fu">max</span>(<span class="fu">abs</span>(wash_incl_gllvm_fresh<span class="sc">$</span>TMBfn<span class="sc">$</span><span class="fu">gr</span>(wash_incl_gllvm_fresh<span class="sc">$</span>TMBfn<span class="sc">$</span>par)))))</span>
+<span id="cb51-10"><a href="#cb51-10" aria-hidden="true" tabindex="-1"></a>wash_incl_gllvm <span class="ot">&lt;-</span> wash_incl_gllvm_fresh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
+<p><strong>Saved fit</strong></p>
+<div class="cell">
+<details class="code-fold">
+<summary>Saved fit code</summary>
+<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"saved"</span>)) {</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>  wash_gllvm_route <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/package-routes/wash-gllvm.rds"</span>)</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(</span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">identical</span>(wash_gllvm_route<span class="sc">$</span>key<span class="sc">$</span>input, digest<span class="sc">::</span><span class="fu">digest</span>(<span class="fu">list</span>(wash<span class="sc">$</span>Y, wash<span class="sc">$</span>x))),</span>
+<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">isTRUE</span>(wash_gllvm_route<span class="sc">$</span>result<span class="sc">$</span>qualified)</span>
+<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb52-7"><a href="#cb52-7" aria-hidden="true" tabindex="-1"></a>  wash_incl_gllvm <span class="ot">&lt;-</span> wash_gllvm_route<span class="sc">$</span>result<span class="sc">$</span>fit</span>
+<span id="cb52-8"><a href="#cb52-8" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>For a fresh fit, check that convergence is reported, the gradient is finite and at most 0.05, and the fit has no disqualifying warnings.</p>
 <p>The exploratory <code>gllvm</code> screen requires reported convergence, a finite maximum absolute gradient of 0.05 or less, and no disqualifying warning. These calls use <code>sd.errors = FALSE</code>. The main <code>glmmTMB</code> screen uses 0.001 and requires a positive-definite Hessian.</p>
 <p>The saved probit fit used <code>gllvm</code> 2.0.13 and passed its exploratory numerical screen, with a maximum absolute gradient of about 0.00064.</p>
-<div class="cell">
-<details class="code-fold">
-<summary>Fit or inspect the unpenalised gllvm model code (step 2)</summary>
-<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>wash_gllvm_route <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/package-routes/wash-gllvm.rds"</span>)</span>
-<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
-<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">identical</span>(wash_gllvm_route<span class="sc">$</span>key<span class="sc">$</span>input, digest<span class="sc">::</span><span class="fu">digest</span>(<span class="fu">list</span>(wash<span class="sc">$</span>Y, wash<span class="sc">$</span>x))),</span>
-<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">isTRUE</span>(wash_gllvm_route<span class="sc">$</span>result<span class="sc">$</span>qualified)</span>
-<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a>wash_incl_gllvm <span class="ot">&lt;-</span> wash_gllvm_route<span class="sc">$</span>result<span class="sc">$</span>fit</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-</div>
 <p>As in the table above, we look at studies with the WASH knowledge code and compare the fitted percentage with service-quality coding across inclusion groups.</p>
 <div class="cell">
 <details class="code-fold">
-<summary>Fit or inspect the unpenalised gllvm model code (step 3)</summary>
+<summary>Calculate the fitted probabilities</summary>
 <div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>gllvm_without <span class="ot">&lt;-</span> <span class="fu">pair_probabilities_gllvm</span>(wash_incl_gllvm, knowledge, service, <span class="at">x =</span> <span class="dv">0</span>)</span>
 <span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>gllvm_with <span class="ot">&lt;-</span> <span class="fu">pair_probabilities_gllvm</span>(wash_incl_gllvm, knowledge, service, <span class="at">x =</span> <span class="dv">1</span>)</span>
 <span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -898,8 +962,12 @@ gllvm              16.9           13.1</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Compare links code</summary>
-<div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>wash_logit <span class="ot">&lt;-</span> <span class="fu">fit_gllvm_comparison</span>(wash, <span class="at">q =</span> <span class="dv">2</span>, <span class="at">link =</span> <span class="st">"logit"</span>)</span>
-<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>wash_logit[<span class="fu">c</span>(<span class="st">"qualified"</span>, <span class="st">"gradient"</span>, <span class="st">"warnings"</span>)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"fresh"</span>)) {</span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>  wash_logit <span class="ot">&lt;-</span> <span class="fu">fit_gllvm_comparison</span>(wash, <span class="at">q =</span> <span class="dv">2</span>, <span class="at">link =</span> <span class="st">"logit"</span>)</span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>  wash_logit <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/package-routes/wash-gllvm-logit.rds"</span>)<span class="sc">$</span>result</span>
+<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb55-6"><a href="#cb55-6" aria-hidden="true" tabindex="-1"></a>wash_logit[<span class="fu">c</span>(<span class="st">"qualified"</span>, <span class="st">"gradient"</span>, <span class="st">"warnings"</span>)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
 </section>
@@ -971,6 +1039,7 @@ gllvm              16.9           13.1</code></pre>
 </table>
 </div>
 </div>
+<p>With 15-node quadrature, the fitted contrast was −3.91 percentage points, compared with −3.82 under Laplace. These are differences between the two fitted group probabilities.</p>
 <p>The nine- and 15-node refits agreed to within 0.00002 across the 210 correlations. Both warned about a sparse gender-attitudes item. A separate calculation held the Laplace parameters fixed and refined the numerical integral from 45 to 65 points per dimension. The estimated integral changed by less than 0.000001 log-likelihood units, and the Laplace value was about 10.8 units higher. The main figure and bootstrap intervals use the Laplace procedure. AGHQ intervals would require a separate bootstrap.</p>
 </section>
 <section id="reproduce-the-analyses" class="level3">
@@ -1053,17 +1122,11 @@ gllvm              16.9           13.1</code></pre>
 <span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>)</span>
 <span id="cb65-4"><a href="#cb65-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>Choose the fit that answers your question. Use <code>my_fit</code> if you fitted without a predictor.</p>
+<p>Choose the fit that answers your question. Set <code>include_predictor</code> to <code>FALSE</code> if you fitted without a predictor.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>candidate <span class="ot">&lt;-</span> my_adjusted</span>
-<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>fit_checks <span class="ot">&lt;-</span> <span class="cf">function</span>(model) {</span>
-<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
-<span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">code =</span> model<span class="sc">$</span>fit<span class="sc">$</span>convergence,</span>
-<span id="cb66-5"><a href="#cb66-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">positive_hessian =</span> <span class="fu">isTRUE</span>(model<span class="sc">$</span>sdr<span class="sc">$</span>pdHess),</span>
-<span id="cb66-6"><a href="#cb66-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_gradient =</span> <span class="fu">max</span>(<span class="fu">abs</span>(model<span class="sc">$</span>obj<span class="sc">$</span><span class="fu">gr</span>(model<span class="sc">$</span>fit<span class="sc">$</span>par)))</span>
-<span id="cb66-7"><a href="#cb66-7" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb66-8"><a href="#cb66-8" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb66-9"><a href="#cb66-9" aria-hidden="true" tabindex="-1"></a><span class="fu">fit_checks</span>(candidate)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>include_predictor <span class="ot">&lt;-</span> <span class="cn">TRUE</span>  <span class="co"># Set to FALSE if you fitted without a predictor.</span></span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>candidate <span class="ot">&lt;-</span> <span class="cf">if</span> (include_predictor) my_adjusted <span class="cf">else</span> my_fit</span>
+<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a><span class="fu">fit_checks</span>(candidate)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>The worked analyses use code 0, a positive-definite Hessian and a finite maximum absolute gradient at or below 0.001 as part of their screen. A fit can pass the first two checks and still miss the gradient threshold. If that happens, pause before reporting the estimate. Try the same model with a tighter optimiser tolerance, then compare both sets of checks.</p>
 <div class="cell">
@@ -1085,7 +1148,7 @@ gllvm              16.9           13.1</code></pre>
 <span id="cb68-8"><a href="#cb68-8" aria-hidden="true" tabindex="-1"></a>rho <span class="ot">&lt;-</span> <span class="fu">latent_cor_glmmtmb</span>(report_fit)[position[<span class="dv">1</span>], position[<span class="dv">2</span>]]</span>
 <span id="cb68-9"><a href="#cb68-9" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(rho, <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>For example, if you obtain 0.32, you could write: “After accounting for the inclusion indicator, the underlying tendencies to record these two items were positively associated (estimated correlation 0.32).” Name the two items and the actual predictor in your conclusion. If a plausible alternative fit materially changes that result, report both estimates and explain which setting changed.</p>
+<p>For example, if you obtain 0.32, you could write: “After accounting for the inclusion indicator, the underlying tendencies to record these two items were positively associated (estimated correlation 0.32).” Name the two items and, if you included a predictor, say which one. Without a predictor, omit the opening phrase about accounting for it. If a plausible alternative fit materially changes that result, report both estimates and explain which setting changed.</p>
 <p>If the fit warns about a large loading or fails its numerical checks, inspect which items are rare, overlap or separate by predictor, and compare starts. Keep scientifically important items where possible and consider a penalty. If you compare penalties, keep the data and other settings fixed and compare the result you plan to report. If no fit gives a satisfactory account of the data, report the observed patterns and explain the fitting difficulty.</p>
 </section>
 
