@@ -427,6 +427,7 @@ Why do we count 105 studies with inclusion?
 <p>The formula gives each theme its own intercept (<code>0 + trait</code>) and gives each study two shared dimensions (<code>rr()</code> with <code>d = 2</code>). The call shows the model for one start, or initial set of parameter values for the optimiser. It is displayed for running in R. The page reads the saved three-start analysis.</p>
 <p><strong>Choose a route.</strong> With <code>fit_route = "fresh"</code>, run <strong>Fresh fit</strong> and check its output. With <code>fit_route = "saved"</code>, run <strong>Saved fit</strong>. Then continue to the interpretation.</p>
 <p><strong>Fresh fit</strong></p>
+<p>The <code>control</code> line asks R to search for smaller improvements before stopping. See <a href="foundations.html#restoration-optimiser">what the tighter tolerance does</a> in the practice fit.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(fit_route, <span class="st">"fresh"</span>))</span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
@@ -437,14 +438,15 @@ Why do we count 105 studies with inclusion?
 <span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>wash_free_glmm_fresh <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
 <span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">2</span>),</span>
 <span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">priors =</span> free_priors,</span>
-<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">control =</span> <span class="fu">glmmTMBControl</span>(<span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-12</span>))</span>
-<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>checks <span class="ot">&lt;-</span> <span class="fu">fit_checks</span>(wash_free_glmm_fresh)</span>
-<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(checks)</span>
-<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="st">"Fresh fit did not pass the numerical checks"</span> <span class="ot">=</span></span>
-<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a>            checks<span class="sc">$</span>code <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;&amp;</span> checks<span class="sc">$</span>positive_hessian <span class="sc">&amp;&amp;</span></span>
-<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a>            <span class="fu">is.finite</span>(checks<span class="sc">$</span>max_gradient) <span class="sc">&amp;&amp;</span> checks<span class="sc">$</span>max_gradient <span class="sc">&lt;=</span> <span class="fl">0.001</span>)</span>
-<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a>wash_free_glmm <span class="ot">&lt;-</span> wash_free_glmm_fresh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Use the worked example’s tighter stopping tolerance.</span></span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">control =</span> <span class="fu">glmmTMBControl</span>(<span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-12</span>))</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>checks <span class="ot">&lt;-</span> <span class="fu">fit_checks</span>(wash_free_glmm_fresh)</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(checks)</span>
+<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="st">"Fresh fit did not pass the numerical checks"</span> <span class="ot">=</span></span>
+<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a>            checks<span class="sc">$</span>code <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;&amp;</span> checks<span class="sc">$</span>positive_hessian <span class="sc">&amp;&amp;</span></span>
+<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a>            <span class="fu">is.finite</span>(checks<span class="sc">$</span>max_gradient) <span class="sc">&amp;&amp;</span> checks<span class="sc">$</span>max_gradient <span class="sc">&lt;=</span> <span class="fl">0.001</span>)</span>
+<span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a>wash_free_glmm <span class="ot">&lt;-</span> wash_free_glmm_fresh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p><strong>Saved fit</strong></p>
 <div class="cell">
@@ -1176,10 +1178,10 @@ gllvm              16.9           13.1</code></pre>
 <span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
 <span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"qsm-workflow.R"</span>)</span>
 <span id="cb62-7"><a href="#cb62-7" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">make_long</span>(Y, x, id)</span>
-<span id="cb62-8"><a href="#cb62-8" aria-hidden="true" tabindex="-1"></a>candidate <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
-<span id="cb62-9"><a href="#cb62-9" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> trait<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">1</span>),</span>
-<span id="cb62-10"><a href="#cb62-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>),</span>
-<span id="cb62-11"><a href="#cb62-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">control =</span> <span class="fu">glmmTMBControl</span>(<span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-12</span>))</span>
+<span id="cb62-8"><a href="#cb62-8" aria-hidden="true" tabindex="-1"></a><span class="co"># trait:x gives each item its own group difference. d = 1 fits one shared pattern.</span></span>
+<span id="cb62-9"><a href="#cb62-9" aria-hidden="true" tabindex="-1"></a>candidate <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
+<span id="cb62-10"><a href="#cb62-10" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> trait<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">1</span>),</span>
+<span id="cb62-11"><a href="#cb62-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>)</span>
 <span id="cb62-12"><a href="#cb62-12" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb62-13"><a href="#cb62-13" aria-hidden="true" tabindex="-1"></a><span class="fu">fit_checks</span>(candidate)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
@@ -1188,10 +1190,10 @@ gllvm              16.9           13.1</code></pre>
 <summary>
 Retry only if the gradient is too high
 </summary>
-<p>Use a tighter tolerance and compare the new checks with the original checks.</p>
+<p>The first fit uses the default tolerance of <code>1e-10</code>. The retry uses <code>1e-12</code> to ask the optimiser to look for smaller relative improvements before stopping. Compare the checks from the same model fitted both ways.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>retry <span class="ot">&lt;-</span> <span class="fu">update</span>(candidate, <span class="at">control =</span> <span class="fu">glmmTMBControl</span>(</span>
-<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-13</span>)</span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-12</span>)</span>
 <span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a>))</span>
 <span id="cb63-4"><a href="#cb63-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">original =</span> <span class="fu">fit_checks</span>(candidate), <span class="at">retry =</span> <span class="fu">fit_checks</span>(retry))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
@@ -1246,13 +1248,13 @@ Check 49 refits and run 499 if you need an interval
 <span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(refits<span class="sc">$</span>outcome, refits<span class="sc">$</span>retried)</span>
 <span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a><span class="fu">qsm_pair_interval</span>(refits)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>Read the failed-refit counts before interpreting an interval. The interval requires at least 100 attempts, at least 90% qualifying refits, and no unexpected failure reason. It uses the 2.5th and 97.5th percentiles of the qualifying differences. If the check stops, inspect the reasons and revisit the fit before reporting an interval. This interval describes uncertainty under the fitted model. In the fictional example, 440 of 499 passed on the first try and the remaining 59 passed on retry. The interval was −15.6 to +9.7 percentage points, so the direction of the difference is uncertain.</p>
+<p>Read the failed-refit counts before interpreting an interval. The interval requires at least 100 attempts, at least 90% qualifying refits, and no unexpected failure reason. It uses the 2.5th and 97.5th percentiles of the qualifying differences. If the check stops, inspect the reasons and revisit the fit before reporting an interval. This interval describes uncertainty under the fitted model. In the fictional example, 447 of 499 passed on the first try and the remaining 52 passed on retry. The interval was −15.6 to +9.7 percentage points, so the direction of the difference is uncertain.</p>
 </details>
 </section>
 <section id="wash-own-report" class="level3">
 <h3 class="anchored" data-anchor-id="wash-own-report">Write the result</h3>
 <p>In the fictional dataset, among studies with the knowledge code, the observed service-quality counts were <strong>30 of 49</strong> without inclusion and <strong>37 of 60</strong> with inclusion (61.2% and 61.7%). If that answers your question, report the counts. The model uses all studies and four codes, so the fitted comparison can differ.</p>
-<p>The fitted percentages were 65.1% without inclusion and 62.6% with it, a difference of <strong>−2.5 percentage points</strong>. The teaching interval was <strong>−15.6 to +9.7 percentage points</strong>. All 499 simulated datasets qualified, 59 after a retry. It includes zero, so the direction is uncertain. For your own report, name the codes and groups, and give the refit counts from the run that produced your interval.</p>
+<p>The fitted percentages were 65.1% without inclusion and 62.6% with it, a difference of <strong>−2.5 percentage points</strong>. The teaching interval was <strong>−15.6 to +9.7 percentage points</strong>. All 499 simulated datasets qualified, 52 after a retry. It includes zero, so the direction is uncertain. For your own report, name the codes and groups, and give the refit counts from the run that produced your interval.</p>
 <details>
 <summary>
 Use a different kind of predictor or report a correlation

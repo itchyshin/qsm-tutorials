@@ -428,6 +428,7 @@ animal_food   0   1
 <p>The formula gives each item its own intercept (<code>0 + trait</code>). The <code>rr()</code> term gives articles one shared latent variable (<code>d = 1</code>). The call shows the model for one start, meaning one initial set of parameter values for the optimiser. It is displayed for running in R. The page reads results from the saved three-start analysis.</p>
 <p><strong>Choose a route.</strong> With <code>fit_route = "fresh"</code>, run <strong>Fresh fit</strong> and check its output. With <code>fit_route = "saved"</code>, run <strong>Saved fit</strong>. Then continue to the interpretation.</p>
 <p><strong>Fresh fit</strong></p>
+<p>The <code>control</code> line asks R to search for smaller improvements before stopping. See <a href="foundations.html#restoration-optimiser">what the tighter tolerance does</a> in the practice fit.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(fit_route, <span class="st">"fresh"</span>))</span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
@@ -439,14 +440,15 @@ animal_food   0   1
 <span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>food_free_glmm_fresh <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
 <span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">1</span>),</span>
 <span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">priors =</span> loading_prior,</span>
-<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">control =</span> <span class="fu">glmmTMBControl</span>(<span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-12</span>))</span>
-<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a>checks <span class="ot">&lt;-</span> <span class="fu">fit_checks</span>(food_free_glmm_fresh)</span>
-<span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(checks)</span>
-<span id="cb32-15"><a href="#cb32-15" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="st">"Fresh fit did not pass the numerical checks"</span> <span class="ot">=</span></span>
-<span id="cb32-16"><a href="#cb32-16" aria-hidden="true" tabindex="-1"></a>            checks<span class="sc">$</span>code <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;&amp;</span> checks<span class="sc">$</span>positive_hessian <span class="sc">&amp;&amp;</span></span>
-<span id="cb32-17"><a href="#cb32-17" aria-hidden="true" tabindex="-1"></a>            <span class="fu">is.finite</span>(checks<span class="sc">$</span>max_gradient) <span class="sc">&amp;&amp;</span> checks<span class="sc">$</span>max_gradient <span class="sc">&lt;=</span> <span class="fl">0.001</span>)</span>
-<span id="cb32-18"><a href="#cb32-18" aria-hidden="true" tabindex="-1"></a>food_free_glmm <span class="ot">&lt;-</span> food_free_glmm_fresh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Use the worked example’s tighter stopping tolerance.</span></span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">control =</span> <span class="fu">glmmTMBControl</span>(<span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-12</span>))</span>
+<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a>checks <span class="ot">&lt;-</span> <span class="fu">fit_checks</span>(food_free_glmm_fresh)</span>
+<span id="cb32-15"><a href="#cb32-15" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(checks)</span>
+<span id="cb32-16"><a href="#cb32-16" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="st">"Fresh fit did not pass the numerical checks"</span> <span class="ot">=</span></span>
+<span id="cb32-17"><a href="#cb32-17" aria-hidden="true" tabindex="-1"></a>            checks<span class="sc">$</span>code <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;&amp;</span> checks<span class="sc">$</span>positive_hessian <span class="sc">&amp;&amp;</span></span>
+<span id="cb32-18"><a href="#cb32-18" aria-hidden="true" tabindex="-1"></a>            <span class="fu">is.finite</span>(checks<span class="sc">$</span>max_gradient) <span class="sc">&amp;&amp;</span> checks<span class="sc">$</span>max_gradient <span class="sc">&lt;=</span> <span class="fl">0.001</span>)</span>
+<span id="cb32-19"><a href="#cb32-19" aria-hidden="true" tabindex="-1"></a>food_free_glmm <span class="ot">&lt;-</span> food_free_glmm_fresh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p><strong>Saved fit</strong></p>
 <div class="cell">
@@ -1155,7 +1157,7 @@ R template for fitting and retrying with your map data
 <summary>
 Retry only if the gradient is too high
 </summary>
-<p>The worked analyses use code 0, a positive-definite Hessian and a finite maximum absolute gradient at or below 0.001 as part of their screen. A fit can pass the first two checks and still miss the gradient threshold. If that happens, pause before reporting the estimate. Try the same model with a tighter optimiser tolerance, then compare both sets of checks.</p>
+<p>The worked analyses use code 0, a positive-definite Hessian and a finite maximum absolute gradient at or below 0.001 as part of their screen. A fit can pass the first two checks and still miss the gradient threshold. If that happens, pause before reporting the estimate. Try the same model with a tighter optimiser tolerance, then compare both sets of checks. The retry uses <code>1e-12</code> in place of the default <code>1e-10</code>.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a>retry <span class="ot">&lt;-</span> <span class="fu">update</span>(candidate, <span class="at">control =</span> <span class="fu">glmmTMBControl</span>(</span>
 <span id="cb78-2"><a href="#cb78-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-12</span>)</span>
