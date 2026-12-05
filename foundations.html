@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>From a coded map to a joint model</title>
+<title>Foundations: from coded studies to a conclusion</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -82,35 +82,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">Table of contents</h2>
    
-  <ul>
-  <li><a href="#fitting-workflow" id="toc-fitting-workflow" class="nav-link active" data-scroll-target="#fitting-workflow">Follow the fitting workflow</a></li>
-  <li><a href="#decide-what-a-record-means" id="toc-decide-what-a-record-means" class="nav-link" data-scroll-target="#decide-what-a-record-means">Decide what a record means</a></li>
-  <li><a href="#read-the-coded-matrix" id="toc-read-the-coded-matrix" class="nav-link" data-scroll-target="#read-the-coded-matrix">Read the coded matrix</a></li>
-  <li><a href="#missing-responses-and-predictors" id="toc-missing-responses-and-predictors" class="nav-link" data-scroll-target="#missing-responses-and-predictors">Missing responses and predictors</a></li>
-  <li><a href="#choose-items-and-explore-the-data" id="toc-choose-items-and-explore-the-data" class="nav-link" data-scroll-target="#choose-items-and-explore-the-data">Choose items and explore the data</a>
   <ul class="collapse">
-  <li><a href="#check-which-combinations-your-coding-guide-allows" id="toc-check-which-combinations-your-coding-guide-allows" class="nav-link" data-scroll-target="#check-which-combinations-your-coding-guide-allows">Check which combinations your coding guide allows</a></li>
-  <li><a href="#decide-whether-a-model-would-help" id="toc-decide-whether-a-model-would-help" class="nav-link" data-scroll-target="#decide-whether-a-model-would-help">Decide whether a model would help</a></li>
-  </ul></li>
-  <li><a href="#choose-a-model-and-the-number-of-latent-variables" id="toc-choose-a-model-and-the-number-of-latent-variables" class="nav-link" data-scroll-target="#choose-a-model-and-the-number-of-latent-variables">Choose a model and the number of latent variables</a></li>
-  <li><a href="#translate-the-output-back-to-a-question" id="toc-translate-the-output-back-to-a-question" class="nav-link" data-scroll-target="#translate-the-output-back-to-a-question">Translate the output back to a question</a></li>
-  <li><a href="#guided-r-lab" id="toc-guided-r-lab" class="nav-link" data-scroll-target="#guided-r-lab">Guided R lab: from loadings to co-occurrence</a>
-  <ul class="collapse">
-  <li><a href="#work-through-the-matrix-algebra-in-box-2" id="toc-work-through-the-matrix-algebra-in-box-2" class="nav-link" data-scroll-target="#work-through-the-matrix-algebra-in-box-2">Work through the matrix algebra in Box 2</a></li>
-  <li><a href="#put-the-items-together" id="toc-put-the-items-together" class="nav-link" data-scroll-target="#put-the-items-together">Put the items together</a></li>
-  <li><a href="#read-the-arrows-in-a-two-dimensional-plot" id="toc-read-the-arrows-in-a-two-dimensional-plot" class="nav-link" data-scroll-target="#read-the-arrows-in-a-two-dimensional-plot">Read the arrows in a two-dimensional plot</a></li>
-  <li><a href="#predict-what-happens-when-an-arrow-changes-direction" id="toc-predict-what-happens-when-an-arrow-changes-direction" class="nav-link" data-scroll-target="#predict-what-happens-when-an-arrow-changes-direction">Predict what happens when an arrow changes direction</a></li>
-  <li><a href="#ask-three-questions-of-the-same-records" id="toc-ask-three-questions-of-the-same-records" class="nav-link" data-scroll-target="#ask-three-questions-of-the-same-records">Ask three questions of the same records</a></li>
-  <li><a href="#from-one-set-of-scores-to-many" id="toc-from-one-set-of-scores-to-many" class="nav-link" data-scroll-target="#from-one-set-of-scores-to-many">From one set of scores to many</a></li>
-  <li><a href="#try-the-same-ideas-on-real-maps" id="toc-try-the-same-ideas-on-real-maps" class="nav-link" data-scroll-target="#try-the-same-ideas-on-real-maps">Try the same ideas on real maps</a></li>
-  </ul></li>
-  <li><a href="#first-fit" id="toc-first-fit" class="nav-link" data-scroll-target="#first-fit">Run your first fit</a></li>
-  <li><a href="#check-the-fit-and-uncertainty" id="toc-check-the-fit-and-uncertainty" class="nav-link" data-scroll-target="#check-the-fit-and-uncertainty">Check the fit and uncertainty</a></li>
-  <li><a href="#specify-the-model-in-three-packages" id="toc-specify-the-model-in-three-packages" class="nav-link" data-scroll-target="#specify-the-model-in-three-packages">Optional: specify the model in three packages</a>
-  <ul class="collapse">
-  <li><a href="#wide-format-in-gllvmtmb" id="toc-wide-format-in-gllvmtmb" class="nav-link" data-scroll-target="#wide-format-in-gllvmtmb">Wide format in gllvmTMB</a></li>
-  </ul></li>
-  <li><a href="#paper-connections" id="toc-paper-connections" class="nav-link" data-scroll-target="#paper-connections">Find the corresponding parts of the paper</a></li>
+  <li><a href="#chapter-guide" id="toc-chapter-guide" class="nav-link active" data-scroll-target="#chapter-guide">How to use this chapter</a></li>
+  <li><a href="#start-with-six-studies" id="toc-start-with-six-studies" class="nav-link" data-scroll-target="#start-with-six-studies">Start with six studies</a></li>
+  <li><a href="#restoration-in-r" id="toc-restoration-in-r" class="nav-link" data-scroll-target="#restoration-in-r">Work through the same map in R</a></li>
+  <li><a href="#adapt-the-restoration-example" id="toc-adapt-the-restoration-example" class="nav-link" data-scroll-target="#adapt-the-restoration-example">Try the same steps with your own data</a></li>
+  <li><a href="#go-further" id="toc-go-further" class="nav-link" data-scroll-target="#go-further">Optional: go deeper into the method</a></li>
   </ul>
 </nav>
 </div>
@@ -129,7 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">From a coded map to a joint model</h1>
+<h1 class="title">Foundations: from coded studies to a conclusion</h1>
 </div>
 
 
@@ -146,18 +123,256 @@ document.addEventListener("DOMContentLoaded", () => {
 </header>
 
 
-<p>An evidence map brings together information about a body of research. Start with the data collected for the map. Suppose each row describes an article and two columns tell us whether it reports changes in animal-source food consumption and whether it reports greenhouse-gas emissions. We can count how many articles report each outcome and how many report both. Quantitative systematic mapping (QSM) uses these data to ask which outcomes tend to be reported together and how their reporting varies, for example by publication year. A joint model analyses several outcomes together.</p>
-<p>A row in the table we analyse is a <strong>record</strong>. An <strong>item</strong> is something we check for in each record, such as whether an article reports emissions. Its <strong>code</strong> is the value we enter, such as 1 when the item is recorded. A <strong>predictor</strong> is information we use for a comparison, such as publication year.</p>
+<p><a href="index.html">QSM tutorial home</a></p>
+<section id="chapter-guide" class="level2">
+<h2 class="anchored" data-anchor-id="chapter-guide">How to use this chapter</h2>
+<p>Practise with fictional forest-restoration studies. Find out whether studies report two outcomes together and whether that pattern changes over time. The same steps work for an evidence map or a scoping review. In a review of access to health care, for example, you could ask which barriers studies report together. You can read the printed results or run the lesson in R.</p>
+<ol type="1">
+<li><a href="#start-with-six-studies">Count six studies by hand</a>. Decide which studies belong in the count.</li>
+<li><a href="#restoration-in-r">Use the same map in R</a>. Copy the visible blocks in order. You’ll need <code>glmmTMB</code>. The practice data are included.</li>
+<li><a href="#restoration-report">Read or write the conclusion</a>. This is where the main lesson ends. Open the longer refit only if you want to calculate the interval yourself.</li>
+</ol>
+<p><a href="#go-further">Optional: go deeper into the method</a> takes you to the workflow diagram, figures, Box 2 lab and package comparisons.</p>
+</section>
+<section id="start-with-six-studies" class="level2">
+<h2 class="anchored" data-anchor-id="start-with-six-studies">Start with six studies</h2>
+<p>Suppose you’re mapping research on forest restoration. You want to know <strong>how often studies that report seedling survival also report plant cover</strong>. Each row, or <strong>record</strong>, describes one fictional study. Survival and cover are the two outcomes we check for. These six studies were published in 2015.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Study</th>
+<th style="text-align: left;">Seedling survival</th>
+<th style="text-align: left;">Note about plant cover</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">R01</td>
+<td style="text-align: left;">Reported</td>
+<td style="text-align: left;">Reported</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">R02</td>
+<td style="text-align: left;">Reported</td>
+<td style="text-align: left;">Checked and absent</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">R03</td>
+<td style="text-align: left;">Reported</td>
+<td style="text-align: left;">Unchecked</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">R04</td>
+<td style="text-align: left;">Checked and absent</td>
+<td style="text-align: left;">Reported</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">R05</td>
+<td style="text-align: left;">Reported</td>
+<td style="text-align: left;">Reported</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">R06</td>
+<td style="text-align: left;">Reported</td>
+<td style="text-align: left;">Checked and absent</td>
+</tr>
+</tbody>
+</table>
+<p>Use <strong>1</strong> when a study reports an outcome, <strong>0</strong> when you checked and the study did not report it, and <strong><code>NA</code></strong> when you don’t know. Here the codes describe what each study reports.</p>
+<p><strong>Try it.</strong> Of the studies that report survival, how many also report plant cover? Which studies belong in the count?</p>
+<details>
+<summary>
+Check the count
+</summary>
+<p>Use R01, R02, R05 and R06. These four report survival and have a known plant-cover code. Two report plant cover, so the observed proportion is <strong>2 of 4 (50%)</strong>. R03 is unchecked. Including it as zero would give 2 of 5 (40%). R04 has a known cover code but does not belong to the group reporting survival.</p>
+</details>
+</section>
+<section id="restoration-in-r" class="level2">
+<h2 class="anchored" data-anchor-id="restoration-in-r">Work through the same map in R</h2>
+<p>Now ask whether the same proportion changes over time. The six studies from 2015 let you practise the coding and counting by hand. The <a href="assets/restoration-practice.csv">fictional restoration data</a> include those six and 234 more from 2005, 2015 and 2025. We’ll use all three years to fit the model and compare the two endpoints, 2005 and 2025.</p>
+<p>Read the results on the page or run the visible R blocks in order. The folded explanations and longer refit are optional. To fit the model, install <code>glmmTMB</code> once with <code>install.packages("glmmTMB")</code>.</p>
+<section id="restoration-import" class="level3">
+<h3 class="anchored" data-anchor-id="restoration-import">Read the original notes</h3>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>asset_base <span class="ot">&lt;-</span> <span class="st">"https://itchyshin.github.io/qsm-tutorials"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>records <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">paste0</span>(asset_base, <span class="st">"/assets/restoration-practice.csv"</span>))</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(records[<span class="fu">c</span>(<span class="st">"study"</span>, <span class="st">"seedling_survival"</span>, <span class="st">"plant_cover"</span>)], <span class="dv">6</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  study  seedling_survival        plant_cover
+1   R01           Reported           Reported
+2   R02           Reported Checked and absent
+3   R03           Reported          Unchecked
+4   R04 Checked and absent           Reported
+5   R05           Reported           Reported
+6   R06           Reported Checked and absent</code></pre>
+</div>
+</div>
+</section>
+<section id="restoration-coding" class="level3">
+<h3 class="anchored" data-anchor-id="restoration-coding">Turn the notes into codes</h3>
+<p>Each outcome is a column. Use the same coding rule for survival, cover, species richness and erosion.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>items <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"seedling_survival"</span>, <span class="st">"plant_cover"</span>, <span class="st">"species_richness"</span>, <span class="st">"erosion"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>key <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Reported"</span> <span class="ot">=</span> <span class="dv">1</span>L, <span class="st">"Checked and absent"</span> <span class="ot">=</span> <span class="dv">0</span>L, <span class="st">"Unchecked"</span> <span class="ot">=</span> <span class="cn">NA_integer_</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">unlist</span>(records[items]) <span class="sc">%in%</span> <span class="fu">names</span>(key)))</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>codes <span class="ot">&lt;-</span> <span class="fu">lapply</span>(records[items], <span class="cf">function</span>(notes) <span class="fu">unname</span>(key[notes]))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>Y <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">as.data.frame</span>(codes))</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>Y[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="fu">c</span>(<span class="st">"seedling_survival"</span>, <span class="st">"plant_cover"</span>)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     seedling_survival plant_cover
+[1,]                 1           1
+[2,]                 1           0
+[3,]                 1          NA
+[4,]                 0           1
+[5,]                 1           1
+[6,]                 1           0</code></pre>
+</div>
+</div>
+<p>Check that R03’s cover code is still missing and R04’s survival code is 0. The function applies the same labels-to-codes rule to each column.</p>
+</section>
+<section id="restoration-counts" class="level3">
+<h3 class="anchored" data-anchor-id="restoration-counts">Count first</h3>
+<p>For each comparison year, start with studies reporting survival. To get the observed proportion, divide the number also reporting cover by the number with a known cover code.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>years <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2005</span>, <span class="dv">2025</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>among_survival <span class="ot">&lt;-</span> <span class="fu">which</span>(Y[, <span class="st">"seedling_survival"</span>] <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> records<span class="sc">$</span>year <span class="sc">%in%</span> years)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">table</span>(</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">year =</span> <span class="fu">factor</span>(records<span class="sc">$</span>year[among_survival], <span class="at">levels =</span> years),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">plant_cover =</span> <span class="fu">factor</span>(Y[among_survival, <span class="st">"plant_cover"</span>], <span class="at">levels =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>counts</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      plant_cover
+year    0  1
+  2005 16 17
+  2025 13 32</code></pre>
+</div>
+</div>
+<p>The 2005 count is <strong>17 of 33</strong>. The 2025 count is <strong>32 of 45</strong>. If you only need to describe these studies, you can report those counts. A separate regression for cover among survival studies can estimate how cover reporting varies across years. Here we’ll fit all four outcomes together so we can also estimate how they are associated after accounting for year.</p>
+</section>
+<section id="restoration-fit" class="level3">
+<h3 class="anchored" data-anchor-id="restoration-fit">Fit a model and check the output</h3>
+<p>This practice fit uses the 239 studies with all four codes known across the three years. It leaves out R03. For your own analysis, check why codes are missing before deciding which rows to use. Keep the original missing entries in your data. <a href="#missing-responses-and-predictors">More on missing codes and comparison variables</a>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">any</span>(<span class="fu">rowSums</span>(counts) <span class="sc">==</span> <span class="dv">0</span>L)) <span class="fu">stop</span>(<span class="st">"Choose two years with known cover codes."</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>helper <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="at">fileext =</span> <span class="st">".R"</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">download.file</span>(<span class="fu">paste0</span>(asset_base, <span class="st">"/qsm-workflow.R"</span>), helper, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(helper)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>complete <span class="ot">&lt;-</span> <span class="fu">complete.cases</span>(Y) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(records<span class="sc">$</span>year)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>records<span class="sc">$</span>study[<span class="sc">!</span>complete]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "R03"</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyNA</span>(records<span class="sc">$</span>study), <span class="sc">!</span><span class="fu">anyDuplicated</span>(records<span class="sc">$</span>study))</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> (records<span class="sc">$</span>year[complete] <span class="sc">-</span> <span class="dv">2015</span>) <span class="sc">/</span> <span class="dv">10</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">make_long</span>(Y[complete, ], x, records<span class="sc">$</span>study[complete])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The model gives each outcome its own starting level and change with year. The year variable is in decades, with 2015 as zero. One shared pattern lets the four outcomes vary together after accounting for year.</p>
+<details>
+<summary>
+What do latent variable and probit mean here?
+</summary>
+<p>The latent variable is the shared pattern the model infers from the codes. Each study has a score on that pattern. Probit turns the model’s score for an outcome into a probability between 0 and 1.</p>
+</details>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>map_fit <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> trait<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">1</span>),</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>),</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">control =</span> <span class="fu">glmmTMBControl</span>(<span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-12</span>))</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>checks <span class="ot">&lt;-</span> <span class="fu">fit_checks</span>(map_fit)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>checks</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  code positive_hessian max_gradient
+1    0             TRUE 2.868049e-05</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(checks<span class="sc">$</span>code <span class="sc">==</span> <span class="dv">0</span>, checks<span class="sc">$</span>positive_hessian,</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>          <span class="fu">is.finite</span>(checks<span class="sc">$</span>max_gradient), checks<span class="sc">$</span>max_gradient <span class="sc">&lt;=</span> <span class="fl">0.001</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Look for code 0, a positive Hessian and a maximum gradient at or below 0.001. These checks help tell you whether the calculation settled. Read any warnings before interpreting the fit.</p>
+<details>
+<summary>
+Open only if the fit check fails
+</summary>
+<p>Stop before estimating the change. Check the warnings, then try a tighter optimiser tolerance or another starting value for the same model and rerun all three checks. <a href="#is-the-fit-ready">More help with numerical checks</a>.</p>
+</details>
+</section>
+<section id="restoration-report" class="level3">
+<h3 class="anchored" data-anchor-id="restoration-report">Estimate and report the change</h3>
+<p>Estimate the chance of reporting cover <strong>among studies that report survival</strong>. Here <code>s</code> selects the outcome that defines the group (survival) and <code>t</code> selects the outcome to estimate within that group (cover). Subtract the earlier estimate from the later one.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">match</span>(<span class="st">"seedling_survival"</span>, items)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>t <span class="ot">&lt;-</span> <span class="fu">match</span>(<span class="st">"plant_cover"</span>, items)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>x_years <span class="ot">&lt;-</span> (years <span class="sc">-</span> <span class="dv">2015</span>) <span class="sc">/</span> <span class="dv">10</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>percent <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">qsm_pair_contrast</span>(map_fit, s, t, x_years)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">year =</span> years, <span class="at">fitted_percent =</span> <span class="fu">round</span>(percent, <span class="dv">1</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  year fitted_percent
+1 2005           49.1
+2 2025           74.7</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">diff</span>(percent), <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 25.5</code></pre>
+</div>
+</div>
+<p>The fitted percentages are <strong>49.1% in 2005</strong> and <strong>74.7% in 2025</strong>, a rise of <strong>25.5 percentage points</strong> using the unrounded values. The model uses all the included years and all four outcomes, so its estimates can differ from the observed fractions.</p>
+<p>To see how this difference could vary, simulate new codes from the fit, fit the same model again, and recalculate the difference. Start with one bootstrap refit (<code>B = 1</code>).</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>one <span class="ot">&lt;-</span> <span class="fu">qsm_pair_refits</span>(map_fit, long, s, t, x_years, <span class="at">B =</span> <span class="dv">1</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>one</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  difference_pp   outcome retried
+1      11.76981 qualified   FALSE</code></pre>
+</div>
+</div>
+<p>This one refit gives a difference of about 11.8 percentage points and shows how the estimate can vary. Open the next section to calculate the teaching interval reported below from 199 refits.</p>
+<details>
+<summary>
+Repeat the refit to get a teaching interval
+</summary>
+<p>Repeat the simulation and refit on 199 datasets. The code retries known numerical failures with a different optimiser. It keeps the model the same and counts datasets once.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>retry_control <span class="ot">&lt;-</span> <span class="fu">glmmTMBControl</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">optimizer =</span> optim, <span class="at">optArgs =</span> <span class="fu">list</span>(<span class="at">method =</span> <span class="st">"BFGS"</span>),</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">reltol =</span> <span class="fl">1e-12</span>, <span class="at">maxit =</span> <span class="dv">1000</span>)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>refits <span class="ot">&lt;-</span> <span class="fu">qsm_pair_refits</span>(map_fit, long, s, t, x_years, <span class="at">B =</span> <span class="dv">199</span>,</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>                         <span class="at">retry_control =</span> retry_control)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(refits<span class="sc">$</span>outcome, refits<span class="sc">$</span>retried)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">qsm_pair_interval</span>(refits), <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Use the interval from the refits that passed. If fewer than 90% pass or the failure reason is unclear, the code stops before reporting an interval.</p>
+</details>
+<p><strong>What would I write?</strong> Among fictional studies that reported seedling survival, the fitted percentage also reporting plant cover was 49.1% in 2005 and 74.7% in 2025. The estimated difference was +25.5 percentage points (teaching interval +13.7 to +41.4). All 199 simulated datasets qualified, nine after a retry. The result describes reporting in the map.</p>
+<p><strong>You’ve finished the main Foundations lesson.</strong> You can stop here, <a href="#adapt-the-restoration-example">try the steps with your own data</a>, or see the workflow on real data in <a href="food-policy.html">Food Policy</a> or <a href="wash.html">WASH</a>. <a href="index.html">Return to the QSM tutorial home</a>.</p>
+</section>
+</section>
+<section id="adapt-the-restoration-example" class="level2">
+<h2 class="anchored" data-anchor-id="adapt-the-restoration-example">Try the same steps with your own data</h2>
+<ol type="1">
+<li>Start by deciding what one row represents. In <a href="#restoration-import">Read the original notes</a>, point <code>read.csv()</code> to your file. Rename the column that uniquely identifies each record to <code>study</code> and the numeric year column to <code>year</code>. Keep <code>asset_base</code> so R can load the model helper. Replace the example outcome names in the <code>head()</code> check.</li>
+<li>In <a href="#restoration-coding">Turn the notes into codes</a>, set <code>items</code> to your outcome column names. If your columns contain words, set <code>key</code> to the labels your map uses for presence, checked absence and unknown. If the columns already contain numeric 0, 1 and <code>NA</code>, check those values and replace the word-to-number conversion with <code>Y &lt;- as.matrix(records[items])</code>. Take a look at the first rows of <code>Y</code>.</li>
+<li>Choose the conditioning and target outcomes and two comparison years in <a href="#restoration-counts">Count first</a> and <a href="#restoration-report">Estimate and report the change</a>. Replace the example outcome names in both blocks. Use the same reference year and unit in the fit and the comparison. Check who is counted before fitting, then report the probabilities, difference and, if you run the longer refit, the interval from your own analysis.</li>
+</ol>
+</section>
+<section id="go-further" class="level2">
+<h2 class="anchored" data-anchor-id="go-further">Optional: go deeper into the method</h2>
+<details id="foundations-reference">
+<summary>
+Show the workflow, figures and optional R exercises
+</summary>
+<p>Use this part as a reference. Pick just the section that answers your question. The boxes and figures below refer to the accompanying manuscript, <em>Quantitative systematic mapping: modelling connections in evidence maps and scoping reviews</em>.</p>
 <ul>
-<li><a href="#first-fit">Try a first model in R</a> to see whether a fitted model recovers a pattern from simulated data. You can start there without reading earlier sections.</li>
-<li><a href="food-policy.html#practice-with-a-workbook">Work through the Food Policy example</a> to go from an example dataset to a result you can report.</li>
-<li><a href="#guided-r-lab">Explore why codes occur together</a> in the optional R lab based on the manuscript’s Box 2.</li>
+<li><a href="#fitting-workflow">Review the workflow</a> for the decisions from coding through model checks. <a href="#read-the-coded-matrix">Read the coded matrix</a> to connect entries in the matrix to Figure 1.</li>
+<li><a href="#guided-r-lab">Try the Box 2 R lab</a> to connect the arrows and matrices to probabilities. <a href="#first-fit">Run the separate first-fit exercise</a> if you want to fit a model using data generated entirely in R.</li>
+<li><a href="#specify-the-model-in-three-packages">Compare R packages</a> when you want another way to fit the model. <code>glmmTMB</code> is the starting package in all three chapters. <code>gllvmTMB</code> can fit comparable models and can also take a wide table. <code>gllvm</code> illustrates a related fit with different settings.</li>
 </ul>
-<p>For a first pass, follow the workflow and choose either the short R exercise or Food Policy. In the lab, run the visible blocks in order. Open a folded section when you want a notation reminder or to check your prediction.</p>
-<p>Start with <code>glmmTMB</code>, the package used on the main route. The optional comparison uses <code>gllvmTMB</code> to check a corresponding fit in another package and <code>gllvm</code> to explore the same question without the penalties used in those fits.</p>
-<p>The accompanying manuscript is <em>Quantitative systematic mapping: modelling connections in evidence maps and scoping reviews</em> (manuscript under review). References to Boxes 1 and 2 and Figures 1 and 2 below refer to that manuscript; their small examples are illustrative.</p>
-<section id="fitting-workflow" class="level2">
-<h2 class="anchored" data-anchor-id="fitting-workflow">Follow the fitting workflow</h2>
+<section id="fitting-workflow" class="level3">
+<h3 class="anchored" data-anchor-id="fitting-workflow">Follow the fitting workflow</h3>
 <p>The two worked examples start with counts to see which items appear together. Next we fit a model, which means using the data to estimate its unknown quantities. We first look for shared patterns across all records, then use the predictor to answer a specific question, such as how reporting varies over time. Finally, we compare the model with the data and check how much the estimates might vary.</p>
 <div class="cell" data-layout-align="default">
 <div class="cell-output-display">
@@ -189,15 +404,15 @@ flowchart TD
 </div>
 <p>If a check fails, follow the arrow back to the step you can revisit. For example, if a code appears in only a few articles, check whether those entries reflect how the map was coded before changing the model.</p>
 </section>
-<section id="decide-what-a-record-means" class="level2">
-<h2 class="anchored" data-anchor-id="decide-what-a-record-means">Decide what a record means</h2>
+<section id="decide-what-a-record-means" class="level3">
+<h3 class="anchored" data-anchor-id="decide-what-a-record-means">Decide what a record means</h3>
 <p>A row may be a publication, a study, or an evidence synthesis. First decide which unit answers the research question and check whether several source rows refer to the same unit. In the food-policy example, intervention records are combined by article; in WASH, one row represents a study, which may have several linked publications. The meaning of two items appearing together follows this choice.</p>
 <p>A <strong>record</strong> is one row of the analysis table. An <strong>item</strong> is something you code for each record, such as whether an article reports an outcome. A <strong>code</strong> is the value in that cell. Use 1 when the map assigns the code and 0 when the item was assessed and the code was absent. Keep unknown or unassessed entries missing.</p>
 <p>A <strong>response</strong> is an item you choose to model. Put its codes in a column of the <em>response matrix</em>. A <strong>predictor</strong> is a recorded characteristic you use to ask how the responses vary. For example, publication year is a predictor in Food Policy. WASH uses whether an inclusion component was recorded. The same characteristic can play a different role in a different analysis.</p>
 <p>Before fitting, check the identifiers, duplicate rows, item definitions and missing entries. Match each predictor value to the record it describes. Keep a note of how you turned the original map data into your analysis table.</p>
 </section>
-<section id="read-the-coded-matrix" class="level2">
-<h2 class="anchored" data-anchor-id="read-the-coded-matrix">Read the coded matrix</h2>
+<section id="read-the-coded-matrix" class="level3">
+<h3 class="anchored" data-anchor-id="read-the-coded-matrix">Read the coded matrix</h3>
 <div id="fig-paper-map" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Panel A shows species at sites. Panel B shows items in systematic-map records. Both tables use 1, 0 and question marks. The plot below shows record positions and item arrows.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-paper-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -217,24 +432,24 @@ The map assigned the code for B. It assessed A and D and did not assign their co
 </details>
 <p>Now try a hypothetical example inspired by manuscript Box 1, with named food items. The three articles show how to store 0, 1 and an unknown entry before fitting.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Two outcome items and one recorded characteristic for three articles.</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>articles <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">article =</span> <span class="fu">c</span>(<span class="st">"i"</span>, <span class="st">"ii"</span>, <span class="st">"iii"</span>),</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">animal_food =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>),</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">greenhouse_gas =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="cn">NA</span>),</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">year =</span> <span class="fu">c</span>(<span class="dv">2018</span>, <span class="dv">2019</span>, <span class="dv">2020</span>)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>articles</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Two outcome items and one recorded characteristic for three articles.</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>articles <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">article =</span> <span class="fu">c</span>(<span class="st">"i"</span>, <span class="st">"ii"</span>, <span class="st">"iii"</span>),</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">animal_food =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>),</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">greenhouse_gas =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="cn">NA</span>),</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">year =</span> <span class="fu">c</span>(<span class="dv">2018</span>, <span class="dv">2019</span>, <span class="dv">2020</span>)</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>articles</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  article animal_food greenhouse_gas year
 1       i           1              1 2018
 2      ii           1              0 2019
 3     iii           0             NA 2020</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Select the response items and keep the possible predictor separately.</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>Y <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(articles[<span class="fu">c</span>(<span class="st">"animal_food"</span>, <span class="st">"greenhouse_gas"</span>)])</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>year <span class="ot">&lt;-</span> articles<span class="sc">$</span>year</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>Y</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Select the response items and keep the possible predictor separately.</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>Y <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(articles[<span class="fu">c</span>(<span class="st">"animal_food"</span>, <span class="st">"greenhouse_gas"</span>)])</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>year <span class="ot">&lt;-</span> articles<span class="sc">$</span>year</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>Y</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     animal_food greenhouse_gas
 [1,]           1              1
@@ -277,12 +492,12 @@ The map assigned the code for B. It assessed A and D and did not assign their co
 </div>
 <p>Count the observed entries, presences and unknowns for each item before fitting.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">item =</span> <span class="fu">colnames</span>(Y),</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">observed =</span> <span class="fu">colSums</span>(<span class="sc">!</span><span class="fu">is.na</span>(Y)),</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">present =</span> <span class="fu">colSums</span>(Y <span class="sc">==</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">unknown =</span> <span class="fu">colSums</span>(<span class="fu">is.na</span>(Y))</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">item =</span> <span class="fu">colnames</span>(Y),</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">observed =</span> <span class="fu">colSums</span>(<span class="sc">!</span><span class="fu">is.na</span>(Y)),</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">present =</span> <span class="fu">colSums</span>(Y <span class="sc">==</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">unknown =</span> <span class="fu">colSums</span>(<span class="fu">is.na</span>(Y))</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                         item observed present unknown
 animal_food       animal_food        3       2       0
@@ -291,16 +506,16 @@ greenhouse_gas greenhouse_gas        2       1       1</code></pre>
 </div>
 <p>The two full examples extend this preparation to their original source data and larger response matrices.</p>
 </section>
-<section id="missing-responses-and-predictors" class="level2">
-<h2 class="anchored" data-anchor-id="missing-responses-and-predictors">Missing responses and predictors</h2>
+<section id="missing-responses-and-predictors" class="level3">
+<h3 class="anchored" data-anchor-id="missing-responses-and-predictors">Missing responses and predictors</h3>
 <p>A missing response means the code for one item is unknown. Keep it as <code>NA</code>. A missing predictor means a characteristic used to explain the codes is unavailable. Its value may be needed for every item in that record, so decide how to handle it before fitting and report which records contribute.</p>
 <p>In versions of <code>gllvmTMB</code> that support <a href="https://itchyshin.github.io/gllvmTMB/reference/miss_control.html"><code>miss_control()</code></a>, the default drops individual missing response cells from the long data. An option keeps them in the table and excludes them from the likelihood. Missing predictors trigger an error by default. To model a missing predictor within the fit, supply an explicit imputation model in a supported specification. Check the help for your installed version with <code>help("miss_control", package = "gllvmTMB")</code>. The preparation functions used here expect complete inputs, and both examples have complete responses and predictors.</p>
 </section>
-<section id="choose-items-and-explore-the-data" class="level2">
-<h2 class="anchored" data-anchor-id="choose-items-and-explore-the-data">Choose items and explore the data</h2>
+<section id="choose-items-and-explore-the-data" class="level3">
+<h3 class="anchored" data-anchor-id="choose-items-and-explore-the-data">Choose items and explore the data</h3>
 <p>Choose items that address the scientific question, then inspect how often each was coded and how often pairs occur together. A rare item may be important, but a model has little information about combinations in which it appears. Look at two-way tables, including tables against predictors. A constant item has no observed contrast between presence and absence. For two binary items, use a two-way table to spot identical or nested codes. For candidate predictors, inspect cross-tabulations for categorical variables and scatterplots for numerical variables before including several together.</p>
-<section id="check-which-combinations-your-coding-guide-allows" class="level3">
-<h3 class="anchored" data-anchor-id="check-which-combinations-your-coding-guide-allows">Check which combinations your coding guide allows</h3>
+<section id="check-which-combinations-your-coding-guide-allows" class="level4">
+<h4 class="anchored" data-anchor-id="check-which-combinations-your-coding-guide-allows">Check which combinations your coding guide allows</h4>
 <p>A coding rule can determine which codes occur together. In the illustrative Box 1 of the manuscript, the guide requires every article coded for depression to receive the broader mental-health code.</p>
 <div class="scroll-table" tabindex="0" role="region" aria-label="Four example articles with nested mental-health and depression codes">
 <table class="caption-top table">
@@ -337,10 +552,10 @@ greenhouse_gas greenhouse_gas        2       1       1</code></pre>
 </div>
 <p><strong>Try it.</strong> Which pair of codes does the guide rule out? Find that cell in the cross-tabulation.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>mental_health <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>depression <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">Mental_health =</span> mental_health, <span class="at">Depression =</span> depression)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>mental_health <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>depression <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">Mental_health =</span> mental_health, <span class="at">Depression =</span> depression)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>             Depression
 Mental_health 0 1
@@ -356,8 +571,8 @@ Two of the three articles with the mental-health code also have the depression c
 </details>
 <p>In your own map, ask whether the guide rules out a combination before interpreting a zero cell. For a nested pair, you could analyse the narrower codes within the broader category or use a model that respects the nesting. An allowed combination may simply be rare. If you add a predictor, check how often each item was coded at different values of that predictor. For example, an item may be coded in one group only. When the predictor perfectly distinguishes presence from absence, this is called <em>complete separation</em>. A zero cell can be a clue. Check it alongside the estimates and warnings. After fitting, use the <a href="#is-the-fit-ready">numerical fit checks</a> before interpreting estimates.</p>
 </section>
-<section id="decide-whether-a-model-would-help" class="level3">
-<h3 class="anchored" data-anchor-id="decide-whether-a-model-would-help">Decide whether a model would help</h3>
+<section id="decide-whether-a-model-would-help" class="level4">
+<h4 class="anchored" data-anchor-id="decide-whether-a-model-would-help">Decide whether a model would help</h4>
 <p>For the mental-health and depression pair, three questions suggest different approaches:</p>
 <ul>
 <li><strong>Counts:</strong> How many records carry each combination? A cross-tabulation describes the observed records and denominator.</li>
@@ -367,25 +582,25 @@ Two of the three articles with the mental-health code also have the depression c
 <p>The nesting rule above constrains this pair, so an ordinary joint model that ignores the rule may be inappropriate. Check the coding guide before choosing a model.</p>
 </section>
 </section>
-<section id="choose-a-model-and-the-number-of-latent-variables" class="level2">
-<h2 class="anchored" data-anchor-id="choose-a-model-and-the-number-of-latent-variables">Choose a model and the number of latent variables</h2>
+<section id="choose-a-model-and-the-number-of-latent-variables" class="level3">
+<h3 class="anchored" data-anchor-id="choose-a-model-and-the-number-of-latent-variables">Choose a model and the number of latent variables</h3>
 <p>A latent variable is an unobserved variable that represents a shared pattern across response items. Each record has a value on that variable, called its score. For a binary item, a probit or logit link connects its coding probability to an intercept, predictor effects and the latent-variable scores. The intercept describes a baseline on the link scale; item-specific slopes allow a characteristic such as publication year to relate differently to different items. The shared pattern describes variation remaining after the included predictors are accounted for.</p>
 <p>A loading says how an item’s underlying tendency to be coded changes with a latent score. One latent variable gives a simple summary and constrains the correlations to what one set of loadings can represent. More latent variables can represent a wider variety of associations, at the cost of more parameters and potentially harder estimation. Compare candidate models fitted to the same records and items using scientific interpretation, diagnostics and the observed versus fitted patterns. If several fits pass the numerical checks, you can use the Akaike information criterion (AIC) to compare how well they fit while accounting for their complexity. Use ordinary AIC for unpenalised maximum-likelihood fits to the same response data with comparable likelihood approximations. Revisit the number of latent variables after adding predictors. A <em>penalty</em> discourages extreme estimates. An <em>unpenalised</em> fit leaves out that restriction. When fitting with penalties, compare the conclusions across choices and use the observed patterns to judge the fit. Convergence alone does not establish that the approximation or chosen number of latent variables is adequate.</p>
 </section>
-<section id="translate-the-output-back-to-a-question" class="level2">
-<h2 class="anchored" data-anchor-id="translate-the-output-back-to-a-question">Translate the output back to a question</h2>
+<section id="translate-the-output-back-to-a-question" class="level3">
+<h3 class="anchored" data-anchor-id="translate-the-output-back-to-a-question">Translate the output back to a question</h3>
 <p>Once the model is fitted, a <em>communality</em> tells us how much of an item’s underlying variation is represented by the shared dimensions. A <em>latent-response correlation</em> describes the association between two underlying coding tendencies. It uses the model’s scale, which differs from the observed 0/1 scale. A <em>conditional coding probability</em> answers a question on the observed scale. Among articles with the animal-source food code in 2018, for example, what proportion does the model expect to have the greenhouse-gas code? Compare that probability with the observed proportion and check how many articles are in the group.</p>
 </section>
-<section id="guided-r-lab" class="level2">
-<h2 class="anchored" data-anchor-id="guided-r-lab">Guided R lab: from loadings to co-occurrence</h2>
+<section id="guided-r-lab" class="level3">
+<h3 class="anchored" data-anchor-id="guided-r-lab">Guided R lab: from loadings to co-occurrence</h3>
 <p><strong>Can two items each be present in half the records and still appear together in fewer than a quarter?</strong> Use the paper’s Box 2 and Figure 2 to work it out. The links below help you find an explanation. To run the code, start with the first block and keep the same R session.</p>
 <ul>
 <li><a href="#work-through-the-matrix-algebra-in-box-2">Turn one record’s values into a probability</a>.</li>
 <li><a href="#read-the-arrows-in-a-two-dimensional-plot">See how the angle between two arrows relates to correlation</a>.</li>
 <li><a href="#ask-three-questions-of-the-same-records">Use the same count to answer two different questions</a>.</li>
 </ul>
-<section id="work-through-the-matrix-algebra-in-box-2" class="level3">
-<h3 class="anchored" data-anchor-id="work-through-the-matrix-algebra-in-box-2">Work through the matrix algebra in Box 2</h3>
+<section id="work-through-the-matrix-algebra-in-box-2" class="level4">
+<h4 class="anchored" data-anchor-id="work-through-the-matrix-algebra-in-box-2">Work through the matrix algebra in Box 2</h4>
 <p>Start with one hypothetical record and one item. Multiply matching entries and add them to get one contribution from the measured predictors and another from the latent scores.</p>
 <details>
 <summary>
@@ -397,13 +612,13 @@ Read the four names used in the code
 </ul>
 </details>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">1.0</span>, <span class="sc">-</span><span class="fl">0.5</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.6</span>, <span class="sc">-</span><span class="fl">1.2</span>)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>beta <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.3</span>, <span class="sc">-</span><span class="fl">0.1</span>)</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>loading <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.1</span>)</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>eta <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fl">0.5</span> <span class="sc">+</span> <span class="fu">sum</span>(x <span class="sc">*</span> beta) <span class="sc">+</span> <span class="fu">sum</span>(z <span class="sc">*</span> loading)</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">linear_predictor =</span> eta, <span class="at">probability =</span> <span class="fu">pnorm</span>(eta)), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">1.0</span>, <span class="sc">-</span><span class="fl">0.5</span>)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.6</span>, <span class="sc">-</span><span class="fl">1.2</span>)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>beta <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.3</span>, <span class="sc">-</span><span class="fl">0.1</span>)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>loading <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.1</span>)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>eta <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fl">0.5</span> <span class="sc">+</span> <span class="fu">sum</span>(x <span class="sc">*</span> beta) <span class="sc">+</span> <span class="fu">sum</span>(z <span class="sc">*</span> loading)</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">linear_predictor =</span> eta, <span class="at">probability =</span> <span class="fu">pnorm</span>(eta)), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>linear_predictor      probability 
            0.210            0.583 </code></pre>
@@ -411,17 +626,17 @@ Read the four names used in the code
 </div>
 <p>The three contributions are the intercept (−0.50), the measured predictors (0.35) and the latent scores (0.36). They sum to 0.21. The probit link gives a probability of about 0.583 at these predictor values and latent scores.</p>
 </section>
-<section id="put-the-items-together" class="level3">
-<h3 class="anchored" data-anchor-id="put-the-items-together">Put the items together</h3>
+<section id="put-the-items-together" class="level4">
+<h4 class="anchored" data-anchor-id="put-the-items-together">Put the items together</h4>
 <p>Give each item one row in the loading matrix. The first row holds the same two loadings we just used. The two columns correspond to the two latent variables. In R, <code>%*%</code> multiplies each row by the score vector. Before you run it, which entry should match the latent-score contribution you just calculated?</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>Lambda <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_1 =</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.1</span>),</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_2 =</span> <span class="fu">c</span>(<span class="fl">0.2</span>, <span class="sc">-</span><span class="fl">0.6</span>),</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_3 =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.4</span>, <span class="fl">0.7</span>),</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_4 =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.3</span>)</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>Lambda <span class="sc">%*%</span> z</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>Lambda <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_1 =</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.1</span>),</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_2 =</span> <span class="fu">c</span>(<span class="fl">0.2</span>, <span class="sc">-</span><span class="fl">0.6</span>),</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_3 =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.4</span>, <span class="fl">0.7</span>),</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_4 =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.3</span>)</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>Lambda <span class="sc">%*%</span> z</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        [,1]
 item_1  0.36
@@ -432,10 +647,10 @@ item_4 -0.06</code></pre>
 </div>
 <p>The first row gives 0.36, just as before. Use the same layout for the measured predictor coefficients in <code>B</code>. Each multiplication returns four values, one per item. Adding the intercepts and the two products gives all four linear predictors. The first is the 0.21 we calculated by hand.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>alpha <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.5</span>, <span class="sc">-</span><span class="fl">0.2</span>, <span class="sc">-</span><span class="fl">1.0</span>, <span class="sc">-</span><span class="fl">0.3</span>)</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="fl">0.3</span>, <span class="sc">-</span><span class="fl">0.1</span>), <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.2</span>, <span class="fl">0.1</span>),</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>           <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.4</span>), <span class="fu">c</span>(<span class="fl">0.0</span>, <span class="sc">-</span><span class="fl">0.2</span>))</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>alpha <span class="sc">+</span> B <span class="sc">%*%</span> x <span class="sc">+</span> Lambda <span class="sc">%*%</span> z</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>alpha <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.5</span>, <span class="sc">-</span><span class="fl">0.2</span>, <span class="sc">-</span><span class="fl">1.0</span>, <span class="sc">-</span><span class="fl">0.3</span>)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="fl">0.3</span>, <span class="sc">-</span><span class="fl">0.1</span>), <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.2</span>, <span class="fl">0.1</span>),</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>           <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.4</span>), <span class="fu">c</span>(<span class="fl">0.0</span>, <span class="sc">-</span><span class="fl">0.2</span>))</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>alpha <span class="sc">+</span> B <span class="sc">%*%</span> x <span class="sc">+</span> Lambda <span class="sc">%*%</span> z</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        [,1]
 item_1  0.21
@@ -446,8 +661,8 @@ item_4 -0.26</code></pre>
 </div>
 <p>Now compare rows of loadings. With independent latent variables of variance one, multiplying matching loadings and adding them gives the shared covariance between two items. In R, <code>t()</code> swaps the rows and columns so that <code>Lambda %*% t(Lambda)</code> does this for every pair. The diagonal compares each item with itself and gives its shared variance.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>shared <span class="ot">&lt;-</span> Lambda <span class="sc">%*%</span> <span class="fu">t</span>(Lambda)</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(shared, <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>shared <span class="ot">&lt;-</span> Lambda <span class="sc">%*%</span> <span class="fu">t</span>(Lambda)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(shared, <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>       item_1 item_2 item_3 item_4
 item_1   0.65   0.10  -0.25   0.43
@@ -458,14 +673,14 @@ item_4   0.43  -0.08   0.01   0.34</code></pre>
 </div>
 <p>For example, items 1 and 3 have shared covariance −0.25. The shared variance for item 1 is 0.65. The binary probit model adds residual variance one to each item. The paper calls this residual covariance matrix <code>Psi</code>. It has ones on the diagonal and zeros elsewhere. Divide the shared variance by the total to get the communality. To get correlations, divide each covariance by the two items’ standard deviations.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>Psi <span class="ot">&lt;-</span> <span class="fu">diag</span>(<span class="fu">nrow</span>(Lambda))</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>total <span class="ot">&lt;-</span> shared <span class="sc">+</span> Psi</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">diag</span>(shared) <span class="sc">/</span> <span class="fu">diag</span>(total), <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>Psi <span class="ot">&lt;-</span> <span class="fu">diag</span>(<span class="fu">nrow</span>(Lambda))</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>total <span class="ot">&lt;-</span> shared <span class="sc">+</span> Psi</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">diag</span>(shared) <span class="sc">/</span> <span class="fu">diag</span>(total), <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>item_1 item_2 item_3 item_4 
   0.39   0.29   0.39   0.25 </code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cov2cor</span>(total), <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cov2cor</span>(total), <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>       item_1 item_2 item_3 item_4
 item_1   1.00   0.07  -0.15   0.29
@@ -476,16 +691,16 @@ item_4   0.29  -0.06   0.01   1.00</code></pre>
 </div>
 <p>Item 1 has a communality of about 0.39. The latent-response correlation between items 1 and 3 is about −0.15. Those are properties of the model’s underlying responses. A cross-tabulation of the 0s and 1s tells you how often the two codes actually occur together.</p>
 </section>
-<section id="read-the-arrows-in-a-two-dimensional-plot" class="level3">
-<h3 class="anchored" data-anchor-id="read-the-arrows-in-a-two-dimensional-plot">Read the arrows in a two-dimensional plot</h3>
+<section id="read-the-arrows-in-a-two-dimensional-plot" class="level4">
+<h4 class="anchored" data-anchor-id="read-the-arrows-in-a-two-dimensional-plot">Read the arrows in a two-dimensional plot</h4>
 <p>Imagine drawing one arrow per item from the same starting point. Each arrow shows how the two latent variables relate to that item. An angle smaller than 90° gives a positive association. An angle wider than 90° gives a negative association. At exactly 90°, the shared covariance is zero. A short loading arrow indicates little shared variation on the displayed axes, so its direction alone tells us little about the strength of an association.</p>
 <p>Here is the loading geometry from Box 2. Find items 1 and 3 and compare their directions with the negative correlation you calculated above.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(Lambda, <span class="at">type =</span> <span class="st">"n"</span>, <span class="at">asp =</span> <span class="dv">1</span>, <span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.9</span>, <span class="dv">1</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.8</span>, <span class="fl">0.95</span>),</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"Loading on latent variable 1"</span>, <span class="at">ylab =</span> <span class="st">"Loading on latent variable 2"</span>)</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">v =</span> <span class="dv">0</span>, <span class="at">col =</span> <span class="st">"grey80"</span>)</span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="fu">arrows</span>(<span class="dv">0</span>, <span class="dv">0</span>, Lambda[, <span class="dv">1</span>], Lambda[, <span class="dv">2</span>], <span class="at">length =</span> <span class="fl">0.1</span>)</span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(Lambda, <span class="at">labels =</span> <span class="fu">paste</span>(<span class="st">"Item"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>), <span class="at">pos =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">3</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(Lambda, <span class="at">type =</span> <span class="st">"n"</span>, <span class="at">asp =</span> <span class="dv">1</span>, <span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.9</span>, <span class="dv">1</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.8</span>, <span class="fl">0.95</span>),</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"Loading on latent variable 1"</span>, <span class="at">ylab =</span> <span class="st">"Loading on latent variable 2"</span>)</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">v =</span> <span class="dv">0</span>, <span class="at">col =</span> <span class="st">"grey80"</span>)</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="fu">arrows</span>(<span class="dv">0</span>, <span class="dv">0</span>, Lambda[, <span class="dv">1</span>], Lambda[, <span class="dv">2</span>], <span class="at">length =</span> <span class="fl">0.1</span>)</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(Lambda, <span class="at">labels =</span> <span class="fu">paste</span>(<span class="st">"Item"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>), <span class="at">pos =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">3</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -515,22 +730,22 @@ Show answer
 A latent response above zero counts as present. The angle wider than 90° gives the negative association. <a href="assets/paper-figure-2.png">Open Figure 2 at full size</a>.
 </details>
 </section>
-<section id="predict-what-happens-when-an-arrow-changes-direction" class="level3">
-<h3 class="anchored" data-anchor-id="predict-what-happens-when-an-arrow-changes-direction">Predict what happens when an arrow changes direction</h3>
+<section id="predict-what-happens-when-an-arrow-changes-direction" class="level4">
+<h4 class="anchored" data-anchor-id="predict-what-happens-when-an-arrow-changes-direction">Predict what happens when an arrow changes direction</h4>
 <p>Look back at items 1 and 3. Imagine turning item 3’s arrow by 180° while keeping its length. Which changes sign: the correlation, the communality, or both? Make a guess before running the code.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>turned <span class="ot">&lt;-</span> Lambda</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>turned[<span class="dv">3</span>, ] <span class="ot">&lt;-</span> <span class="sc">-</span>turned[<span class="dv">3</span>, ]</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>shared_turned <span class="ot">&lt;-</span> turned <span class="sc">%*%</span> <span class="fu">t</span>(turned)</span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>cor_turned <span class="ot">&lt;-</span> <span class="fu">cov2cor</span>(shared_turned <span class="sc">+</span> Psi)</span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(</span>
-<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">original =</span> <span class="fu">c</span>(<span class="at">correlation =</span> <span class="fu">cov2cor</span>(total)[<span class="dv">1</span>, <span class="dv">3</span>],</span>
-<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>               <span class="at">communality =</span> shared[<span class="dv">3</span>, <span class="dv">3</span>] <span class="sc">/</span> total[<span class="dv">3</span>, <span class="dv">3</span>]),</span>
-<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">turned =</span> <span class="fu">c</span>(<span class="at">correlation =</span> cor_turned[<span class="dv">1</span>, <span class="dv">3</span>],</span>
-<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>             <span class="at">communality =</span> shared_turned[<span class="dv">3</span>, <span class="dv">3</span>] <span class="sc">/</span> (shared_turned[<span class="dv">3</span>, <span class="dv">3</span>] <span class="sc">+</span> <span class="dv">1</span>))</span>
-<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>), <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>turned <span class="ot">&lt;-</span> Lambda</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>turned[<span class="dv">3</span>, ] <span class="ot">&lt;-</span> <span class="sc">-</span>turned[<span class="dv">3</span>, ]</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>shared_turned <span class="ot">&lt;-</span> turned <span class="sc">%*%</span> <span class="fu">t</span>(turned)</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>cor_turned <span class="ot">&lt;-</span> <span class="fu">cov2cor</span>(shared_turned <span class="sc">+</span> Psi)</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(</span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">original =</span> <span class="fu">c</span>(<span class="at">correlation =</span> <span class="fu">cov2cor</span>(total)[<span class="dv">1</span>, <span class="dv">3</span>],</span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>               <span class="at">communality =</span> shared[<span class="dv">3</span>, <span class="dv">3</span>] <span class="sc">/</span> total[<span class="dv">3</span>, <span class="dv">3</span>]),</span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">turned =</span> <span class="fu">c</span>(<span class="at">correlation =</span> cor_turned[<span class="dv">1</span>, <span class="dv">3</span>],</span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>             <span class="at">communality =</span> shared_turned[<span class="dv">3</span>, <span class="dv">3</span>] <span class="sc">/</span> (shared_turned[<span class="dv">3</span>, <span class="dv">3</span>] <span class="sc">+</span> <span class="dv">1</span>))</span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>), <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         correlation communality
 original       -0.15        0.39
@@ -546,22 +761,22 @@ Explain what changed after the turn
 <p>Now start a new example with the same loadings. The 58.3% in Box 2 was for one item at specific predictors and scores. Here we set the intercept-plus-predictor contribution to zero for both items and draw fresh scores. Each item then has a 50% chance of being present across records. If the codes were independent, we would expect 0.5 × 0.5 = 0.25 together. Which side of that benchmark do you expect for each set of arrows?</p>
 <p>We draw two independent latent scores for each record. Each score comes from a normal distribution with mean zero and variance one.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">10000</span></span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>scores <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">2</span> <span class="sc">*</span> n), <span class="at">ncol =</span> <span class="dv">2</span>)</span>
-<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>residual <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">2</span> <span class="sc">*</span> n), <span class="at">ncol =</span> <span class="dv">2</span>)</span>
-<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>response <span class="ot">&lt;-</span> scores <span class="sc">%*%</span> <span class="fu">t</span>(Lambda[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>), ]) <span class="sc">+</span> residual</span>
-<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>response_turned <span class="ot">&lt;-</span> scores <span class="sc">%*%</span> <span class="fu">t</span>(turned[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>), ]) <span class="sc">+</span> residual</span>
-<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>proportions <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
-<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">original =</span> <span class="fu">c</span>(<span class="fu">mean</span>(response[, <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fu">mean</span>(response[, <span class="dv">2</span>] <span class="sc">&gt;</span> <span class="dv">0</span>),</span>
-<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>               <span class="fu">mean</span>(response[, <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> response[, <span class="dv">2</span>] <span class="sc">&gt;</span> <span class="dv">0</span>)),</span>
-<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">turned =</span> <span class="fu">c</span>(<span class="fu">mean</span>(response_turned[, <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fu">mean</span>(response_turned[, <span class="dv">2</span>] <span class="sc">&gt;</span> <span class="dv">0</span>),</span>
-<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>             <span class="fu">mean</span>(response_turned[, <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> response_turned[, <span class="dv">2</span>] <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
-<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(proportions) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Item 1 present"</span>, <span class="st">"Item 3 present"</span>, <span class="st">"Both present"</span>)</span>
-<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(proportions, <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">10000</span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>scores <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">2</span> <span class="sc">*</span> n), <span class="at">ncol =</span> <span class="dv">2</span>)</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>residual <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">2</span> <span class="sc">*</span> n), <span class="at">ncol =</span> <span class="dv">2</span>)</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>response <span class="ot">&lt;-</span> scores <span class="sc">%*%</span> <span class="fu">t</span>(Lambda[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>), ]) <span class="sc">+</span> residual</span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>response_turned <span class="ot">&lt;-</span> scores <span class="sc">%*%</span> <span class="fu">t</span>(turned[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>), ]) <span class="sc">+</span> residual</span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>proportions <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">original =</span> <span class="fu">c</span>(<span class="fu">mean</span>(response[, <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fu">mean</span>(response[, <span class="dv">2</span>] <span class="sc">&gt;</span> <span class="dv">0</span>),</span>
+<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a>               <span class="fu">mean</span>(response[, <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> response[, <span class="dv">2</span>] <span class="sc">&gt;</span> <span class="dv">0</span>)),</span>
+<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">turned =</span> <span class="fu">c</span>(<span class="fu">mean</span>(response_turned[, <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fu">mean</span>(response_turned[, <span class="dv">2</span>] <span class="sc">&gt;</span> <span class="dv">0</span>),</span>
+<span id="cb43-13"><a href="#cb43-13" aria-hidden="true" tabindex="-1"></a>             <span class="fu">mean</span>(response_turned[, <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> response_turned[, <span class="dv">2</span>] <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
+<span id="cb43-14"><a href="#cb43-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb43-15"><a href="#cb43-15" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(proportions) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Item 1 present"</span>, <span class="st">"Item 3 present"</span>, <span class="st">"Both present"</span>)</span>
+<span id="cb43-16"><a href="#cb43-16" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(proportions, <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         Item 1 present Item 3 present Both present
 original          0.503          0.502        0.228
@@ -576,14 +791,14 @@ Compare both results with the 25% benchmark
 <p>The original arrows give negative association and the codes appear together less than 25% of the time. Turning one arrow makes the association positive and the codes appear together more than 25% of the time. Each item’s probability is still 50% in the model. The displayed proportions vary slightly with the random draws.</p>
 </details>
 </section>
-<section id="ask-three-questions-of-the-same-records" class="level3">
-<h3 class="anchored" data-anchor-id="ask-three-questions-of-the-same-records">Ask three questions of the same records</h3>
+<section id="ask-three-questions-of-the-same-records" class="level4">
+<h4 class="anchored" data-anchor-id="ask-three-questions-of-the-same-records">Ask three questions of the same records</h4>
 <p>Look back at <a href="#fig-paper-geometry">panel C of the paper figure</a>. The columns <code>s</code> and <code>t</code> are the two items. In Figure 2C’s four-record table, why does the co-occurrence count give 1/4 on the left and 1/3 on the right? Only record iv has both. The first denominator counts all four records. The second counts just the three records with item <code>s</code> present. Here we make a similar table from the simulated records, with item 1 in the rows and item 3 in the columns. Look at the cell where both are 1. Which denominator would you use if you asked only about records with item 1 present?</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert TRUE to 1 and FALSE to 0.</span></span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>codes <span class="ot">&lt;-</span> <span class="dv">1</span>L <span class="sc">*</span> (response <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="at">item_1 =</span> codes[, <span class="dv">1</span>], <span class="at">item_3 =</span> codes[, <span class="dv">2</span>])</span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>counts</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert TRUE to 1 and FALSE to 0.</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>codes <span class="ot">&lt;-</span> <span class="dv">1</span>L <span class="sc">*</span> (response <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="at">item_1 =</span> codes[, <span class="dv">1</span>], <span class="at">item_3 =</span> codes[, <span class="dv">2</span>])</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>counts</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>      item_3
 item_1    0    1
@@ -592,13 +807,13 @@ item_1    0    1
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>both <span class="ot">&lt;-</span> counts[<span class="st">"1"</span>, <span class="st">"1"</span>]</span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>item_1_present <span class="ot">&lt;-</span> <span class="fu">sum</span>(counts[<span class="st">"1"</span>, ])</span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(</span>
-<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_1_present =</span> item_1_present <span class="sc">/</span> <span class="fu">sum</span>(counts),</span>
-<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">both_present =</span> both <span class="sc">/</span> <span class="fu">sum</span>(counts),</span>
-<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_3_given_item_1 =</span> both <span class="sc">/</span> item_1_present</span>
-<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>both <span class="ot">&lt;-</span> counts[<span class="st">"1"</span>, <span class="st">"1"</span>]</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>item_1_present <span class="ot">&lt;-</span> <span class="fu">sum</span>(counts[<span class="st">"1"</span>, ])</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_1_present =</span> item_1_present <span class="sc">/</span> <span class="fu">sum</span>(counts),</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">both_present =</span> both <span class="sc">/</span> <span class="fu">sum</span>(counts),</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_3_given_item_1 =</span> both <span class="sc">/</span> item_1_present</span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     item_1_present        both_present item_3_given_item_1 
               0.503               0.228               0.454 </code></pre>
@@ -606,16 +821,16 @@ item_1    0    1
 </div>
 <p>For both codes together, divide 2,283 by all 10,000 records (22.8%). For item 3 given item 1, use the same 2,283 and divide by the 5,032 records with item 1 present (45.4%).</p>
 </section>
-<section id="from-one-set-of-scores-to-many" class="level3">
-<h3 class="anchored" data-anchor-id="from-one-set-of-scores-to-many">From one set of scores to many</h3>
+<section id="from-one-set-of-scores-to-many" class="level4">
+<h4 class="anchored" data-anchor-id="from-one-set-of-scores-to-many">From one set of scores to many</h4>
 <p>In Box 2, <code>pnorm(eta)</code> gave a probability for one particular set of scores. Now hold the measured predictors fixed and calculate two probabilities at each simulated score pair. We use a mean of zero for each item here, as in the arrow experiment. Once the scores are fixed, the two residuals are independent, so multiply the two probabilities within each row. Then average across rows, as in Equation 9. Both probabilities in a row use the same scores. Multiplying their separate averages would lose that pairing. For the conditional probability, divide the resulting joint probability by the average probability that item 1 is present.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(scores <span class="sc">%*%</span> Lambda[<span class="dv">1</span>, ])</span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>p3 <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(scores <span class="sc">%*%</span> Lambda[<span class="dv">3</span>, ])</span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(</span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">both_present =</span> <span class="fu">mean</span>(p1 <span class="sc">*</span> p3),</span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_3_given_item_1 =</span> <span class="fu">mean</span>(p1 <span class="sc">*</span> p3) <span class="sc">/</span> <span class="fu">mean</span>(p1)</span>
-<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(scores <span class="sc">%*%</span> Lambda[<span class="dv">1</span>, ])</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>p3 <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(scores <span class="sc">%*%</span> Lambda[<span class="dv">3</span>, ])</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">both_present =</span> <span class="fu">mean</span>(p1 <span class="sc">*</span> p3),</span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_3_given_item_1 =</span> <span class="fu">mean</span>(p1 <span class="sc">*</span> p3) <span class="sc">/</span> <span class="fu">mean</span>(p1)</span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>       both_present item_3_given_item_1 
               0.225               0.452 </code></pre>
@@ -634,15 +849,15 @@ Try shortening an arrow
 <div class="callout-body-container callout-body">
 <p>Halve item 3’s two loadings without turning its arrow. Predict what happens to its communality and to the strength of its correlation with item 1.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>shorter <span class="ot">&lt;-</span> Lambda</span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>shorter[<span class="dv">3</span>, ] <span class="ot">&lt;-</span> shorter[<span class="dv">3</span>, ] <span class="sc">/</span> <span class="dv">2</span></span>
-<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>shared_shorter <span class="ot">&lt;-</span> <span class="fu">tcrossprod</span>(shorter)</span>
-<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>total_shorter <span class="ot">&lt;-</span> shared_shorter <span class="sc">+</span> Psi</span>
-<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(</span>
-<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">communality =</span> shared_shorter[<span class="dv">3</span>, <span class="dv">3</span>] <span class="sc">/</span> total_shorter[<span class="dv">3</span>, <span class="dv">3</span>],</span>
-<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">correlation =</span> <span class="fu">cov2cor</span>(total_shorter)[<span class="dv">1</span>, <span class="dv">3</span>]</span>
-<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>), <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>shorter <span class="ot">&lt;-</span> Lambda</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>shorter[<span class="dv">3</span>, ] <span class="ot">&lt;-</span> shorter[<span class="dv">3</span>, ] <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>shared_shorter <span class="ot">&lt;-</span> <span class="fu">tcrossprod</span>(shorter)</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>total_shorter <span class="ot">&lt;-</span> shared_shorter <span class="sc">+</span> Psi</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(</span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">communality =</span> shared_shorter[<span class="dv">3</span>, <span class="dv">3</span>] <span class="sc">/</span> total_shorter[<span class="dv">3</span>, <span class="dv">3</span>],</span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">correlation =</span> <span class="fu">cov2cor</span>(total_shorter)[<span class="dv">1</span>, <span class="dv">3</span>]</span>
+<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a>), <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>communality correlation 
        0.14       -0.09 </code></pre>
@@ -657,32 +872,32 @@ Explain what changed after shortening the arrow
 </div>
 </div>
 </section>
-<section id="try-the-same-ideas-on-real-maps" class="level3">
-<h3 class="anchored" data-anchor-id="try-the-same-ideas-on-real-maps">Try the same ideas on real maps</h3>
+<section id="try-the-same-ideas-on-real-maps" class="level4">
+<h4 class="anchored" data-anchor-id="try-the-same-ideas-on-real-maps">Try the same ideas on real maps</h4>
 <ul>
 <li>In <a href="food-policy.html#read-the-communality-and-year-effect">Food Policy, compare greenhouse-gas coding across years</a>. See how averaging over scores gives a fitted coding probability at each year.</li>
 <li>In <a href="wash.html#inspect-and-interpret-the-fit-1">WASH, compare service-quality coding among studies with the knowledge code</a>. Find the fitted correlation between WASH knowledge and service quality, then compare the conditional probabilities by inclusion group.</li>
 </ul>
 </section>
 </section>
-<section id="first-fit" class="level2">
-<h2 class="anchored" data-anchor-id="first-fit">Run your first fit</h2>
+<section id="first-fit" class="level3">
+<h3 class="anchored" data-anchor-id="first-fit">Run your first fit</h3>
 <p>Can a model recover the positive association we put into simulated food and emissions codes? Start here in a fresh R session. This exercise generates all its own data.</p>
-<p>If you need the package, run <code>install.packages("glmmTMB")</code> in the R console. Copy each visible R block into the same session in order, or <a href="first-fit.R">download the complete R script</a> and run <code>Rscript --vanilla first-fit.R</code> from its folder in a terminal.</p>
+<p>If you need the package, run <code>install.packages("glmmTMB")</code> in the R console. Copy each visible R block into the same session in order, or <a href="first-fit.R">download the complete R script</a> to run in R.</p>
 <p>Each record gets a score shared by all its items. To generate a code for an item, the exercise multiplies that shared score by the item’s loading and adds an independent random draw. A result above zero becomes 1. Look for the two positive loadings for food and emissions. What sign do you expect for their association?</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Simulate four items that share one latent variable.</span></span>
-<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
-<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">1200</span></span>
-<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>items <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"food"</span>, <span class="st">"emissions"</span>, <span class="st">"water"</span>, <span class="st">"cost"</span>)</span>
-<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>loadings <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.7</span>, <span class="sc">-</span><span class="fl">0.5</span>, <span class="fl">0.6</span>)</span>
-<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>score <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
-<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>residual <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(n <span class="sc">*</span> <span class="fu">length</span>(items)), <span class="at">nrow =</span> n)</span>
-<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>Y <span class="ot">&lt;-</span> <span class="dv">1</span>L <span class="sc">*</span> (<span class="fu">outer</span>(score, loadings) <span class="sc">+</span> residual <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
-<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(Y) <span class="ot">&lt;-</span> items</span>
-<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(Y)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Simulate four items that share one latent variable.</span></span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">1200</span></span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a>items <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"food"</span>, <span class="st">"emissions"</span>, <span class="st">"water"</span>, <span class="st">"cost"</span>)</span>
+<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a>loadings <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.7</span>, <span class="sc">-</span><span class="fl">0.5</span>, <span class="fl">0.6</span>)</span>
+<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a>score <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb53-9"><a href="#cb53-9" aria-hidden="true" tabindex="-1"></a>residual <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(n <span class="sc">*</span> <span class="fu">length</span>(items)), <span class="at">nrow =</span> n)</span>
+<span id="cb53-10"><a href="#cb53-10" aria-hidden="true" tabindex="-1"></a>Y <span class="ot">&lt;-</span> <span class="dv">1</span>L <span class="sc">*</span> (<span class="fu">outer</span>(score, loadings) <span class="sc">+</span> residual <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb53-11"><a href="#cb53-11" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(Y) <span class="ot">&lt;-</span> items</span>
+<span id="cb53-12"><a href="#cb53-12" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(Y)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     food emissions water cost
 [1,]    1         1     0    1
@@ -695,13 +910,13 @@ Explain what changed after shortening the arrow
 </div>
 <p>The fit uses one row per item and record. Look at what happens to record 1 when we reshape the matrix.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Each row of long contains one item's code for one record.</span></span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">value =</span> <span class="fu">as.vector</span>(Y),</span>
-<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">item =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(items, <span class="at">each =</span> n), <span class="at">levels =</span> items),</span>
-<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">record =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">seq_len</span>(n), <span class="at">times =</span> <span class="fu">length</span>(items)))</span>
-<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>long[long<span class="sc">$</span>record <span class="sc">==</span> <span class="dv">1</span>, ]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Each row of long contains one item's code for one record.</span></span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">value =</span> <span class="fu">as.vector</span>(Y),</span>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">item =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(items, <span class="at">each =</span> n), <span class="at">levels =</span> items),</span>
+<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">record =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">seq_len</span>(n), <span class="at">times =</span> <span class="fu">length</span>(items)))</span>
+<span id="cb55-6"><a href="#cb55-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb55-7"><a href="#cb55-7" aria-hidden="true" tabindex="-1"></a>long[long<span class="sc">$</span>record <span class="sc">==</span> <span class="dv">1</span>, ]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     value      item record
 1        1      food      1
@@ -712,24 +927,24 @@ Explain what changed after shortening the arrow
 </div>
 <p>Give each item its own intercept and fit one latent variable with <code>rr()</code>. The tighter optimiser tolerance helps this fit settle. Before reading the correlation, check how the optimiser stopped and whether the estimates have settled. The note below explains the three numbers and flags to look for.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>),</span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>),</span>
-<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>               <span class="at">control =</span> <span class="fu">glmmTMBControl</span>(<span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-12</span>)))</span>
-<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>checks <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">convergence =</span> fit<span class="sc">$</span>fit<span class="sc">$</span>convergence,</span>
-<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">positive_hessian =</span> fit<span class="sc">$</span>sdr<span class="sc">$</span>pdHess,</span>
-<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">max_gradient =</span> <span class="fu">max</span>(<span class="fu">abs</span>(fit<span class="sc">$</span>obj<span class="sc">$</span><span class="fu">gr</span>(fit<span class="sc">$</span>fit<span class="sc">$</span>par))))</span>
-<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(checks)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>),</span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>),</span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a>               <span class="at">control =</span> <span class="fu">glmmTMBControl</span>(<span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-12</span>)))</span>
+<span id="cb57-4"><a href="#cb57-4" aria-hidden="true" tabindex="-1"></a>checks <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">convergence =</span> fit<span class="sc">$</span>fit<span class="sc">$</span>convergence,</span>
+<span id="cb57-5"><a href="#cb57-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">positive_hessian =</span> fit<span class="sc">$</span>sdr<span class="sc">$</span>pdHess,</span>
+<span id="cb57-6"><a href="#cb57-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">max_gradient =</span> <span class="fu">max</span>(<span class="fu">abs</span>(fit<span class="sc">$</span>obj<span class="sc">$</span><span class="fu">gr</span>(fit<span class="sc">$</span>fit<span class="sc">$</span>par))))</span>
+<span id="cb57-7"><a href="#cb57-7" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(checks)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  convergence positive_hessian max_gradient
 1           0             TRUE 0.0001417095</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">isTRUE</span>(checks<span class="sc">$</span>convergence <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;&amp;</span></span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>            checks<span class="sc">$</span>positive_hessian <span class="sc">&amp;&amp;</span></span>
-<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>            <span class="fu">is.finite</span>(checks<span class="sc">$</span>max_gradient) <span class="sc">&amp;&amp;</span></span>
-<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>            checks<span class="sc">$</span>max_gradient <span class="sc">&lt;=</span> <span class="fl">0.001</span>)) {</span>
-<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">"Fit failed the numerical checks. Inspect the diagnostics before interpreting it."</span>,</span>
-<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">call. =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">isTRUE</span>(checks<span class="sc">$</span>convergence <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;&amp;</span></span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>            checks<span class="sc">$</span>positive_hessian <span class="sc">&amp;&amp;</span></span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>            <span class="fu">is.finite</span>(checks<span class="sc">$</span>max_gradient) <span class="sc">&amp;&amp;</span></span>
+<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>            checks<span class="sc">$</span>max_gradient <span class="sc">&lt;=</span> <span class="fl">0.001</span>)) {</span>
+<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">"Fit failed the numerical checks. Inspect the diagnostics before interpreting it."</span>,</span>
+<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">call. =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div id="is-the-fit-ready" class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -747,13 +962,13 @@ Is the fit ready?
 </div>
 <p>Add probit residual variance of one to each diagonal before converting the covariance matrix to correlations. Match the named pair to its positions in the generating and fitted matrices.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Add unit residual variance on each item's probit scale.</span></span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>shared <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">VarCorr</span>(fit)<span class="sc">$</span>cond<span class="sc">$</span>record)</span>
-<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>fitted_cor <span class="ot">&lt;-</span> <span class="fu">cov2cor</span>(shared <span class="sc">+</span> <span class="fu">diag</span>(<span class="fu">length</span>(items)))</span>
-<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>generating_cor <span class="ot">&lt;-</span> <span class="fu">cov2cor</span>(<span class="fu">tcrossprod</span>(loadings) <span class="sc">+</span> <span class="fu">diag</span>(<span class="fu">length</span>(items)))</span>
-<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>pair <span class="ot">&lt;-</span> <span class="fu">match</span>(<span class="fu">c</span>(<span class="st">"food"</span>, <span class="st">"emissions"</span>), items)</span>
-<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">generating =</span> generating_cor[pair[<span class="dv">1</span>], pair[<span class="dv">2</span>]],</span>
-<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">fitted =</span> fitted_cor[pair[<span class="dv">1</span>], pair[<span class="dv">2</span>]]), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Add unit residual variance on each item's probit scale.</span></span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>shared <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">VarCorr</span>(fit)<span class="sc">$</span>cond<span class="sc">$</span>record)</span>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>fitted_cor <span class="ot">&lt;-</span> <span class="fu">cov2cor</span>(shared <span class="sc">+</span> <span class="fu">diag</span>(<span class="fu">length</span>(items)))</span>
+<span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a>generating_cor <span class="ot">&lt;-</span> <span class="fu">cov2cor</span>(<span class="fu">tcrossprod</span>(loadings) <span class="sc">+</span> <span class="fu">diag</span>(<span class="fu">length</span>(items)))</span>
+<span id="cb60-5"><a href="#cb60-5" aria-hidden="true" tabindex="-1"></a>pair <span class="ot">&lt;-</span> <span class="fu">match</span>(<span class="fu">c</span>(<span class="st">"food"</span>, <span class="st">"emissions"</span>), items)</span>
+<span id="cb60-6"><a href="#cb60-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">generating =</span> generating_cor[pair[<span class="dv">1</span>], pair[<span class="dv">2</span>]],</span>
+<span id="cb60-7"><a href="#cb60-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">fitted =</span> fitted_cor[pair[<span class="dv">1</span>], pair[<span class="dv">2</span>]]), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>generating     fitted 
      0.358      0.340 </code></pre>
@@ -791,22 +1006,22 @@ Is the fit ready?
 </div>
 <p>The number of dimensions in each example illustrates how the model works. The examples also show how the results change at other ranks. Changing the item panel changes the relationships we can ask about. Keeping that panel fixed between the first and second fit helps us compare their descriptions.</p>
 </section>
-<section id="check-the-fit-and-uncertainty" class="level2">
-<h2 class="anchored" data-anchor-id="check-the-fit-and-uncertainty">Check the fit and uncertainty</h2>
+<section id="check-the-fit-and-uncertainty" class="level3">
+<h3 class="anchored" data-anchor-id="check-the-fit-and-uncertainty">Check the fit and uncertainty</h3>
 <p>Inspect warnings, starting values, gradients, the Hessian, coefficients and loadings together. Compare observed and fitted frequencies for outcomes and pairs. Try defensible alternative penalty strengths, item sets or fitting approximations when they address a concern. A large loading means that an item’s fitted probability changes sharply along a latent variable; it does not by itself prove separation or an exceptionally strong underlying relationship.</p>
 <p>A normal penalty centred at zero discourages extreme parameter values. Its standard deviation controls its strength: a smaller standard deviation imposes stronger shrinkage. This can stabilise estimation, but also changes the results. In the two manuscript applications, the loading-penalty standard deviation is 0.75; WASH also has a separate fixed-effect penalty with standard deviation 10. These are choices for these analyses, not universal recommendations. The <a href="https://glmmtmb.github.io/glmmTMB/articles/priors.html"><code>glmmTMB</code> priors vignette</a> explains the implementation; an optimisation with these penalties does not produce posterior samples.</p>
 <p>In a parametric bootstrap, keep the observed predictor matrix fixed. Draw fresh standard-normal latent scores for the records, calculate coding probabilities from the fitted model and generate new Bernoulli responses. All items within a generated record share its latent-score vector, preserving their modelled association. Refit the same model with the same penalties to each generated dataset; keep the fitted model parameters fixed when generating responses, rather than drawing them from a prior distribution. A generated dataset may contain rare or absent codes or combinations, making a refit difficult. Record failures and warnings for every start and report how many datasets have a qualifying fit. Intervals from successful fits describe variation under the specified procedure. They may retain bias from the penalties or fitting approximation, and do not automatically account for item choice, penalty choice or model selection. Successful fits do not establish interval coverage.</p>
 <p>Each simulated record gets a new latent score shared by its items. Here we generate one response matrix for three records and two items. The fixed predictor <code>eta_fixed</code> contains the part of each item’s probit score explained by intercepts and observed predictors. The example supplies those values and the loadings directly.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
-<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>eta_fixed <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.5</span>, <span class="sc">-</span><span class="fl">0.3</span>, <span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.4</span>),</span>
-<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">nrow =</span> <span class="dv">3</span>, <span class="at">ncol =</span> <span class="dv">2</span>)</span>
-<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>loadings <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.4</span>), <span class="at">ncol =</span> <span class="dv">1</span>)</span>
-<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>scores <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="fu">nrow</span>(eta_fixed)), <span class="at">ncol =</span> <span class="dv">1</span>)</span>
-<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>probability <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(eta_fixed <span class="sc">+</span> scores <span class="sc">%*%</span> <span class="fu">t</span>(loadings))</span>
-<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>y_simulated <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rbinom</span>(<span class="fu">length</span>(probability), <span class="dv">1</span>, probability),</span>
-<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>                      <span class="at">nrow =</span> <span class="fu">nrow</span>(probability))</span>
-<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>y_simulated</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>eta_fixed <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.5</span>, <span class="sc">-</span><span class="fl">0.3</span>, <span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.4</span>),</span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">nrow =</span> <span class="dv">3</span>, <span class="at">ncol =</span> <span class="dv">2</span>)</span>
+<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>loadings <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.4</span>), <span class="at">ncol =</span> <span class="dv">1</span>)</span>
+<span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a>scores <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="fu">nrow</span>(eta_fixed)), <span class="at">ncol =</span> <span class="dv">1</span>)</span>
+<span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a>probability <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(eta_fixed <span class="sc">+</span> scores <span class="sc">%*%</span> <span class="fu">t</span>(loadings))</span>
+<span id="cb62-7"><a href="#cb62-7" aria-hidden="true" tabindex="-1"></a>y_simulated <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rbinom</span>(<span class="fu">length</span>(probability), <span class="dv">1</span>, probability),</span>
+<span id="cb62-8"><a href="#cb62-8" aria-hidden="true" tabindex="-1"></a>                      <span class="at">nrow =</span> <span class="fu">nrow</span>(probability))</span>
+<span id="cb62-9"><a href="#cb62-9" aria-hidden="true" tabindex="-1"></a>y_simulated</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     [,1] [,2]
 [1,]    0    0
@@ -816,27 +1031,27 @@ Is the fit ready?
 </div>
 <p>Each row has one new score shared by the two items. In a fitted analysis, <code>eta_fixed</code> includes the fitted intercepts and the observed predictors, and <code>loadings</code> contains the fitted loadings. We then refit the same model to each simulated matrix. The analysis functions and worker code show the corresponding procedure for the two examples, including starts and numerical checks.</p>
 </section>
-<section id="specify-the-model-in-three-packages" class="level2">
-<h2 class="anchored" data-anchor-id="specify-the-model-in-three-packages">Optional: specify the model in three packages</h2>
+<section id="specify-the-model-in-three-packages" class="level3">
+<h3 class="anchored" data-anchor-id="specify-the-model-in-three-packages">Optional: specify the model in three packages</h3>
 <p>Both tutorials fit the manuscript models in <code>glmmTMB</code> and then show the corresponding <code>gllvmTMB</code> calls for each fitting stage. The models use long data, with one row per record and item. <code>0 + trait</code> gives each item an intercept, and the adjusted model adds <code>trait:x</code> for item-specific slopes. The shared term is <code>rr()</code> in <code>glmmTMB</code> and <code>latent()</code> in <code>gllvmTMB</code>. The <code>d</code> argument sets the rank, or number of shared dimensions.</p>
 <p>Call these implementations matched when they fit the same records, item order, link, rank, predictor, penalties and fitting approximation. Compare familiar quantities such as a probability or a correlation first. Rotating a latent solution can change the coordinates while leaving those quantities the same.</p>
 <p>The third route supplies the wide response matrix to <code>gllvm::gllvm()</code> as <code>y</code>, a separate predictor table as <code>X</code>, and the number of dimensions as <code>num.lv</code>. The <code>gllvm</code> examples ask the same research questions using models without the penalties that discourage extreme estimates in the two TMB fits. Differences can therefore reflect the model settings as well as the software. The displayed model calls are for running in R. The rendered worked examples read saved fits and report their numerical checks and warnings. The <code>gllvm</code> <a href="https://cran.r-project.org/web/packages/gllvm/vignettes/vignette6.html#random-slopes">random-slope option <code>randomB</code></a> shrinks predictor slopes in constrained or concurrent ordination. That is a different model from the loading and item-coefficient penalties used here.</p>
-<section id="wide-format-in-gllvmtmb" class="level3">
-<h3 class="anchored" data-anchor-id="wide-format-in-gllvmtmb">Wide format in gllvmTMB</h3>
-<p>A wide response table has one row per record, one column per item, and separate columns for the record ID and predictor. If your installed version documents <code>traits()</code>, you can name the item columns there and pass the wide data frame directly. For example, this illustrates a predictor-free probit model for two binary items named <code>item_a</code> and <code>item_b</code>, with one latent variable shared across items.</p>
+<section id="wide-format-in-gllvmtmb" class="level4">
+<h4 class="anchored" data-anchor-id="wide-format-in-gllvmtmb">Wide format in gllvmTMB</h4>
+<p>A wide response table has one row per record, one column per item, and separate columns for the record ID and predictor. If your installed version documents <code>traits()</code>, you can name the item columns there and pass the wide data frame directly. The call below illustrates the syntax for your own data. Replace <code>wide</code> with your data frame and replace <code>item_a</code>, <code>item_b</code> and <code>record_id</code> with its column names.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gllvmTMB)</span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>wide_fit <span class="ot">&lt;-</span> <span class="fu">gllvmTMB</span>(</span>
-<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">traits</span>(item_a, item_b) <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> <span class="fu">latent</span>(<span class="dv">1</span> <span class="sc">|</span> record_id, <span class="at">d =</span> <span class="dv">1</span>, <span class="at">unique =</span> <span class="cn">FALSE</span>),</span>
-<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> wide, <span class="at">unit =</span> <span class="st">"record_id"</span>, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>)</span>
-<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gllvmTMB)</span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>wide_fit <span class="ot">&lt;-</span> <span class="fu">gllvmTMB</span>(</span>
+<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">traits</span>(item_a, item_b) <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> <span class="fu">latent</span>(<span class="dv">1</span> <span class="sc">|</span> record_id, <span class="at">d =</span> <span class="dv">1</span>, <span class="at">unique =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> wide, <span class="at">unit =</span> <span class="st">"record_id"</span>, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>)</span>
+<span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Check <code>help("gllvmTMB", package = "gllvmTMB")</code> for the wide interface and supported model settings in your installed version. The example chapters use long data for their matched package comparisons.</p>
 <p>Here <code>unique = FALSE</code> leaves the usual probit residual scale in place and asks the shared latent variable to represent the dependence between binary items. For the steps for reading your map data, fitting with a predictor and checking the result, see <a href="food-policy.html#try-your-own-map">Food Policy: try your own map</a> or <a href="wash.html#try-your-own-map">WASH: try your own map</a>.</p>
 </section>
 </section>
-<section id="paper-connections" class="level2">
-<h2 class="anchored" data-anchor-id="paper-connections">Find the corresponding parts of the paper</h2>
+<section id="paper-connections" class="level3">
+<h3 class="anchored" data-anchor-id="paper-connections">Find the corresponding parts of the paper</h3>
 <p>You can follow the tutorials on their own. If you have the manuscript open, use this guide to find the reasoning or original results behind each step.</p>
 <table class="caption-top table">
 <thead>
@@ -868,7 +1083,10 @@ Is the fit ready?
 </tr>
 </tbody>
 </table>
+</section></details>
+<p><a href="index.html">Back to the QSM tutorial home</a></p>
 </section>
+
 
 </main>
 <!-- /main column -->

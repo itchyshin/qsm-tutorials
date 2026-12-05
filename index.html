@@ -46,7 +46,7 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#before-you-start" id="toc-before-you-start" class="nav-link active" data-scroll-target="#before-you-start">Before you start</a></li>
+  <li><a href="#before-you-start" id="toc-before-you-start" class="nav-link active" data-scroll-target="#before-you-start">Choose a chapter</a></li>
   </ul>
 </nav>
 </div>
@@ -82,29 +82,22 @@ document.addEventListener("DOMContentLoaded", () => {
 </header>
 
 
-<p>Picture a table with one row per article. Two columns say whether each article reports changes in animal-source food consumption and whether it reports greenhouse-gas emissions. Another gives the publication year. Among articles that report changes in animal-source food consumption, how often is greenhouse-gas emissions reporting also recorded? Does that change with publication year? These tutorials use the data behind an evidence map to answer questions like these.</p>
-<p>These tutorials are for graduate researchers building an evidence map or scoping review in ecology, social science, or another field. Start here if you can describe what each study covers and want to ask which topics tend to appear together. The lessons assume no prior knowledge of this method.</p>
+<p>These tutorials are for researchers working on evidence maps or scoping reviews in health and medicine, the social sciences, ecology, and other fields. Learn how to turn notes about studies into a table, find out which topics or outcomes tend to be reported together, and decide when a statistical model helps. You can follow the results without R. To reproduce them, you’ll need to run short commands in R.</p>
 <section id="before-you-start" class="level2">
-<h2 class="anchored" data-anchor-id="before-you-start">Before you start</h2>
-<p>You can read the results without running R. To reproduce them, you’ll need to be able to run short commands in R.</p>
-<p><strong>On a first pass,</strong> follow the short example below and use the R blocks already on the page. Open a folded section when you want to check an answer, look up a term, or try an extra analysis. The manuscript examples indicate when your chosen route needs a folded code block.</p>
-<ol type="1">
-<li><a href="food-policy.html#practice-with-a-workbook">Work through a short example</a>. Use fictional articles to read the data, check a model and write a conclusion, one R block at a time.</li>
-<li><a href="foundations.html#first-fit">Try a first model in R</a>. This shorter exercise generates its own data and fits one model.</li>
-<li><a href="foundations.html">Explore Foundations</a> to understand the choices behind the analysis, including an optional R lab on why codes tend to appear together.</li>
-<li><a href="food-policy.html#what-can-we-learn-from-this-map">See the Food Policy analysis</a> to compare publication years, or <a href="wash.html#what-can-we-learn-from-this-map">see the water, sanitation and hygiene analysis</a> to compare studies with and without a recorded gender-equality or social-inclusion component.</li>
-</ol>
-<p><strong>Using data from your own evidence map?</strong> <a href="food-policy.html#practice-adaptation">Adapt Food Policy</a> to compare years, or <a href="wash.html#try-your-own-map">adapt WASH</a> to compare two groups. Both routes start with counts and go through to reporting a result.</p>
+<h2 class="anchored" data-anchor-id="before-you-start">Choose a chapter</h2>
+<ul>
+<li><a href="foundations.html">Foundations</a>. Start here if the method is new to you. Count six studies by hand, then use the full fictional restoration dataset to reach a conclusion in R.</li>
+<li><a href="food-policy.html">Food Policy</a>. See how a real map is used to compare outcome reporting across publication years.</li>
+<li><a href="wash.html">WASH</a>. See how a real water, sanitation and hygiene map is used to compare studies with and without an inclusion component.</li>
+</ul>
+<p>If you already know the basic workflow, start with the real example closest to your question. Both examples include guidance for your own data.</p>
 <details>
 <summary>
-Running the code and getting the example files
+R and data for these chapters
 </summary>
-<p>For the short first-fit exercise in Foundations, install <code>glmmTMB</code> in R with <code>install.packages("glmmTMB")</code>. Run the code on the page in order, or download the R script from the exercise. We tested it with R 4.6.0 and <code>glmmTMB</code> 1.1.14.</p>
-<p>The practice lesson reads the included example data directly into R. To run the two original manuscript examples, ask the authors for the example bundle through the <a href="https://github.com/itchyshin/qsm-tutorials/issues">tutorial issue tracker</a>. The bundle includes the original and prepared datasets and build instructions. Open R in its <code>tutorials</code> folder. For the main walkthroughs, install <code>readxl</code>, <code>glmmTMB</code>, <code>digest</code>, <code>knitr</code> and <code>ggplot2</code>.</p>
-The optional package comparisons show how to use <code>gllvmTMB</code> and <code>gllvm</code> for the same research questions. The saved comparisons use <code>gllvm</code> 2.0.13 and <code>gllvmTMB</code> 0.8.0, with development build 0.8.0.9000 for the Food Policy model that includes year. The bundle includes the saved uncertainty summaries. Rerunning the full bootstrap requires additional inputs.
+<p>Foundations reads the included practice data and needs <code>glmmTMB</code> for the fit. You can read the results of the two manuscript analyses here. To rerun those analyses, request the example bundle from the authors through the <a href="https://github.com/itchyshin/qsm-tutorials/issues">tutorial issue tracker</a>.</p>
 </details>
 <p>The tutorials accompany <em>Quantitative systematic mapping: modelling connections in evidence maps and scoping reviews</em> (manuscript under review). Further examples across fields are planned.</p>
-<p><a href="foundations.html#paper-connections">Find the corresponding parts of the paper</a> when you want to follow the paper alongside the tutorials.</p>
 </section>
 
 </main>
