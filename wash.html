@@ -168,6 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
 <p>Among studies of water, sanitation and hygiene (WASH) that cover what people know about WASH, how often is service quality also recorded? Does that pattern differ between studies with and without a recorded gender-equality or social-inclusion component? We first describe how themes occur together across all studies. Then we compare the estimated probabilities in the two groups.</p>
 <p>The <a href="assets/wash-summary.png">WASH results figure</a> gives an overview. Its first panel maps studies and selected themes on two shared patterns. The other panels show relationships among themes and the fitted probability of service-quality coding among studies coded for WASH knowledge. <a href="foundations.html">Foundations</a> explains the shared workflow, and <a href="food-policy.html">food policy</a> uses it to compare publication years.</p>
 <p>For the main analysis, prepare one row per study, inspect the codes, fit and check the models without and with the inclusion predictor, then interpret the probabilities and uncertainty. The later <code>gllvmTMB</code> and <code>gllvm</code> comparisons are optional. <a href="#try-your-own-map">Try this with your own map</a> shows how to carry your data into a fresh fit. To try the steps first with fictional articles, use the <a href="food-policy.html#practice-with-a-workbook">Food Policy practice lesson</a>.</p>
+<p><strong>On a first pass,</strong> read the results in order. If you run the manuscript code, open only the blocks labelled for your chosen fit. For a new dataset, go straight to <a href="#try-your-own-map">Try this with your own map</a>.</p>
 <p>Run <a href="#define-the-records-and-response-items">data preparation</a> and <a href="#inspect-the-codes-and-the-predictor">model setup</a> before jumping to <a href="#fit-with-glmmtmb">glmmTMB</a>, <a href="#repeat-the-fits-with-gllvmtmb">gllvmTMB</a>, or <a href="#fit-the-related-model-with-gllvm">gllvm</a>.</p>
 </section>
 <section id="define-the-records-and-response-items" class="level2">
@@ -384,7 +385,7 @@ Why do we count 105 studies with inclusion?
 </div>
 </div>
 <p>To give <code>glmmTMB</code> and <code>gllvmTMB</code> the same data in long form, we make one row per study and theme. The same study has the same <code>unit</code> and <code>x</code> on each row. The <code>trait</code> column identifies the theme, and <code>value</code> gives its 0/1 code.</p>
-<p>Choose one route for this chapter. Keep the same route for both packages when comparing their results. Use <code>"saved"</code> to reproduce the displayed values or change it to <code>"fresh"</code> before running any model calls. If you switch routes, start a new R session and run the setup and fits again.</p>
+<p>Choose one route for this chapter. Keep the same route for both packages when comparing their results. Use <code>"saved"</code> to reproduce the displayed values or change it to <code>"fresh"</code> before running any model calls. The folded blocks labelled <strong>Saved fit code</strong> are needed only on the saved route. On the fresh route, use <strong>Fresh fit</strong> instead. If you switch routes, start a new R session and run the setup and fits again.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>fit_route <span class="ot">&lt;-</span> <span class="st">"saved"</span></span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">make_long</span>(wash<span class="sc">$</span>Y, wash<span class="sc">$</span>x, wash<span class="sc">$</span>ids)</span>
@@ -1113,6 +1114,7 @@ gllvm              16.9           13.1</code></pre>
 <section id="try-your-own-map" class="level2">
 <h2 class="anchored" data-anchor-id="try-your-own-map">Try this with your own map</h2>
 <p>Choose what one row means, such as one study. Decide which two items to compare and which yes/no column defines the groups. Here we ask how often service quality is coded <strong>among studies with the WASH-knowledge code</strong>, comparing studies with and without a recorded inclusion component.</p>
+<p>Run the visible blocks to get a checked comparison. Open the longer refit section if you want an interval for the difference.</p>
 <section id="wash-own-import" class="level3">
 <h3 class="anchored" data-anchor-id="wash-own-import">Read your data and name the columns</h3>
 <p>If needed, run <code>install.packages(c("readxl", "glmmTMB"))</code> once. Put your data file and the <a href="qsm-workflow.R">R helper</a> in the same folder. For practice, save the <a href="assets/qsm-wash-practice.xlsx">fictional study data</a> in that folder as <code>my-map.xlsx</code>. In R, use <code>getwd()</code> to check that you are working in that folder. The example reads Excel. For CSV, replace the import with <code>records &lt;- read.csv("my-map.csv", check.names = FALSE)</code>. If your data are already in R, assign your table to <code>records</code> and skip the import.</p>
@@ -1171,13 +1173,19 @@ gllvm              16.9           13.1</code></pre>
 <span id="cb64-12"><a href="#cb64-12" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb64-13"><a href="#cb64-13" aria-hidden="true" tabindex="-1"></a><span class="fu">fit_checks</span>(candidate)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>This example fits the items together with one shared pattern. <code>trait:x</code> lets the two groups differ for each item. Look for code 0, a positive Hessian and a finite maximum gradient at or below 0.001. Read any warnings before reporting the fit. If the gradient is high, try a tighter tolerance and check it again.</p>
+<p>This example fits the items together with one shared pattern. <code>trait:x</code> lets the two groups differ for each item. Look for code 0, a positive Hessian and a finite maximum gradient at or below 0.001. Read any warnings before reporting the fit. If the first fit passes and its warnings are resolved, continue to the comparison.</p>
+<details>
+<summary>
+Retry only if the gradient is too high
+</summary>
+<p>Use a tighter tolerance and compare the new checks with the original checks.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a>retry <span class="ot">&lt;-</span> <span class="fu">update</span>(candidate, <span class="at">control =</span> <span class="fu">glmmTMBControl</span>(</span>
 <span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-13</span>)</span>
 <span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a>))</span>
 <span id="cb65-4"><a href="#cb65-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">original =</span> <span class="fu">fit_checks</span>(candidate), <span class="at">retry =</span> <span class="fu">fit_checks</span>(retry))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
+</details>
 <p>If neither fit passes, investigate rare or overlapping codes before changing the model. Report the counts and explain the fitting difficulty if you cannot get a usable fit.</p>
 </section>
 <section id="wash-own-contrast" class="level3">
@@ -1208,7 +1216,7 @@ gllvm              16.9           13.1</code></pre>
 <p>A single repeat shows the procedure. It cannot tell you how uncertain the result is.</p>
 <details>
 <summary>
-Check 49 refits and calculate a teaching interval with 499
+Check 49 refits and run 499 if you need an interval
 </summary>
 <p>Try 49 refits to see which qualify. The code retries known numerical failures with a different optimiser and the same model. Count datasets once, even when a fit is retried. Use the longer run for the interval.</p>
 <div class="cell">
@@ -1233,7 +1241,8 @@ Check 49 refits and calculate a teaching interval with 499
 </section>
 <section id="wash-own-report" class="level3">
 <h3 class="anchored" data-anchor-id="wash-own-report">Write the result</h3>
-<p>For example, in a fictional dataset we obtained 65.1% without recorded inclusion and 62.6% with it. “Among studies with the knowledge code, the fitted chance of service-quality coding was 2.5 percentage points lower in the inclusion group.” Add your interval and the number of qualifying refits out of the total attempted. If the interval spans zero, say that the direction of the difference is uncertain. This comparison describes coding in the map.</p>
+<p>In the fictional dataset, among studies with the knowledge code, the observed service-quality counts were <strong>30 of 49</strong> without inclusion and <strong>37 of 60</strong> with inclusion (61.2% and 61.7%). If that answers your question, report the counts. The model uses all studies and four codes, so the fitted comparison can differ.</p>
+<p>The fitted percentages were 65.1% without inclusion and 62.6% with it, a difference of <strong>−2.5 percentage points</strong>. The teaching interval was <strong>−15.6 to +9.7 percentage points</strong>. All 499 simulated datasets qualified, 59 after a retry. It includes zero, so the direction is uncertain. For your own report, name the codes and groups, and give the refit counts from the run that produced your interval.</p>
 <details>
 <summary>
 Use a different kind of predictor or report a correlation
