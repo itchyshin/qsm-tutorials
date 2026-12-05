@@ -3,3 +3,8 @@
 .skip-link { position: fixed; top: 0.5rem; left: 0.5rem; z-index: 10000;
   padding: .65rem 1rem; background: white; color: #132547; transform: translateY(-200%); }
 .skip-link:focus { transform: none; outline: 3px solid #132547; }
+#practice-with-a-workbook :not(pre) > code,
+#try-your-own-map :not(pre) > code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

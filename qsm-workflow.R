@@ -176,3 +176,72 @@ fit_checks <- function(model) {
     max_gradient = max(abs(model$obj$gr(model$fit$par)))
   )
 }
+
+# A paired conditional probability comparison for two predictor values.
+qsm_pair_contrast <- function(fit, s, t, x_values) {
+  stopifnot(length(x_values) == 2L, all(is.finite(x_values)))
+  vapply(x_values, function(x) {
+    pair_probabilities(fit, s, t, x = x)[["t_given_s"]]
+  }, numeric(1))
+}
+
+qsm_known_refit_failure <- function(outcome) {
+  outcome == "Refit failed numerical checks" |
+    startsWith(outcome, "Model convergence problem; singular convergence (7).")
+}
+
+# Simulate under one checked fit, retaining every attempted dataset.
+qsm_pair_refits <- function(fit, long, s, t, x_values, B, seed = 20261204,
+                            retry_control = NULL) {
+  stopifnot(length(B) == 1L, is.finite(B), B >= 1L, B == as.integer(B))
+  set.seed(seed)
+  results <- data.frame(
+    difference_pp = rep(NA_real_, B), outcome = rep("qualified", B),
+    retried = rep(FALSE, B)
+  )
+
+  read_refit <- function(make_fit) {
+    tryCatch({
+      refit <- make_fit()
+      checks <- fit_checks(refit)
+      if (checks$code != 0 || !checks$positive_hessian ||
+          !is.finite(checks$max_gradient) || checks$max_gradient > 0.001) {
+        stop("Refit failed numerical checks")
+      }
+      100 * diff(qsm_pair_contrast(refit, s, t, x_values))
+    }, error = conditionMessage, warning = conditionMessage)
+  }
+
+  draws <- stats::simulate(fit, nsim = B)
+  for (i in seq_len(B)) {
+    draw <- draws[[i]]
+    stopifnot(is.matrix(draw), ncol(draw) == 2L,
+              nrow(draw) == nrow(long), all(rowSums(draw) == 1))
+    data_i <- long
+    data_i$value <- draw[, 1]
+    refit_result <- read_refit(function() update(fit, data = data_i))
+    if (!is.null(retry_control) && is.character(refit_result) &&
+        qsm_known_refit_failure(refit_result)) {
+      results$retried[i] <- TRUE
+      refit_result <- read_refit(function() update(fit, data = data_i, control = retry_control))
+    }
+    if (is.numeric(refit_result) && is.finite(refit_result)) {
+      results$difference_pp[i] <- refit_result
+    } else {
+      results$outcome[i] <- as.character(refit_result)
+    }
+  }
+  results
+}
+
+qsm_pair_interval <- function(refits) {
+  qualified <- is.finite(refits$difference_pp)
+  known_outcome <- refits$outcome == "qualified" | qsm_known_refit_failure(refits$outcome)
+  if (nrow(refits) < 100L) {
+    stop("Use the longer run to calculate the teaching interval.")
+  }
+  if (mean(qualified) < 0.9 || !all(known_outcome)) {
+    stop("Inspect failed refits before reporting an interval.")
+  }
+  unname(stats::quantile(refits$difference_pp[qualified], c(0.025, 0.975)))
+}

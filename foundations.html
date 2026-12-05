@@ -83,7 +83,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#decide-what-a-record-means" id="toc-decide-what-a-record-means" class="nav-link active" data-scroll-target="#decide-what-a-record-means">Decide what a record means</a></li>
+  <li><a href="#fitting-workflow" id="toc-fitting-workflow" class="nav-link active" data-scroll-target="#fitting-workflow">Follow the fitting workflow</a></li>
+  <li><a href="#decide-what-a-record-means" id="toc-decide-what-a-record-means" class="nav-link" data-scroll-target="#decide-what-a-record-means">Decide what a record means</a></li>
   <li><a href="#read-the-coded-matrix" id="toc-read-the-coded-matrix" class="nav-link" data-scroll-target="#read-the-coded-matrix">Read the coded matrix</a></li>
   <li><a href="#missing-responses-and-predictors" id="toc-missing-responses-and-predictors" class="nav-link" data-scroll-target="#missing-responses-and-predictors">Missing responses and predictors</a></li>
   <li><a href="#choose-items-and-explore-the-data" id="toc-choose-items-and-explore-the-data" class="nav-link" data-scroll-target="#choose-items-and-explore-the-data">Choose items and explore the data</a>
@@ -104,12 +105,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#try-the-same-ideas-on-real-maps" id="toc-try-the-same-ideas-on-real-maps" class="nav-link" data-scroll-target="#try-the-same-ideas-on-real-maps">Try the same ideas on real maps</a></li>
   </ul></li>
   <li><a href="#first-fit" id="toc-first-fit" class="nav-link" data-scroll-target="#first-fit">Run your first fit</a></li>
-  <li><a href="#fitting-workflow" id="toc-fitting-workflow" class="nav-link" data-scroll-target="#fitting-workflow">Follow the fitting workflow</a></li>
   <li><a href="#check-the-fit-and-uncertainty" id="toc-check-the-fit-and-uncertainty" class="nav-link" data-scroll-target="#check-the-fit-and-uncertainty">Check the fit and uncertainty</a></li>
   <li><a href="#specify-the-model-in-three-packages" id="toc-specify-the-model-in-three-packages" class="nav-link" data-scroll-target="#specify-the-model-in-three-packages">Optional: specify the model in three packages</a>
   <ul class="collapse">
   <li><a href="#wide-format-in-gllvmtmb" id="toc-wide-format-in-gllvmtmb" class="nav-link" data-scroll-target="#wide-format-in-gllvmtmb">Wide format in gllvmTMB</a></li>
   </ul></li>
+  <li><a href="#paper-connections" id="toc-paper-connections" class="nav-link" data-scroll-target="#paper-connections">Find the corresponding parts of the paper</a></li>
   </ul>
 </nav>
 </div>
@@ -145,16 +146,54 @@ document.addEventListener("DOMContentLoaded", () => {
 </header>
 
 
-<p>A systematic map tells us how often articles or studies address a topic. Quantitative systematic mapping can also ask which codes tend to occur together and whether their co-occurrence differs with a record’s characteristics. A joint model analyses several coded items at once. That lets us use the full set of items while focusing on questions such as whether greenhouse-gas emissions are more often reported in food-policy articles that also cover animal-source food consumption.</p>
-<p><a href="#guided-r-lab">Try Box 2 in R</a> to see why items that appear often on their own can still appear together rarely.</p>
-<p>Start with an original workbook in <a href="food-policy.html#open-the-workbook">Food Policy</a> or <a href="wash.html#open-the-workbook">WASH</a>. Food Policy groups interventions into articles. WASH groups publications into studies.</p>
-<p>The accompanying manuscript is <em>Quantitative systematic mapping: modelling connections in evidence maps and scoping reviews</em> (manuscript under review).</p>
+<p>An evidence map brings together information about a body of research. Start with the data collected for the map. Suppose each row describes an article and two columns tell us whether it reports changes in animal-source food consumption and whether it reports greenhouse-gas emissions. We can count how many articles report each outcome and how many report both. Quantitative systematic mapping (QSM) uses these data to ask which outcomes tend to be reported together and how their reporting varies, for example by publication year. A joint model analyses several outcomes together.</p>
+<p>A row in the table we analyse is a <strong>record</strong>. An <strong>item</strong> is something we check for in each record, such as whether an article reports emissions. Its <strong>code</strong> is the value we enter, such as 1 when the item is recorded. A <strong>predictor</strong> is information we use for a comparison, such as publication year.</p>
+<ul>
+<li><a href="#first-fit">Try a first model in R</a> to see whether a fitted model recovers a pattern from simulated data. You can start there without reading earlier sections.</li>
+<li><a href="food-policy.html#practice-with-a-workbook">Work through the Food Policy example</a> to go from an example dataset to a result you can report.</li>
+<li><a href="#guided-r-lab">Explore why codes occur together</a> in the optional R lab based on the manuscript’s Box 2.</li>
+</ul>
+<p>Start with <code>glmmTMB</code>, the package used on the main route. The optional comparison uses <code>gllvmTMB</code> to check a corresponding fit in another package and <code>gllvm</code> to explore the same question without the penalties used in those fits.</p>
+<p>The accompanying manuscript is <em>Quantitative systematic mapping: modelling connections in evidence maps and scoping reviews</em> (manuscript under review). References to Boxes 1 and 2 and Figures 1 and 2 below refer to that manuscript; their small examples are illustrative.</p>
+<section id="fitting-workflow" class="level2">
+<h2 class="anchored" data-anchor-id="fitting-workflow">Follow the fitting workflow</h2>
+<p>The two worked examples start with counts to see which items appear together. Next we fit a model, which means using the data to estimate its unknown quantities. We first look for shared patterns across all records, then use the predictor to answer a specific question, such as how reporting varies over time. Finally, we compare the model with the data and check how much the estimates might vary.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
+flowchart TD
+  A["Choose the question and what one row represents"] --&gt; B["Prepare and check the table of item codes"]
+  B --&gt; C["Fit models without predictors&lt;br/&gt;Try one to three shared patterns"]
+  C --&gt; D{"Did the calculation succeed?"}
+  D -- No --&gt; E["Read warnings and check for rare codes"]
+  E --&gt; C
+  D -- Yes --&gt; F["Add predictors&lt;br/&gt;Recheck the number of shared patterns"]
+  F --&gt; G{"Did the calculation succeed?"}
+  G -- No --&gt; H["Check rare combinations or extreme estimates"]
+  H --&gt; F
+  G -- Yes --&gt; I["Compare observed and fitted patterns&lt;br/&gt;See if other choices change the answer"]
+  I --&gt; J["Simulate new data from the model&lt;br/&gt;Fit again to see how results vary"]
+  J --&gt; K{"Did enough repeated fits work?"}
+  K -- No --&gt; L["Investigate failed calculations&lt;br/&gt;Repeat if the model or fitting steps change"]
+  L --&gt; J
+  K -- Yes --&gt; M["Interpret the results and report the choices"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>If a check fails, follow the arrow back to the step you can revisit. For example, if a code appears in only a few articles, check whether those entries reflect how the map was coded before changing the model.</p>
+</section>
 <section id="decide-what-a-record-means" class="level2">
 <h2 class="anchored" data-anchor-id="decide-what-a-record-means">Decide what a record means</h2>
 <p>A row may be a publication, a study, or an evidence synthesis. First decide which unit answers the research question and check whether several source rows refer to the same unit. In the food-policy example, intervention records are combined by article; in WASH, one row represents a study, which may have several linked publications. The meaning of two items appearing together follows this choice.</p>
 <p>A <strong>record</strong> is one row of the analysis table. An <strong>item</strong> is something you code for each record, such as whether an article reports an outcome. A <strong>code</strong> is the value in that cell. Use 1 when the map assigns the code and 0 when the item was assessed and the code was absent. Keep unknown or unassessed entries missing.</p>
 <p>A <strong>response</strong> is an item you choose to model. Put its codes in a column of the <em>response matrix</em>. A <strong>predictor</strong> is a recorded characteristic you use to ask how the responses vary. For example, publication year is a predictor in Food Policy. WASH uses whether an inclusion component was recorded. The same characteristic can play a different role in a different analysis.</p>
-<p>Before fitting, check the identifiers, duplicate rows, item definitions and missing entries. Match each predictor value to the record it describes. Keep a note of how you turned the workbook into your analysis table.</p>
+<p>Before fitting, check the identifiers, duplicate rows, item definitions and missing entries. Match each predictor value to the record it describes. Keep a note of how you turned the original map data into your analysis table.</p>
 </section>
 <section id="read-the-coded-matrix" class="level2">
 <h2 class="anchored" data-anchor-id="read-the-coded-matrix">Read the coded matrix</h2>
@@ -169,8 +208,13 @@ Figure&nbsp;1: From the paper. Species at sites and items in records can be repr
 </figure>
 </div>
 <p><strong>Try it.</strong> In panel B, read across record ii. Which item is present, which are absent, and which is unknown? What would you lose by entering 0 for item C?</p>
-<p><strong>Check your answer.</strong> The map assigned the code for B. It assessed A and D and did not assign their codes. The code for C is unknown. Entering 0 for C would turn an unknown entry into an assessed absence.</p>
-<p>Now try a different example from Box 1, with named food items. The three articles show how to store 0, 1 and an unknown entry before fitting.</p>
+<details>
+<summary>
+Show answer
+</summary>
+The map assigned the code for B. It assessed A and D and did not assign their codes. The code for C is unknown. Entering 0 for C would turn an unknown entry into an assessed absence.
+</details>
+<p>Now try a hypothetical example inspired by manuscript Box 1, with named food items. The three articles show how to store 0, 1 and an unknown entry before fitting.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Two outcome items and one recorded characteristic for three articles.</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>articles <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
@@ -197,7 +241,7 @@ Figure&nbsp;1: From the paper. Species at sites and items in records can be repr
 [3,]           0             NA</code></pre>
 </div>
 </div>
-<p>Article i has both outcome codes. Article ii has the animal-source food code, and the workbook records an assessed absence for the greenhouse-gas code. For article iii, the greenhouse-gas entry is unknown (<code>NA</code>), so it contributes no observed 0 or 1 for that item. Keep publication year in a separate vector, with the years in the same order as the article rows.</p>
+<p>Article i has both outcome codes. Article ii has the animal-source food code, and the example shows that the greenhouse-gas item was checked and its code was absent. For article iii, the greenhouse-gas entry is unknown (<code>NA</code>), so it contributes no observed 0 or 1 for that item. Keep publication year in a separate vector, with the years in the same order as the article rows.</p>
 <div class="scroll-table" tabindex="0" role="region" aria-label="Example article codes">
 <table class="caption-top table">
 <thead>
@@ -256,7 +300,7 @@ greenhouse_gas greenhouse_gas        2       1       1</code></pre>
 <p>Choose items that address the scientific question, then inspect how often each was coded and how often pairs occur together. A rare item may be important, but a model has little information about combinations in which it appears. Look at two-way tables, including tables against predictors. A constant item has no observed contrast between presence and absence. For two binary items, use a two-way table to spot identical or nested codes. For candidate predictors, inspect cross-tabulations for categorical variables and scatterplots for numerical variables before including several together.</p>
 <section id="check-which-combinations-your-coding-guide-allows" class="level3">
 <h3 class="anchored" data-anchor-id="check-which-combinations-your-coding-guide-allows">Check which combinations your coding guide allows</h3>
-<p>A coding rule can determine which codes occur together. In Box 1 of the paper, the guide requires every article coded for depression to receive the broader mental-health code.</p>
+<p>A coding rule can determine which codes occur together. In the illustrative Box 1 of the manuscript, the guide requires every article coded for depression to receive the broader mental-health code.</p>
 <div class="scroll-table" tabindex="0" role="region" aria-label="Four example articles with nested mental-health and depression codes">
 <table class="caption-top table">
 <thead>
@@ -303,12 +347,23 @@ Mental_health 0 1
             1 1 2</code></pre>
 </div>
 </div>
-<p><strong>Check your answer.</strong> Two of the three articles with the mental-health code also have the depression code. The one article without the mental-health code has neither. The guide rules out mental health = 0 with depression = 1. When both codes vary, this rule creates a positive association.</p>
-<p>In your own map, ask whether the guide rules out a combination before interpreting a zero cell. For a nested pair, you could analyse the narrower codes within the broader category or use a model that respects the nesting. An allowed combination may simply be rare. If you add a predictor, check how often each item was coded at different values of that predictor. For example, an item may be coded in one group only. When the predictor perfectly distinguishes presence from absence, this is called <em>complete separation</em>. A zero cell can be a clue. Check it alongside the estimates and warnings. See <a href="#is-the-fit-ready">Is the fit ready?</a> for what to do next.</p>
+<details>
+<summary>
+Show answer
+</summary>
+Two of the three articles with the mental-health code also have the depression code. The one article without the mental-health code has neither. The guide rules out mental health = 0 with depression = 1. When both codes vary, this rule creates a positive association.
+</details>
+<p>In your own map, ask whether the guide rules out a combination before interpreting a zero cell. For a nested pair, you could analyse the narrower codes within the broader category or use a model that respects the nesting. An allowed combination may simply be rare. If you add a predictor, check how often each item was coded at different values of that predictor. For example, an item may be coded in one group only. When the predictor perfectly distinguishes presence from absence, this is called <em>complete separation</em>. A zero cell can be a clue. Check it alongside the estimates and warnings. After fitting, use the <a href="#is-the-fit-ready">numerical fit checks</a> before interpreting estimates.</p>
 </section>
 <section id="decide-whether-a-model-would-help" class="level3">
 <h3 class="anchored" data-anchor-id="decide-whether-a-model-would-help">Decide whether a model would help</h3>
-<p>If you want to know how often two items appear together in the records you have, report their cross-tabulation and the denominator. A joint model can help if you want to estimate how coding varies with a predictor or describe shared patterns across several items. Compare its estimates with the observed counts before drawing a conclusion.</p>
+<p>For the mental-health and depression pair, three questions suggest different approaches:</p>
+<ul>
+<li><strong>Counts:</strong> How many records carry each combination? A cross-tabulation describes the observed records and denominator.</li>
+<li><strong>Separate regressions:</strong> How does each item’s coding change with a predictor? Fit each outcome separately; this does not estimate their residual association.</li>
+<li><strong>Joint model:</strong> How are several items associated after accounting for a predictor, and what coding probabilities follow? Model the items together and compare estimates with observed counts.</li>
+</ul>
+<p>The nesting rule above constrains this pair, so an ordinary joint model that ignores the rule may be inappropriate. Check the coding guide before choosing a model.</p>
 </section>
 </section>
 <section id="choose-a-model-and-the-number-of-latent-variables" class="level2">
@@ -322,10 +377,24 @@ Mental_health 0 1
 </section>
 <section id="guided-r-lab" class="level2">
 <h2 class="anchored" data-anchor-id="guided-r-lab">Guided R lab: from loadings to co-occurrence</h2>
-<p><strong>Can two items each be present in half the records and still appear together in fewer than a quarter?</strong> Use the paper’s Box 2 and Figure 2 to work it out. Run the chunks in order. At each step, make a guess before looking at what R prints.</p>
+<p><strong>Can two items each be present in half the records and still appear together in fewer than a quarter?</strong> Use the paper’s Box 2 and Figure 2 to work it out. The links below help you find an explanation. To run the code, start with the first block and keep the same R session.</p>
+<ul>
+<li><a href="#work-through-the-matrix-algebra-in-box-2">Turn one record’s values into a probability</a>.</li>
+<li><a href="#read-the-arrows-in-a-two-dimensional-plot">See how the angle between two arrows relates to correlation</a>.</li>
+<li><a href="#ask-three-questions-of-the-same-records">Use the same count to answer two different questions</a>.</li>
+</ul>
 <section id="work-through-the-matrix-algebra-in-box-2" class="level3">
 <h3 class="anchored" data-anchor-id="work-through-the-matrix-algebra-in-box-2">Work through the matrix algebra in Box 2</h3>
-<p>Start with one record and one item. This example uses the illustrative numbers from the paper. The record has two measured predictor values and two latent scores. The item has a coefficient for each predictor and a loading for each score. To get one number from each pair of vectors, multiply the matching entries and add them.</p>
+<p>Start with one hypothetical record and one item. Multiply matching entries and add them to get one contribution from the measured predictors and another from the latent scores.</p>
+<details>
+<summary>
+Read the four names used in the code
+</summary>
+<ul>
+<li><code>x</code> holds the record’s two measured predictor values, such as a centred publication year and a centred study-design code. <code>beta</code> says how each of those values changes the model’s score for this item.</li>
+<li><code>z</code> holds the record’s positions on two shared patterns. <code>loading</code> says how much, and in which direction, each shared pattern contributes to the item’s score.</li>
+</ul>
+</details>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">1.0</span>, <span class="sc">-</span><span class="fl">0.5</span>)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.6</span>, <span class="sc">-</span><span class="fl">1.2</span>)</span>
@@ -419,7 +488,7 @@ item_4   0.29  -0.06   0.01   1.00</code></pre>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="foundations_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" alt="Four loading arrows start at zero. Item 1 points right and slightly up, while item 3 points up and left." width="672"></p>
+<p><img src="foundations_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" alt="Four loading arrows start at zero. Item 1 points right and slightly up, while item 3 points up and left." width="672"></p>
 </figure>
 </div>
 </div>
@@ -438,7 +507,12 @@ Figure&nbsp;2: From the paper. Panel A connects a record’s position to a codin
 </div>
 <p>In panel A, the hollow circle shows where the record’s score projects onto the loading arrow. The dotted segment meets the arrow at a right angle. The figure uses its own illustrative values. It applies the same probit rule as Box 2 but starts at 0.8 rather than 0.21. <strong>LV</strong> means <em>latent variable</em>.</p>
 <p><strong>Try it.</strong> In panel B, which angle gives a negative association? Find the matching case in the R plot above. In panel A, which side of zero counts as present?</p>
-<p><strong>Check your answer.</strong> A latent response above zero counts as present. The angle wider than 90° gives the negative association. <a href="assets/paper-figure-2.png">Open Figure 2 at full size</a>.</p>
+<details>
+<summary>
+Show answer
+</summary>
+A latent response above zero counts as present. The angle wider than 90° gives the negative association. <a href="assets/paper-figure-2.png">Open Figure 2 at full size</a>.
+</details>
 </section>
 <section id="predict-what-happens-when-an-arrow-changes-direction" class="level3">
 <h3 class="anchored" data-anchor-id="predict-what-happens-when-an-arrow-changes-direction">Predict what happens when an arrow changes direction</h3>
@@ -462,7 +536,12 @@ original       -0.15        0.39
 turned          0.15        0.39</code></pre>
 </div>
 </div>
-<p>Turning one arrow changes the sign of its dot product with the other arrow. Its length stays the same, so its communality stays the same. We turned just one arrow. Reversing a whole axis would turn that coordinate for every item and preserve the pairwise relationships.</p>
+<details>
+<summary>
+Explain what changed after the turn
+</summary>
+<p>Turning one arrow changes the sign of its dot product with the other arrow. Its length stays the same, so its communality stays the same. Reversing a whole axis would turn that coordinate for every item and preserve the pairwise relationships.</p>
+</details>
 <p>Now start a new example with the same loadings. The 58.3% in Box 2 was for one item at specific predictors and scores. Here we set the intercept-plus-predictor contribution to zero for both items and draw fresh scores. Each item then has a 50% chance of being present across records. If the codes were independent, we would expect 0.5 × 0.5 = 0.25 together. Which side of that benchmark do you expect for each set of arrows?</p>
 <p>We draw two independent latent scores for each record. Each score comes from a normal distribution with mean zero and variance one.</p>
 <div class="cell">
@@ -488,7 +567,13 @@ original          0.503          0.502        0.228
 turned            0.503          0.498        0.275</code></pre>
 </div>
 </div>
-<p>Each simulated row is one record. We give it two fresh latent scores and then add independent residual variation to each item’s latent response. A code is present when that response is above zero. The original arrows give negative association, so the two codes appear together less often than under independence. Turning one arrow makes the association positive and the codes appear together more often. Each item’s own probability is still 50% in the model. The numbers printed above are simulation estimates, so they vary slightly with the random draws.</p>
+<p>Each simulated row is one record with two fresh latent scores. A code is present when its latent response, including independent residual variation, is above zero.</p>
+<details>
+<summary>
+Compare both results with the 25% benchmark
+</summary>
+<p>The original arrows give negative association and the codes appear together less than 25% of the time. Turning one arrow makes the association positive and the codes appear together more than 25% of the time. Each item’s probability is still 50% in the model. The displayed proportions vary slightly with the random draws.</p>
+</details>
 </section>
 <section id="ask-three-questions-of-the-same-records" class="level3">
 <h3 class="anchored" data-anchor-id="ask-three-questions-of-the-same-records">Ask three questions of the same records</h3>
@@ -535,7 +620,7 @@ item_1    0    1
               0.225               0.452 </code></pre>
 </div>
 </div>
-<p>Compare these with the proportions from the simulated counts. They estimate the same quantities in different ways. The count uses a draw of the residual for each item. The probability calculation uses <code>pnorm()</code> to average over that residual before averaging over scores. In <a href="food-policy.html#read-the-communality-and-year-effect">Food Policy</a>, publication year supplies the fixed predictor value.</p>
+<p>Compare these with the proportions from the simulated counts. They estimate the same quantities in different ways. The count uses a draw of the residual for each item. The probability calculation uses <code>pnorm()</code> to average over that residual before averaging over scores. In <a href="food-policy.html#read-the-communality-and-year-effect">Food Policy: compare years</a>, publication year supplies the fixed predictor value.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -562,7 +647,12 @@ Try shortening an arrow
        0.14       -0.09 </code></pre>
 </div>
 </div>
+<details>
+<summary>
+Explain what changed after shortening the arrow
+</summary>
 <p>The item shares less variation with the latent variables, so its communality falls. The arrow still points in the same direction, but its correlation with item 1 is closer to zero.</p>
+</details>
 </div>
 </div>
 </section>
@@ -576,8 +666,9 @@ Try shortening an arrow
 </section>
 <section id="first-fit" class="level2">
 <h2 class="anchored" data-anchor-id="first-fit">Run your first fit</h2>
-<p><strong>Core exercise.</strong> Can a model recover the positive association we put into simulated food and emissions codes? Run these four chunks in order or <a href="first-fit.R">download the complete R script</a> and run <code>Rscript --vanilla first-fit.R</code> in its folder. Install <code>glmmTMB</code> first if needed.</p>
-<p>Each record gets one shared score and each item gets its own residual draw. As in Box 2, a latent response above zero becomes 1. Predict the sign of the food and emissions association from the loadings.</p>
+<p>Can a model recover the positive association we put into simulated food and emissions codes? Start here in a fresh R session. This exercise generates all its own data.</p>
+<p>If you need the package, run <code>install.packages("glmmTMB")</code> in the R console. Copy each visible R block into the same session in order, or <a href="first-fit.R">download the complete R script</a> and run <code>Rscript --vanilla first-fit.R</code> from its folder in a terminal.</p>
+<p>Each record gets a score shared by all its items. To generate a code for an item, the exercise multiplies that shared score by the item’s loading and adds an independent random draw. A result above zero becomes 1. Look for the two positive loadings for food and emissions. What sign do you expect for their association?</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
 <span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -650,7 +741,7 @@ Is the fit ready?
 </div>
 <div class="callout-body-container callout-body">
 <p>For the main <code>glmmTMB</code> analyses, look for convergence code <strong>0</strong>, a positive-definite Hessian (<strong>TRUE</strong>), and a finite maximum absolute gradient <strong>at or below 0.001</strong>. The convergence code reports how the optimiser stopped. The Hessian describes the curvature near the estimates, and the gradient tells us whether the objective is still changing there. Read any warnings even when all three checks pass. The script stops before reporting correlations if the numerical checks fail.</p>
-<p>If the gradient is too high, try a tighter optimiser tolerance or a different start for the same model, then repeat all the checks. See the retry code in <a href="food-policy.html#try-your-own-map">Food Policy</a> or <a href="wash.html#try-your-own-map">WASH</a>. If trouble persists, inspect rare codes, separation and very large estimates before choosing a different specification. Compare observed and fitted patterns once the fit is numerically usable. The optional packages report their own diagnostics and screening criteria in the worked examples.</p>
+<p>If the gradient is too high, try a tighter optimiser tolerance or a different start for the same model, then repeat all the checks. See the retry code in <a href="food-policy.html#try-your-own-map">Food Policy: try your own map</a> or <a href="wash.html#try-your-own-map">WASH: try your own map</a>. If trouble persists, inspect rare codes, separation and very large estimates before choosing a different specification. Compare observed and fitted patterns once the fit is numerically usable. The optional packages report their own diagnostics and screening criteria in the worked examples.</p>
 </div>
 </div>
 <p>Add probit residual variance of one to each diagonal before converting the covariance matrix to correlations. Match the named pair to its positions in the generating and fitted matrices.</p>
@@ -668,39 +759,6 @@ Is the fit ready?
 </div>
 </div>
 <p>Both latent-response correlations are positive. The generating value is about 0.36 and the fitted value about 0.34. Some difference is expected from one simulated sample. On a real map, we use numerical checks, comparisons with observations and uncertainty to judge what we can say about the fitted association.</p>
-</section>
-<section id="fitting-workflow" class="level2">
-<h2 class="anchored" data-anchor-id="fitting-workflow">Follow the fitting workflow</h2>
-<p>The two worked examples use the same fitting sequence. First, describe the associations among the coded items without predictors. This is a separate fit that uses all records. Then add the predictor that answers the example’s focal question. Revisit the number of latent variables, meaning the shared patterns of coding, and repeat the fit checks. The figure shows where a diagnostic can send you back to an earlier decision.</p>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-<pre class="mermaid mermaid-js">%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
-flowchart TD
-  A["Define the question and record unit"] --&gt; B["Prepare and inspect the response matrix"]
-  B --&gt; C["Fit models without predictors&lt;br/&gt;Try one to three latent variables"]
-  C --&gt; D{"Numerical checks pass?"}
-  D -- No --&gt; E["Investigate warnings, Hessian and loadings&lt;br/&gt;Review item choice or compare penalties"]
-  E --&gt; C
-  D -- Yes --&gt; F["Add predictors&lt;br/&gt;Reconsider the number of latent variables"]
-  F --&gt; G{"Numerical checks pass?"}
-  G -- No --&gt; H["Check separation and large estimates&lt;br/&gt;Compare penalties while retaining key items"]
-  H --&gt; F
-  G -- Yes --&gt; I["Compare observed and fitted patterns&lt;br/&gt;Check sensitivity and interpretation"]
-  I --&gt; J["Simulate parametric bootstrap datasets&lt;br/&gt;Refit the specified model"]
-  J --&gt; K{"Refits and uncertainty checks pass?"}
-  K -- No --&gt; L["Investigate failed refits&lt;br/&gt;If the model or fitting procedure changes, repeat the bootstrap"]
-  L --&gt; J
-  K -- Yes --&gt; M["Interpret the results and report the choices"]
-</pre>
-</div>
-<p></p></figure><p></p>
-</div>
-</div>
-</div>
-<p>The workflow starts with a question, a record unit and an inspected response matrix. Fit models with one to three shared dimensions and check the optimisation, curvature and loadings. If the checks flag a problem, investigate the coding or compare penalties before fitting again. After adding a predictor, check for sparse predictor-by-item combinations and repeat the numerical checks. Compare observed and fitted patterns before simulating new datasets for uncertainty. If the bootstrap exposes a problem that changes the model or fitting procedure, repeat it with the revised procedure.</p>
 <div class="scroll-table" tabindex="0" role="region" aria-label="Worked examples and model settings">
 <table class="caption-top table">
 <thead>
@@ -773,8 +831,42 @@ flowchart TD
 <span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Check <code>help("gllvmTMB", package = "gllvmTMB")</code> for the wide interface and supported model settings in your installed version. The example chapters use long data for their matched package comparisons.</p>
-<p>Here <code>unique = FALSE</code> leaves the usual probit residual scale in place and asks the shared latent variable to represent the dependence between binary items. For the complete workbook import, adjusted fit and numerical checks, see <a href="food-policy.html#try-your-own-map">Food Policy</a> or <a href="wash.html#try-your-own-map">WASH</a>.</p>
+<p>Here <code>unique = FALSE</code> leaves the usual probit residual scale in place and asks the shared latent variable to represent the dependence between binary items. For the steps for reading your map data, fitting with a predictor and checking the result, see <a href="food-policy.html#try-your-own-map">Food Policy: try your own map</a> or <a href="wash.html#try-your-own-map">WASH: try your own map</a>.</p>
 </section>
+</section>
+<section id="paper-connections" class="level2">
+<h2 class="anchored" data-anchor-id="paper-connections">Find the corresponding parts of the paper</h2>
+<p>You can follow the tutorials on their own. If you have the manuscript open, use this guide to find the reasoning or original results behind each step.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Tutorial step</th>
+<th>In the manuscript</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="#read-the-coded-matrix">Define a row and read the coded matrix</a></td>
+<td>Section 2, Figure 1 and Box 1 explain the response matrix, coding rules and unknown entries.</td>
+</tr>
+<tr class="even">
+<td><a href="#guided-r-lab">Work through the vectors and probabilities in R</a></td>
+<td>Sections 3.2–3.5, Figure 2 and Box 2 connect shared scores, loadings, correlations and probabilities.</td>
+</tr>
+<tr class="odd">
+<td><a href="#check-the-fit-and-uncertainty">Check a fit and its uncertainty</a></td>
+<td>Boxes 3 and 4 give checks for difficult fits and decisions to make on a new map. Supporting Information Section 1 describes the manuscript bootstrap.</td>
+</tr>
+<tr class="even">
+<td><a href="food-policy.html#what-can-we-learn-from-this-map">Read the original Food Policy example</a></td>
+<td>Section 4.1 and Figure 3 describe article-level outcomes and publication year.</td>
+</tr>
+<tr class="odd">
+<td><a href="wash.html#what-can-we-learn-from-this-map">Read the original WASH example</a></td>
+<td>Section 4.2 and Figure 4 describe study-level themes and recorded inclusion.</td>
+</tr>
+</tbody>
+</table>
 </section>
 
 </main>
