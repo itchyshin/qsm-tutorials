@@ -167,7 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
 <h3 class="anchored" data-anchor-id="chapter-guide">How to use this chapter</h3>
 <ul>
 <li><strong>Read the manuscript example.</strong> Start with <a href="#define-the-records-and-response-items">the data and codes</a>, check <a href="#inspect-the-codes-and-the-predictor">the observed counts</a>, then follow <a href="#add-the-predictor">what changes across years</a>. Read the checks and uncertainty, then stop at <a href="#what-would-i-report">What would I report?</a>. The results are shown on the page.</li>
-<li><strong>Run the manuscript example.</strong> Start R in the analysis bundle’s <code>tutorials</code> folder. See <strong>R and data for these chapters</strong> on the <a href="index.html#before-you-start">homepage</a> for access. Start with <a href="#use-the-prepared-data">the prepared data</a> or work through <a href="#open-the-workbook">the original data</a> and use the handoff at <strong>Use the prepared data</strong>. Then run <a href="#inspect-the-codes-and-the-predictor">model setup</a>. For both <code>glmmTMB</code> fits, set <code>fit_route &lt;- "fresh"</code> and run <strong>Fresh fit</strong>, or keep <code>fit_route &lt;- "saved"</code>, skip <strong>Fresh fit</strong>, and open <strong>Saved fit code</strong>. The <strong>Read bootstrap intervals code</strong> block loads the manuscript intervals for the saved fit.</li>
+<li><strong>Run the manuscript example.</strong> Start R in the analysis bundle’s <code>tutorials</code> folder. See <a href="index.html#before-you-start">how to request the example bundle</a>. Start with <a href="#use-the-prepared-data">the prepared data</a> or work through <a href="#open-the-workbook">the original data</a> and use the handoff at <strong>Use the prepared data</strong>. Then run <a href="#inspect-the-codes-and-the-predictor">model setup</a>. For both <code>glmmTMB</code> fits, set <code>fit_route &lt;- "fresh"</code> and run <strong>Fresh fit</strong>, or keep <code>fit_route &lt;- "saved"</code>, skip <strong>Fresh fit</strong>, and open <strong>Saved fit code</strong>. The <strong>Read bootstrap intervals code</strong> block loads the manuscript intervals for the saved fit.</li>
 <li><strong>Use your own data.</strong> <a href="#try-your-own-map">Try this with your own map</a> for the fitting template. <a href="foundations.html">Foundations</a> shows the complete copy-and-run workflow with practice data, including how to get a probability difference and its uncertainty.</li>
 </ul>
 <p><strong>Optional.</strong> Open <a href="#repeat-the-fits-with-gllvmtmb">the gllvmTMB comparison</a> to compare packages at the same model settings, or <a href="#compare-an-unpenalised-model-and-explore-further">the gllvm comparison</a> to explore a related model with different settings.</p>
@@ -568,26 +568,23 @@ animal_food   0   1
 </div>
 </div>
 <p>The communality is 0.24. The shared pattern accounts for about a quarter of the underlying variation in greenhouse-gas reporting at a given year.</p>
-<p><strong>Predictor.</strong> The year coefficient for greenhouse-gas reporting is the change per decade on the probit scale at the same latent score. To read it on a more familiar scale, compare fitted greenhouse-gas reporting percentages in 2015 and 2020. These average over the shared latent variable at each year. In the <a href="foundations.html#from-one-set-of-scores-to-many">Box 2 lab</a>, we averaged <code>pnorm()</code> over simulated scores. Here the shared contribution and the probit residual are independent, so their variances add. Both are normal, so their sum is normal too. Dividing the predicted mean by the resulting standard deviation, <code>sqrt(shared[ghg] + 1)</code>, lets us calculate the same average with a single <code>pnorm()</code> call.</p>
+<p><strong>Compare years.</strong> How often does the model expect greenhouse-gas emissions to be coded in 2015 and 2020? Read the first percentage across all articles and the second only among articles with the animal-source food code.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>coefficients <span class="ot">&lt;-</span> <span class="fu">fixef</span>(food_year_glmm)<span class="sc">$</span>cond</span>
-<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>ghg_slope <span class="ot">&lt;-</span> coefficients[<span class="fu">paste0</span>(<span class="fu">names</span>(coefficients)[ghg], <span class="st">":x"</span>)]</span>
-<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(ghg_slope, <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>traiti03:x 
-      0.67 </code></pre>
-</div>
-<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>years <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2015</span>, <span class="dv">2020</span>)</span>
-<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>ghg_mean <span class="ot">&lt;-</span> coefficients[ghg] <span class="sc">+</span> (years <span class="sc">-</span> <span class="dv">2018</span>) <span class="sc">/</span> <span class="dv">10</span> <span class="sc">*</span> ghg_slope</span>
-<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>ghg_percentage <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">pnorm</span>(ghg_mean <span class="sc">/</span> <span class="fu">sqrt</span>(shared[ghg] <span class="sc">+</span> <span class="dv">1</span>))</span>
-<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>p2015 <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(food_year_glmm, animal, ghg, <span class="at">x =</span> <span class="sc">-</span><span class="fl">0.3</span>)</span>
-<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>p2020 <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(food_year_glmm, animal, ghg, <span class="at">x =</span> <span class="fl">0.2</span>)</span>
-<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>among_food <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">c</span>(p2015[<span class="st">"t_given_s"</span>], p2020[<span class="st">"t_given_s"</span>])</span>
-<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
-<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">year =</span> years,</span>
-<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">all_articles_pct =</span> <span class="fu">round</span>(ghg_percentage, <span class="dv">1</span>),</span>
-<span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">among_articles_with_food_code_pct =</span> <span class="fu">round</span>(among_food, <span class="dv">1</span>)</span>
-<span id="cb48-11"><a href="#cb48-11" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>years <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2015</span>, <span class="dv">2020</span>)</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="co"># The fit measures years in decades from 2018.</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>year_in_decades <span class="ot">&lt;-</span> (years <span class="sc">-</span> <span class="dv">2018</span>) <span class="sc">/</span> <span class="dv">10</span></span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>p2015 <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(food_year_glmm, animal, ghg, <span class="at">x =</span> year_in_decades[<span class="dv">1</span>])</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>p2020 <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(food_year_glmm, animal, ghg, <span class="at">x =</span> year_in_decades[<span class="dv">2</span>])</span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a><span class="co"># In each result, item_t is the probability for the second item (emissions).</span></span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>across_articles <span class="ot">&lt;-</span> <span class="fu">c</span>(p2015[[<span class="st">"item_t"</span>]], p2020[[<span class="st">"item_t"</span>]])</span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare emissions coding among articles with the food code.</span></span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>among_food <span class="ot">&lt;-</span> <span class="fu">qsm_pair_contrast</span>(food_year_glmm, animal, ghg, year_in_decades)</span>
+<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">year =</span> years,</span>
+<span id="cb46-13"><a href="#cb46-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">all_articles_pct =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> across_articles, <span class="dv">1</span>),</span>
+<span id="cb46-14"><a href="#cb46-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">among_articles_with_food_code_pct =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> among_food, <span class="dv">1</span>)</span>
+<span id="cb46-15"><a href="#cb46-15" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  year all_articles_pct among_articles_with_food_code_pct
 1 2015             16.1                              26.5
@@ -595,6 +592,26 @@ animal_food   0   1
 </div>
 </div>
 <p>The fitted percentage is higher in 2020 (24.2%) than in 2015 (16.1%). That is a change in estimated reporting across articles. Check uncertainty before drawing a conclusion about a time trend. The estimate for each year applies to articles regardless of food-code status. The model averages over possible latent scores. In the last column, we restrict the comparison to articles with the animal-source food code. For the saved fit, that column gives an increase of 7.3 percentage points from 2015 to 2020. The 95% parametric bootstrap interval of −1.1 to +18.1 percentage points applies to that increase.</p>
+<details>
+<summary>
+How does the model turn the year coefficient into a percentage?
+</summary>
+<p>The year coefficient is the change per decade on the probit scale at the same latent score. The calculation below recovers the across-article percentages above. In the <a href="foundations.html#from-one-set-of-scores-to-many">Box 2 lab</a>, we averaged <code>pnorm()</code> over simulated scores. Here the shared contribution and the probit residual are independent, so their variances add. Both are normal, so their sum is normal too. Dividing the predicted mean by the resulting standard deviation, <code>sqrt(shared[ghg] + 1)</code>, lets us calculate the same average with a single <code>pnorm()</code> call.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>coefficients <span class="ot">&lt;-</span> <span class="fu">fixef</span>(food_year_glmm)<span class="sc">$</span>cond</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Find the year coefficient for the emissions item.</span></span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>ghg_slope <span class="ot">&lt;-</span> coefficients[<span class="fu">paste0</span>(<span class="fu">names</span>(coefficients)[ghg], <span class="st">":x"</span>)]</span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">unname</span>(ghg_slope), <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.67</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>ghg_mean <span class="ot">&lt;-</span> coefficients[ghg] <span class="sc">+</span> year_in_decades <span class="sc">*</span> ghg_slope</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">pnorm</span>(ghg_mean <span class="sc">/</span> <span class="fu">sqrt</span>(shared[ghg] <span class="sc">+</span> <span class="dv">1</span>)), <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 16.1 24.2</code></pre>
+</div>
+</div>
+</details>
 </section>
 </section>
 <section id="check-the-fit-and-its-uncertainty" class="level2">
@@ -712,27 +729,27 @@ animal_food   0   1
 <div class="cell">
 <details class="code-fold">
 <summary>Calculate the year contrast from the saved sensitivity fits</summary>
-<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>rank <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>)</span>
-<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>loading_sd <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.75</span>, <span class="dv">1</span>, <span class="fl">1.5</span>, <span class="dv">2</span>, <span class="fl">0.75</span>)</span>
-<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>fit_files <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(</span>
-<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"../analysis/point-sensitivity/food-year-fits/food-q%d-l%s-fnone.rds"</span>,</span>
-<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>  rank, loading_sd</span>
-<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>year_probabilities <span class="ot">&lt;-</span> <span class="fu">sapply</span>(fit_files, <span class="cf">function</span>(path) {</span>
-<span id="cb50-8"><a href="#cb50-8" aria-hidden="true" tabindex="-1"></a>  fit <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(path)<span class="sc">$</span>result<span class="sc">$</span>selected</span>
-<span id="cb50-9"><a href="#cb50-9" aria-hidden="true" tabindex="-1"></a>  p2015 <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(fit, animal, ghg, <span class="at">x =</span> <span class="sc">-</span><span class="fl">0.3</span>)</span>
-<span id="cb50-10"><a href="#cb50-10" aria-hidden="true" tabindex="-1"></a>  p2020 <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(fit, animal, ghg, <span class="at">x =</span> <span class="fl">0.2</span>)</span>
-<span id="cb50-11"><a href="#cb50-11" aria-hidden="true" tabindex="-1"></a>  <span class="dv">100</span> <span class="sc">*</span> <span class="fu">c</span>(p2015[<span class="st">"t_given_s"</span>], p2020[<span class="st">"t_given_s"</span>])</span>
-<span id="cb50-12"><a href="#cb50-12" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb50-13"><a href="#cb50-13" aria-hidden="true" tabindex="-1"></a>year_comparison <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb50-14"><a href="#cb50-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Latent variables"</span> <span class="ot">=</span> rank, <span class="st">"Loading SD"</span> <span class="ot">=</span> loading_sd,</span>
-<span id="cb50-15"><a href="#cb50-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2015 (%)"</span> <span class="ot">=</span> <span class="fu">round</span>(year_probabilities[<span class="dv">1</span>, ], <span class="dv">2</span>),</span>
-<span id="cb50-16"><a href="#cb50-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2020 (%)"</span> <span class="ot">=</span> <span class="fu">round</span>(year_probabilities[<span class="dv">2</span>, ], <span class="dv">2</span>),</span>
-<span id="cb50-17"><a href="#cb50-17" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Change (percentage points)"</span> <span class="ot">=</span> <span class="fu">round</span>(year_probabilities[<span class="dv">2</span>, ] <span class="sc">-</span> year_probabilities[<span class="dv">1</span>, ], <span class="dv">2</span>),</span>
-<span id="cb50-18"><a href="#cb50-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">check.names =</span> <span class="cn">FALSE</span></span>
-<span id="cb50-19"><a href="#cb50-19" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb50-20"><a href="#cb50-20" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(year_comparison, <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb50-21"><a href="#cb50-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">"Fitted greenhouse-gas coding among articles with the animal-source food code."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>rank <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>loading_sd <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.75</span>, <span class="dv">1</span>, <span class="fl">1.5</span>, <span class="dv">2</span>, <span class="fl">0.75</span>)</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>fit_files <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(</span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"../analysis/point-sensitivity/food-year-fits/food-q%d-l%s-fnone.rds"</span>,</span>
+<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>  rank, loading_sd</span>
+<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb52-7"><a href="#cb52-7" aria-hidden="true" tabindex="-1"></a>year_probabilities <span class="ot">&lt;-</span> <span class="fu">sapply</span>(fit_files, <span class="cf">function</span>(path) {</span>
+<span id="cb52-8"><a href="#cb52-8" aria-hidden="true" tabindex="-1"></a>  fit <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(path)<span class="sc">$</span>result<span class="sc">$</span>selected</span>
+<span id="cb52-9"><a href="#cb52-9" aria-hidden="true" tabindex="-1"></a>  p2015 <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(fit, animal, ghg, <span class="at">x =</span> <span class="sc">-</span><span class="fl">0.3</span>)</span>
+<span id="cb52-10"><a href="#cb52-10" aria-hidden="true" tabindex="-1"></a>  p2020 <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(fit, animal, ghg, <span class="at">x =</span> <span class="fl">0.2</span>)</span>
+<span id="cb52-11"><a href="#cb52-11" aria-hidden="true" tabindex="-1"></a>  <span class="dv">100</span> <span class="sc">*</span> <span class="fu">c</span>(p2015[<span class="st">"t_given_s"</span>], p2020[<span class="st">"t_given_s"</span>])</span>
+<span id="cb52-12"><a href="#cb52-12" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb52-13"><a href="#cb52-13" aria-hidden="true" tabindex="-1"></a>year_comparison <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb52-14"><a href="#cb52-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Latent variables"</span> <span class="ot">=</span> rank, <span class="st">"Loading SD"</span> <span class="ot">=</span> loading_sd,</span>
+<span id="cb52-15"><a href="#cb52-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2015 (%)"</span> <span class="ot">=</span> <span class="fu">round</span>(year_probabilities[<span class="dv">1</span>, ], <span class="dv">2</span>),</span>
+<span id="cb52-16"><a href="#cb52-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2020 (%)"</span> <span class="ot">=</span> <span class="fu">round</span>(year_probabilities[<span class="dv">2</span>, ], <span class="dv">2</span>),</span>
+<span id="cb52-17"><a href="#cb52-17" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Change (percentage points)"</span> <span class="ot">=</span> <span class="fu">round</span>(year_probabilities[<span class="dv">2</span>, ] <span class="sc">-</span> year_probabilities[<span class="dv">1</span>, ], <span class="dv">2</span>),</span>
+<span id="cb52-18"><a href="#cb52-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">check.names =</span> <span class="cn">FALSE</span></span>
+<span id="cb52-19"><a href="#cb52-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb52-20"><a href="#cb52-20" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(year_comparison, <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb52-21"><a href="#cb52-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">"Fitted greenhouse-gas coding among articles with the animal-source food code."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -818,9 +835,9 @@ animal_food   0   1
 <div class="cell">
 <details class="code-fold">
 <summary>Read bootstrap intervals code</summary>
-<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>contrasts <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../review/parametric-food/intervals-contrasts.csv"</span>)</span>
-<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>year_change <span class="ot">&lt;-</span> <span class="fu">subset</span>(contrasts, target <span class="sc">==</span> <span class="st">"change_2015_2020"</span>)</span>
-<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> year_change[<span class="fu">c</span>(<span class="st">"estimate"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>)], <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>contrasts <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../review/parametric-food/intervals-contrasts.csv"</span>)</span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>year_change <span class="ot">&lt;-</span> <span class="fu">subset</span>(contrasts, target <span class="sc">==</span> <span class="st">"change_2015_2020"</span>)</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> year_change[<span class="fu">c</span>(<span class="st">"estimate"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>)], <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>  estimate lower upper
@@ -849,18 +866,18 @@ Use the unified prior table in gllvmTMB 0.9.0
 </summary>
 <p>For a fresh fit with gllvmTMB 0.9.0 or newer, you can put the loading penalty in one prior table. Food Policy has no fixed-effect prior rows. The table takes a ridge strength. Use 1 divided by the squared loading SD to get the same penalty.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>loading_sd <span class="ot">&lt;-</span> <span class="fl">0.75</span></span>
-<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>loading_prior <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">sprintf</span>(<span class="st">"ridge(%.17g)"</span>, <span class="dv">1</span> <span class="sc">/</span> loading_sd<span class="sc">^</span><span class="dv">2</span>),</span>
-<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">class =</span> <span class="st">"loading"</span>, <span class="at">coef =</span> <span class="st">"all"</span>, <span class="at">dpar =</span> <span class="st">"mu"</span>,</span>
-<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">scale =</span> <span class="st">"loading_coef"</span></span>
-<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a>food_year_control <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMBcontrol</span>(</span>
-<span id="cb53-9"><a href="#cb53-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">integration =</span> <span class="st">"laplace"</span>, <span class="at">aghq =</span> <span class="cn">FALSE</span>, <span class="at">laplace_auto_refit =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb53-10"><a href="#cb53-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">priors =</span> loading_prior,</span>
-<span id="cb53-11"><a href="#cb53-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">n_init =</span> <span class="dv">1</span>L, <span class="at">se =</span> <span class="cn">TRUE</span></span>
-<span id="cb53-12"><a href="#cb53-12" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>loading_sd <span class="ot">&lt;-</span> <span class="fl">0.75</span></span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>loading_prior <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">sprintf</span>(<span class="st">"ridge(%.17g)"</span>, <span class="dv">1</span> <span class="sc">/</span> loading_sd<span class="sc">^</span><span class="dv">2</span>),</span>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">class =</span> <span class="st">"loading"</span>, <span class="at">coef =</span> <span class="st">"all"</span>, <span class="at">dpar =</span> <span class="st">"mu"</span>,</span>
+<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">scale =</span> <span class="st">"loading_coef"</span></span>
+<span id="cb55-6"><a href="#cb55-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb55-7"><a href="#cb55-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-8"><a href="#cb55-8" aria-hidden="true" tabindex="-1"></a>food_year_control <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMBcontrol</span>(</span>
+<span id="cb55-9"><a href="#cb55-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">integration =</span> <span class="st">"laplace"</span>, <span class="at">aghq =</span> <span class="cn">FALSE</span>, <span class="at">laplace_auto_refit =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb55-10"><a href="#cb55-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">priors =</span> loading_prior,</span>
+<span id="cb55-11"><a href="#cb55-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">n_init =</span> <span class="dv">1</span>L, <span class="at">se =</span> <span class="cn">TRUE</span></span>
+<span id="cb55-12"><a href="#cb55-12" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Run the chapter’s model setup first. In the adjusted fresh-fit chunk, replace the control definition with the code above, and run the rest of the chunk as written. Set each penalty in one place.</p>
 <p>For the fit without year, assign the control to <code>food_free_control</code> and set <code>n_init = 6L</code>.</p>
@@ -876,33 +893,33 @@ Use the unified prior table in gllvmTMB 0.9.0
 <div class="cell">
 <details class="code-fold">
 <summary>Fresh fit code</summary>
-<div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(fit_route, <span class="st">"fresh"</span>))</span>
-<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">packageVersion</span>(<span class="st">"gllvmTMB"</span>) <span class="sc">&lt;</span> <span class="st">"0.8.0"</span>) {</span>
-<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">"Use gllvmTMB 0.8.0 or newer for this comparison."</span>)</span>
-<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a>food_free_control <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMBcontrol</span>(</span>
-<span id="cb54-6"><a href="#cb54-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">integration =</span> <span class="st">"laplace"</span>, <span class="at">aghq =</span> <span class="cn">FALSE</span>, <span class="at">laplace_auto_refit =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb54-7"><a href="#cb54-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">loading_ridge =</span> <span class="fl">0.75</span>, <span class="at">n_init =</span> <span class="dv">6</span>L, <span class="at">se =</span> <span class="cn">TRUE</span></span>
-<span id="cb54-8"><a href="#cb54-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb54-9"><a href="#cb54-9" aria-hidden="true" tabindex="-1"></a>food_free_native_fresh <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMB</span>(</span>
-<span id="cb54-10"><a href="#cb54-10" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> <span class="fu">latent</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>, <span class="at">unique =</span> <span class="cn">FALSE</span>),</span>
-<span id="cb54-11"><a href="#cb54-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">trait =</span> <span class="st">"item"</span>, <span class="at">unit =</span> <span class="st">"record"</span>,</span>
-<span id="cb54-12"><a href="#cb54-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">control =</span> food_free_control</span>
-<span id="cb54-13"><a href="#cb54-13" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb54-14"><a href="#cb54-14" aria-hidden="true" tabindex="-1"></a><span class="fu">check_gllvmtmb_settings</span>(food_free_native_fresh, <span class="at">loading_sd =</span> <span class="fl">0.75</span>)</span>
-<span id="cb54-15"><a href="#cb54-15" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(food_free_native_fresh<span class="sc">$</span>fit_health[<span class="fu">c</span>(<span class="st">"convergence"</span>, <span class="st">"pd_hessian"</span>, <span class="st">"max_gradient"</span>)])</span>
-<span id="cb54-16"><a href="#cb54-16" aria-hidden="true" tabindex="-1"></a>food_free_native <span class="ot">&lt;-</span> food_free_native_fresh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(fit_route, <span class="st">"fresh"</span>))</span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">packageVersion</span>(<span class="st">"gllvmTMB"</span>) <span class="sc">&lt;</span> <span class="st">"0.8.0"</span>) {</span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">"Use gllvmTMB 0.8.0 or newer for this comparison."</span>)</span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a>food_free_control <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMBcontrol</span>(</span>
+<span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">integration =</span> <span class="st">"laplace"</span>, <span class="at">aghq =</span> <span class="cn">FALSE</span>, <span class="at">laplace_auto_refit =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb56-7"><a href="#cb56-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">loading_ridge =</span> <span class="fl">0.75</span>, <span class="at">n_init =</span> <span class="dv">6</span>L, <span class="at">se =</span> <span class="cn">TRUE</span></span>
+<span id="cb56-8"><a href="#cb56-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb56-9"><a href="#cb56-9" aria-hidden="true" tabindex="-1"></a>food_free_native_fresh <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMB</span>(</span>
+<span id="cb56-10"><a href="#cb56-10" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> <span class="fu">latent</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>, <span class="at">unique =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb56-11"><a href="#cb56-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">trait =</span> <span class="st">"item"</span>, <span class="at">unit =</span> <span class="st">"record"</span>,</span>
+<span id="cb56-12"><a href="#cb56-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">control =</span> food_free_control</span>
+<span id="cb56-13"><a href="#cb56-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb56-14"><a href="#cb56-14" aria-hidden="true" tabindex="-1"></a><span class="fu">check_gllvmtmb_settings</span>(food_free_native_fresh, <span class="at">loading_sd =</span> <span class="fl">0.75</span>)</span>
+<span id="cb56-15"><a href="#cb56-15" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(food_free_native_fresh<span class="sc">$</span>fit_health[<span class="fu">c</span>(<span class="st">"convergence"</span>, <span class="st">"pd_hessian"</span>, <span class="st">"max_gradient"</span>)])</span>
+<span id="cb56-16"><a href="#cb56-16" aria-hidden="true" tabindex="-1"></a>food_free_native <span class="ot">&lt;-</span> food_free_native_fresh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
 <p><strong>Saved fit</strong></p>
 <div class="cell">
 <details class="code-fold">
 <summary>Saved fit code</summary>
-<div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"saved"</span>)) {</span>
-<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>  food_free_native <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(</span>
-<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"../analysis/package-routes/food-predictor-free-gllvmTMB.rds"</span></span>
-<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>  )<span class="sc">$</span>fit</span>
-<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"saved"</span>)) {</span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>  food_free_native <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(</span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"../analysis/package-routes/food-predictor-free-gllvmTMB.rds"</span></span>
+<span id="cb57-4"><a href="#cb57-4" aria-hidden="true" tabindex="-1"></a>  )<span class="sc">$</span>fit</span>
+<span id="cb57-5"><a href="#cb57-5" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
 <p>For a fresh fit, look for convergence code 0, a positive-definite Hessian and a finite maximum absolute gradient at or below 0.001, the threshold used for the matched numerical check. Read any warnings, including warnings about how the fit averages over latent scores. The numerical comparisons and warning summaries on this page describe the saved fits.</p>
@@ -910,21 +927,23 @@ Use the unified prior table in gllvmTMB 0.9.0
 <div class="cell">
 <details class="code-fold">
 <summary>Calculate the fitted probabilities</summary>
-<div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>prob_free_glmm <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(food_free_glmm, animal, ghg, <span class="at">predictor =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>prob_free_native <span class="ot">&lt;-</span> <span class="fu">pair_probabilities_gllvmtmb</span>(food_free_native, animal, ghg, <span class="at">predictor =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(</span>
-<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">glmmTMB =</span> prob_free_glmm[<span class="fu">c</span>(<span class="st">"t_given_s"</span>, <span class="st">"t_given_not_s"</span>)],</span>
-<span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">gllvmTMB =</span> prob_free_native</span>
-<span id="cb56-7"><a href="#cb56-7" aria-hidden="true" tabindex="-1"></a>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>prob_free_glmm <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(food_free_glmm, animal, ghg, <span class="at">predictor =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>prob_free_native <span class="ot">&lt;-</span> <span class="fu">pair_probabilities_gllvmtmb</span>(food_free_native, animal, ghg, <span class="at">predictor =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a>comparison <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">glmmTMB =</span> prob_free_glmm[<span class="fu">c</span>(<span class="st">"t_given_s"</span>, <span class="st">"t_given_not_s"</span>)],</span>
+<span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">gllvmTMB =</span> prob_free_native</span>
+<span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(comparison) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Food code present (%)"</span>, <span class="st">"Food code absent (%)"</span>)</span>
+<span id="cb58-9"><a href="#cb58-9" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> comparison, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>         t_given_s t_given_not_s
-glmmTMB      0.316         0.126
-gllvmTMB     0.316         0.126</code></pre>
+<pre><code>         Food code present (%) Food code absent (%)
+glmmTMB                   31.6                 12.6
+gllvmTMB                  31.6                 12.6</code></pre>
 </div>
 </div>
-<p>Here <code>t_given_s</code> and <code>t_given_not_s</code> are greenhouse-gas probabilities with and without the animal-source food code. Across all pairs, the largest absolute difference in the fitted correlation matrices was 0.00000965. That agreement checks the numerical implementation for this specification. We still need to ask how well the model describes the observed coding combinations.</p>
+<p>The columns give the fitted percentages for greenhouse-gas coding among records with and without the food code. Across all pairs, the largest absolute difference in the fitted correlation matrices was 0.00000965. That agreement checks the numerical implementation for this specification. We still need to ask how well the model describes the observed coding combinations.</p>
 </section>
 <section id="repeat-with-gllvmtmb-1" class="level3">
 <h3 class="anchored" data-anchor-id="repeat-with-gllvmtmb-1">With the predictor</h3>
@@ -937,33 +956,33 @@ gllvmTMB     0.316         0.126</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Fresh fit code</summary>
-<div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(fit_route, <span class="st">"fresh"</span>))</span>
-<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">packageVersion</span>(<span class="st">"gllvmTMB"</span>) <span class="sc">&lt;</span> <span class="st">"0.8.0"</span>) {</span>
-<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">"Use gllvmTMB 0.8.0 or newer for this comparison."</span>)</span>
-<span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a>food_year_control <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMBcontrol</span>(</span>
-<span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">integration =</span> <span class="st">"laplace"</span>, <span class="at">aghq =</span> <span class="cn">FALSE</span>, <span class="at">laplace_auto_refit =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">loading_ridge =</span> <span class="fl">0.75</span>, <span class="at">n_init =</span> <span class="dv">1</span>L, <span class="at">se =</span> <span class="cn">TRUE</span></span>
-<span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb58-9"><a href="#cb58-9" aria-hidden="true" tabindex="-1"></a>food_year_native_fresh <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMB</span>(</span>
-<span id="cb58-10"><a href="#cb58-10" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> item<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">latent</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>, <span class="at">unique =</span> <span class="cn">FALSE</span>),</span>
-<span id="cb58-11"><a href="#cb58-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">trait =</span> <span class="st">"item"</span>, <span class="at">unit =</span> <span class="st">"record"</span>,</span>
-<span id="cb58-12"><a href="#cb58-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">control =</span> food_year_control</span>
-<span id="cb58-13"><a href="#cb58-13" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb58-14"><a href="#cb58-14" aria-hidden="true" tabindex="-1"></a><span class="fu">check_gllvmtmb_settings</span>(food_year_native_fresh, <span class="at">loading_sd =</span> <span class="fl">0.75</span>)</span>
-<span id="cb58-15"><a href="#cb58-15" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(food_year_native_fresh<span class="sc">$</span>fit_health[<span class="fu">c</span>(<span class="st">"convergence"</span>, <span class="st">"pd_hessian"</span>, <span class="st">"max_gradient"</span>)])</span>
-<span id="cb58-16"><a href="#cb58-16" aria-hidden="true" tabindex="-1"></a>food_year_native <span class="ot">&lt;-</span> food_year_native_fresh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(fit_route, <span class="st">"fresh"</span>))</span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">packageVersion</span>(<span class="st">"gllvmTMB"</span>) <span class="sc">&lt;</span> <span class="st">"0.8.0"</span>) {</span>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">"Use gllvmTMB 0.8.0 or newer for this comparison."</span>)</span>
+<span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb60-5"><a href="#cb60-5" aria-hidden="true" tabindex="-1"></a>food_year_control <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMBcontrol</span>(</span>
+<span id="cb60-6"><a href="#cb60-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">integration =</span> <span class="st">"laplace"</span>, <span class="at">aghq =</span> <span class="cn">FALSE</span>, <span class="at">laplace_auto_refit =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb60-7"><a href="#cb60-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">loading_ridge =</span> <span class="fl">0.75</span>, <span class="at">n_init =</span> <span class="dv">1</span>L, <span class="at">se =</span> <span class="cn">TRUE</span></span>
+<span id="cb60-8"><a href="#cb60-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb60-9"><a href="#cb60-9" aria-hidden="true" tabindex="-1"></a>food_year_native_fresh <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMB</span>(</span>
+<span id="cb60-10"><a href="#cb60-10" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> item<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">latent</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>, <span class="at">unique =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb60-11"><a href="#cb60-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">trait =</span> <span class="st">"item"</span>, <span class="at">unit =</span> <span class="st">"record"</span>,</span>
+<span id="cb60-12"><a href="#cb60-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">control =</span> food_year_control</span>
+<span id="cb60-13"><a href="#cb60-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb60-14"><a href="#cb60-14" aria-hidden="true" tabindex="-1"></a><span class="fu">check_gllvmtmb_settings</span>(food_year_native_fresh, <span class="at">loading_sd =</span> <span class="fl">0.75</span>)</span>
+<span id="cb60-15"><a href="#cb60-15" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(food_year_native_fresh<span class="sc">$</span>fit_health[<span class="fu">c</span>(<span class="st">"convergence"</span>, <span class="st">"pd_hessian"</span>, <span class="st">"max_gradient"</span>)])</span>
+<span id="cb60-16"><a href="#cb60-16" aria-hidden="true" tabindex="-1"></a>food_year_native <span class="ot">&lt;-</span> food_year_native_fresh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
 <p><strong>Saved fit</strong></p>
 <div class="cell">
 <details class="code-fold">
 <summary>Saved fit code</summary>
-<div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"saved"</span>)) {</span>
-<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>  food_year_route <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/package-routes/food-policy-gllvmTMB.rds"</span>)</span>
-<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">identical</span>(food_year_route<span class="sc">$</span>key<span class="sc">$</span>input, digest<span class="sc">::</span><span class="fu">digest</span>(<span class="fu">list</span>(food<span class="sc">$</span>Y, food<span class="sc">$</span>x))))</span>
-<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>  food_year_native <span class="ot">&lt;-</span> food_year_route<span class="sc">$</span>result</span>
-<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"saved"</span>)) {</span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>  food_year_route <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/package-routes/food-policy-gllvmTMB.rds"</span>)</span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">identical</span>(food_year_route<span class="sc">$</span>key<span class="sc">$</span>input, digest<span class="sc">::</span><span class="fu">digest</span>(<span class="fu">list</span>(food<span class="sc">$</span>Y, food<span class="sc">$</span>x))))</span>
+<span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a>  food_year_native <span class="ot">&lt;-</span> food_year_route<span class="sc">$</span>result</span>
+<span id="cb61-5"><a href="#cb61-5" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
 <p>For a fresh fit, look for convergence code 0, a positive-definite Hessian and a finite maximum absolute gradient at or below 0.001, the threshold used for the matched numerical check. Read any warnings, including warnings about how the fit averages over latent scores. The numerical comparisons and warning summaries on this page describe the saved fits.</p>
@@ -972,12 +991,12 @@ gllvmTMB     0.316         0.126</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Calculate the fitted probabilities</summary>
-<div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>focal_probabilities <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
-<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">glmmTMB =</span> p2018[<span class="fu">c</span>(<span class="st">"t_given_s"</span>, <span class="st">"t_given_not_s"</span>)],</span>
-<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">gllvmTMB =</span> <span class="fu">pair_probabilities_gllvmtmb</span>(food_year_native, animal, ghg, <span class="at">x =</span> <span class="dv">0</span>)</span>
-<span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb60-5"><a href="#cb60-5" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(focal_probabilities) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Food code present"</span>, <span class="st">"Food code absent"</span>)</span>
-<span id="cb60-6"><a href="#cb60-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> focal_probabilities, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>focal_probabilities <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">glmmTMB =</span> p2018[<span class="fu">c</span>(<span class="st">"t_given_s"</span>, <span class="st">"t_given_not_s"</span>)],</span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">gllvmTMB =</span> <span class="fu">pair_probabilities_gllvmtmb</span>(food_year_native, animal, ghg, <span class="at">x =</span> <span class="dv">0</span>)</span>
+<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(focal_probabilities) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Food code present"</span>, <span class="st">"Food code absent"</span>)</span>
+<span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> focal_probabilities, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>         Food code present Food code absent
@@ -1000,30 +1019,30 @@ gllvmTMB              30.8             13.8</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Fresh fit code</summary>
-<div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(fit_route, <span class="st">"fresh"</span>))</span>
-<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>food_year_gllvm_fresh <span class="ot">&lt;-</span> gllvm<span class="sc">::</span><span class="fu">gllvm</span>(</span>
-<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> food<span class="sc">$</span>Y, <span class="at">X =</span> <span class="fu">data.frame</span>(<span class="at">x =</span> food<span class="sc">$</span>x), <span class="at">formula =</span> <span class="sc">~</span> x,</span>
-<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">link =</span> <span class="st">"probit"</span>,</span>
-<span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">num.lv =</span> <span class="dv">1</span>, <span class="at">num.lv.c =</span> <span class="dv">0</span>, <span class="at">scale.X =</span> <span class="cn">FALSE</span>, <span class="at">method =</span> <span class="st">"LA"</span>,</span>
-<span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">101</span>, <span class="at">sd.errors =</span> <span class="cn">FALSE</span></span>
-<span id="cb62-7"><a href="#cb62-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb62-8"><a href="#cb62-8" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">data.frame</span>(<span class="at">converged =</span> <span class="fu">isTRUE</span>(food_year_gllvm_fresh<span class="sc">$</span>convergence),</span>
-<span id="cb62-9"><a href="#cb62-9" aria-hidden="true" tabindex="-1"></a>             <span class="at">max_gradient =</span> <span class="fu">max</span>(<span class="fu">abs</span>(food_year_gllvm_fresh<span class="sc">$</span>TMBfn<span class="sc">$</span><span class="fu">gr</span>(food_year_gllvm_fresh<span class="sc">$</span>TMBfn<span class="sc">$</span>par)))))</span>
-<span id="cb62-10"><a href="#cb62-10" aria-hidden="true" tabindex="-1"></a>food_year_gllvm <span class="ot">&lt;-</span> food_year_gllvm_fresh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(fit_route, <span class="st">"fresh"</span>))</span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>food_year_gllvm_fresh <span class="ot">&lt;-</span> gllvm<span class="sc">::</span><span class="fu">gllvm</span>(</span>
+<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> food<span class="sc">$</span>Y, <span class="at">X =</span> <span class="fu">data.frame</span>(<span class="at">x =</span> food<span class="sc">$</span>x), <span class="at">formula =</span> <span class="sc">~</span> x,</span>
+<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">link =</span> <span class="st">"probit"</span>,</span>
+<span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">num.lv =</span> <span class="dv">1</span>, <span class="at">num.lv.c =</span> <span class="dv">0</span>, <span class="at">scale.X =</span> <span class="cn">FALSE</span>, <span class="at">method =</span> <span class="st">"LA"</span>,</span>
+<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">101</span>, <span class="at">sd.errors =</span> <span class="cn">FALSE</span></span>
+<span id="cb64-7"><a href="#cb64-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb64-8"><a href="#cb64-8" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">data.frame</span>(<span class="at">converged =</span> <span class="fu">isTRUE</span>(food_year_gllvm_fresh<span class="sc">$</span>convergence),</span>
+<span id="cb64-9"><a href="#cb64-9" aria-hidden="true" tabindex="-1"></a>             <span class="at">max_gradient =</span> <span class="fu">max</span>(<span class="fu">abs</span>(food_year_gllvm_fresh<span class="sc">$</span>TMBfn<span class="sc">$</span><span class="fu">gr</span>(food_year_gllvm_fresh<span class="sc">$</span>TMBfn<span class="sc">$</span>par)))))</span>
+<span id="cb64-10"><a href="#cb64-10" aria-hidden="true" tabindex="-1"></a>food_year_gllvm <span class="ot">&lt;-</span> food_year_gllvm_fresh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
 <p><strong>Saved fit</strong></p>
 <div class="cell">
 <details class="code-fold">
 <summary>Saved fit code</summary>
-<div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"saved"</span>)) {</span>
-<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>  food_gllvm_route <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/package-routes/food-policy-gllvm.rds"</span>)</span>
-<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(</span>
-<span id="cb63-4"><a href="#cb63-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">identical</span>(food_gllvm_route<span class="sc">$</span>key<span class="sc">$</span>input, digest<span class="sc">::</span><span class="fu">digest</span>(<span class="fu">list</span>(food<span class="sc">$</span>Y, food<span class="sc">$</span>x))),</span>
-<span id="cb63-5"><a href="#cb63-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">isTRUE</span>(food_gllvm_route<span class="sc">$</span>result<span class="sc">$</span>qualified)</span>
-<span id="cb63-6"><a href="#cb63-6" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb63-7"><a href="#cb63-7" aria-hidden="true" tabindex="-1"></a>  food_year_gllvm <span class="ot">&lt;-</span> food_gllvm_route<span class="sc">$</span>result<span class="sc">$</span>fit</span>
-<span id="cb63-8"><a href="#cb63-8" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"saved"</span>)) {</span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a>  food_gllvm_route <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/package-routes/food-policy-gllvm.rds"</span>)</span>
+<span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(</span>
+<span id="cb65-4"><a href="#cb65-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">identical</span>(food_gllvm_route<span class="sc">$</span>key<span class="sc">$</span>input, digest<span class="sc">::</span><span class="fu">digest</span>(<span class="fu">list</span>(food<span class="sc">$</span>Y, food<span class="sc">$</span>x))),</span>
+<span id="cb65-5"><a href="#cb65-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">isTRUE</span>(food_gllvm_route<span class="sc">$</span>result<span class="sc">$</span>qualified)</span>
+<span id="cb65-6"><a href="#cb65-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb65-7"><a href="#cb65-7" aria-hidden="true" tabindex="-1"></a>  food_year_gllvm <span class="ot">&lt;-</span> food_gllvm_route<span class="sc">$</span>result<span class="sc">$</span>fit</span>
+<span id="cb65-8"><a href="#cb65-8" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
 <p>For a fresh fit, check that convergence is reported, the gradient is finite and at most 0.05, and the fit has no disqualifying warnings.</p>
@@ -1032,11 +1051,11 @@ gllvmTMB              30.8             13.8</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Calculate the fitted probabilities</summary>
-<div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>food_gllvm_prob <span class="ot">&lt;-</span> <span class="fu">pair_probabilities_gllvm</span>(food_year_gllvm, animal, ghg, <span class="at">x =</span> <span class="dv">0</span>)[</span>
-<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">"t_given_s"</span>, <span class="st">"t_given_not_s"</span>)</span>
-<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a>]</span>
-<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(food_gllvm_prob) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Food code present"</span>, <span class="st">"Food code absent"</span>)</span>
-<span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> food_gllvm_prob, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>food_gllvm_prob <span class="ot">&lt;-</span> <span class="fu">pair_probabilities_gllvm</span>(food_year_gllvm, animal, ghg, <span class="at">x =</span> <span class="dv">0</span>)[</span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">"t_given_s"</span>, <span class="st">"t_given_not_s"</span>)</span>
+<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(food_gllvm_prob) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Food code present"</span>, <span class="st">"Food code absent"</span>)</span>
+<span id="cb66-5"><a href="#cb66-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> food_gllvm_prob, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>Food code present  Food code absent 
@@ -1051,12 +1070,12 @@ gllvmTMB              30.8             13.8</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Compare links code</summary>
-<div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"fresh"</span>)) {</span>
-<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>  food_logit <span class="ot">&lt;-</span> <span class="fu">fit_gllvm_comparison</span>(food, <span class="at">q =</span> <span class="dv">1</span>, <span class="at">link =</span> <span class="st">"logit"</span>)</span>
-<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
-<span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a>  food_logit <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/package-routes/food-policy-gllvm-logit.rds"</span>)<span class="sc">$</span>result</span>
-<span id="cb66-5"><a href="#cb66-5" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb66-6"><a href="#cb66-6" aria-hidden="true" tabindex="-1"></a>food_logit[<span class="fu">c</span>(<span class="st">"qualified"</span>, <span class="st">"gradient"</span>, <span class="st">"warnings"</span>)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"fresh"</span>)) {</span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a>  food_logit <span class="ot">&lt;-</span> <span class="fu">fit_gllvm_comparison</span>(food, <span class="at">q =</span> <span class="dv">1</span>, <span class="at">link =</span> <span class="st">"logit"</span>)</span>
+<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a>  food_logit <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/package-routes/food-policy-gllvm-logit.rds"</span>)<span class="sc">$</span>result</span>
+<span id="cb68-5"><a href="#cb68-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb68-6"><a href="#cb68-6" aria-hidden="true" tabindex="-1"></a>food_logit[<span class="fu">c</span>(<span class="st">"qualified"</span>, <span class="st">"gradient"</span>, <span class="st">"warnings"</span>)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
 </section>
@@ -1066,10 +1085,10 @@ gllvmTMB              30.8             13.8</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Fit the separate greenhouse-gas regression code</summary>
-<div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a>pair_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">ghg =</span> food<span class="sc">$</span>Y[, ghg], <span class="at">food =</span> food<span class="sc">$</span>Y[, animal], <span class="at">year =</span> food<span class="sc">$</span>x)</span>
-<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a>pair_fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(ghg <span class="sc">~</span> food <span class="sc">*</span> year, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">data =</span> pair_data)</span>
-<span id="cb67-3"><a href="#cb67-3" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(pair_fit, <span class="at">newdata =</span> <span class="fu">data.frame</span>(<span class="at">food =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="at">year =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>)),</span>
-<span id="cb67-4"><a href="#cb67-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">type =</span> <span class="st">"response"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a>pair_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">ghg =</span> food<span class="sc">$</span>Y[, ghg], <span class="at">food =</span> food<span class="sc">$</span>Y[, animal], <span class="at">year =</span> food<span class="sc">$</span>x)</span>
+<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a>pair_fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(ghg <span class="sc">~</span> food <span class="sc">*</span> year, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">data =</span> pair_data)</span>
+<span id="cb69-3"><a href="#cb69-3" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(pair_fit, <span class="at">newdata =</span> <span class="fu">data.frame</span>(<span class="at">food =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="at">year =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>)),</span>
+<span id="cb69-4"><a href="#cb69-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">type =</span> <span class="st">"response"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
 <p>The 13 November tutorial render recorded probabilities of 29.6% with the animal-source food code and 16.0% without it, a difference of 13.6 percentage points. This result comes from the separate probit regression above, fitted to the same 227 articles with the food code, centred year and their interaction. The joint model uses all 11 outcomes, so the two analyses need not give the same probabilities. The saved output and source details are in the pairwise-regression receipt.</p>
@@ -1081,14 +1100,14 @@ gllvmTMB              30.8             13.8</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Fit with a weaker penalty or no penalty</summary>
-<div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>food_weaker <span class="ot">&lt;-</span> <span class="fu">fit_glmmtmb</span>(long, <span class="at">q =</span> <span class="dv">1</span>, <span class="at">loading_sd =</span> <span class="fl">1.5</span>)</span>
-<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a>food_weaker<span class="sc">$</span>attempts</span>
-<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a>food_no_penalty <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
-<span id="cb68-5"><a href="#cb68-5" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> item<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>),</span>
-<span id="cb68-6"><a href="#cb68-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">priors =</span> <span class="cn">NULL</span></span>
-<span id="cb68-7"><a href="#cb68-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb68-8"><a href="#cb68-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(food_no_penalty)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a>food_weaker <span class="ot">&lt;-</span> <span class="fu">fit_glmmtmb</span>(long, <span class="at">q =</span> <span class="dv">1</span>, <span class="at">loading_sd =</span> <span class="fl">1.5</span>)</span>
+<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a>food_weaker<span class="sc">$</span>attempts</span>
+<span id="cb70-3"><a href="#cb70-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb70-4"><a href="#cb70-4" aria-hidden="true" tabindex="-1"></a>food_no_penalty <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
+<span id="cb70-5"><a href="#cb70-5" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> item<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>),</span>
+<span id="cb70-6"><a href="#cb70-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">priors =</span> <span class="cn">NULL</span></span>
+<span id="cb70-7"><a href="#cb70-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb70-8"><a href="#cb70-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(food_no_penalty)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
 </section>
@@ -1102,71 +1121,71 @@ R template for fitting and retrying with your map data
 <p>Start with the original dataset from your evidence map. Check what each row describes and find the column that identifies it. The template reads an Excel file. If your data are already in R, start with that table and skip the import line. For a CSV file, use <code>read.csv("my-map.csv", check.names = FALSE)</code>. Replace the example names with the names in your data. If several source rows belong to one analysis record, combine them under your coding rules and check one combined row by hand. If you already have one row per record, select your item columns directly.</p>
 <p>Here is a starting point for a sheet with one row per record. Replace the file, sheet and column names with yours. Select the item columns to form <code>Y</code> and keep the original ID beside it. If you bring a predictor from another sheet, match it by ID before this step.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
-<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a>records <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(<span class="st">"my-map.xlsx"</span>, <span class="at">sheet =</span> <span class="st">"Sheet1"</span>)</span>
-<span id="cb69-3"><a href="#cb69-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Replace the item and record ID column names with yours.</span></span>
-<span id="cb69-4"><a href="#cb69-4" aria-hidden="true" tabindex="-1"></a>items <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"item_a"</span>, <span class="st">"item_b"</span>, <span class="st">"item_c"</span>, <span class="st">"item_d"</span>)</span>
-<span id="cb69-5"><a href="#cb69-5" aria-hidden="true" tabindex="-1"></a>id <span class="ot">&lt;-</span> records[[<span class="st">"record_id"</span>]]</span>
-<span id="cb69-6"><a href="#cb69-6" aria-hidden="true" tabindex="-1"></a>Y <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(records[items])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
+<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a>records <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(<span class="st">"my-map.xlsx"</span>, <span class="at">sheet =</span> <span class="st">"Sheet1"</span>)</span>
+<span id="cb71-3"><a href="#cb71-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Replace the item and record ID column names with yours.</span></span>
+<span id="cb71-4"><a href="#cb71-4" aria-hidden="true" tabindex="-1"></a>items <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"item_a"</span>, <span class="st">"item_b"</span>, <span class="st">"item_c"</span>, <span class="st">"item_d"</span>)</span>
+<span id="cb71-5"><a href="#cb71-5" aria-hidden="true" tabindex="-1"></a>id <span class="ot">&lt;-</span> records[[<span class="st">"record_id"</span>]]</span>
+<span id="cb71-6"><a href="#cb71-6" aria-hidden="true" tabindex="-1"></a>Y <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(records[items])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Check that each ID appears once and that every item column contains only 0, 1 or missing values. This example counts the first two item columns. Replace them with the pair you want to report.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">length</span>(id) <span class="sc">==</span> <span class="fu">nrow</span>(Y), <span class="sc">!</span><span class="fu">anyNA</span>(id), <span class="sc">!</span><span class="fu">anyDuplicated</span>(id),</span>
-<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a>          <span class="fu">is.numeric</span>(Y), <span class="fu">all</span>(<span class="fu">is.na</span>(Y) <span class="sc">|</span> Y <span class="sc">%in%</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>))</span>
-<span id="cb70-3"><a href="#cb70-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">first_item =</span> Y[, items[<span class="dv">1</span>]], <span class="at">second_item =</span> Y[, items[<span class="dv">2</span>]],</span>
-<span id="cb70-4"><a href="#cb70-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">useNA =</span> <span class="st">"ifany"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">length</span>(id) <span class="sc">==</span> <span class="fu">nrow</span>(Y), <span class="sc">!</span><span class="fu">anyNA</span>(id), <span class="sc">!</span><span class="fu">anyDuplicated</span>(id),</span>
+<span id="cb72-2"><a href="#cb72-2" aria-hidden="true" tabindex="-1"></a>          <span class="fu">is.numeric</span>(Y), <span class="fu">all</span>(<span class="fu">is.na</span>(Y) <span class="sc">|</span> Y <span class="sc">%in%</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>))</span>
+<span id="cb72-3"><a href="#cb72-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">first_item =</span> Y[, items[<span class="dv">1</span>]], <span class="at">second_item =</span> Y[, items[<span class="dv">2</span>]],</span>
+<span id="cb72-4"><a href="#cb72-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">useNA =</span> <span class="st">"ifany"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>If your question is how often both codes appear, report the count in the 1/1 cell and the number of records with both codes known. If you ask how often the second code appears among records with the first code, use the first-item 1 row and count only known second-item values in the denominator. You can report these counts without fitting.</p>
 <p>For a joint model, save the <a href="qsm-workflow.R">R helper</a> in your working folder. In the private bundle it is already in the <code>tutorials</code> folder. Then choose how to handle the predictor.</p>
 <p><strong>No predictor.</strong> Skip the predictor chunks and use <code>x &lt;- rep(0, nrow(Y))</code> to give the reshaping helper a placeholder. Run the model without <code>item:x</code> and use <code>my_fit</code> when extracting a result. The zero column plays no part in that model.</p>
 <p><strong>Numerical predictor.</strong> Replace <code>year</code> with the name of your numerical column. Here we subtract 2018 so that zero represents 2018, then divide by ten so the coefficient describes a decade.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a>year <span class="ot">&lt;-</span> records[[<span class="st">"year"</span>]]</span>
-<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">is.numeric</span>(year), <span class="fu">length</span>(year) <span class="sc">==</span> <span class="fu">nrow</span>(Y))</span>
-<span id="cb71-3"><a href="#cb71-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Here x = 0 means 2018, and a change of 1 in x means one decade.</span></span>
-<span id="cb71-4"><a href="#cb71-4" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> (year <span class="sc">-</span> <span class="dv">2018</span>) <span class="sc">/</span> <span class="dv">10</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a>year <span class="ot">&lt;-</span> records[[<span class="st">"year"</span>]]</span>
+<span id="cb73-2"><a href="#cb73-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">is.numeric</span>(year), <span class="fu">length</span>(year) <span class="sc">==</span> <span class="fu">nrow</span>(Y))</span>
+<span id="cb73-3"><a href="#cb73-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Here x = 0 means 2018, and a change of 1 in x means one decade.</span></span>
+<span id="cb73-4"><a href="#cb73-4" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> (year <span class="sc">-</span> <span class="dv">2018</span>) <span class="sc">/</span> <span class="dv">10</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p><strong>Yes/no predictor.</strong> Check the labels before converting them. Here No becomes 0 and Yes becomes 1. If your predictor is numerical, use the numerical example instead.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a>group <span class="ot">&lt;-</span> <span class="fu">tolower</span>(<span class="fu">trimws</span>(<span class="fu">as.character</span>(records[[<span class="st">"inclusion"</span>]])))</span>
-<span id="cb72-2"><a href="#cb72-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">length</span>(group) <span class="sc">==</span> <span class="fu">nrow</span>(Y))</span>
-<span id="cb72-3"><a href="#cb72-3" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">is.na</span>(group) <span class="sc">|</span> group <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"no"</span>, <span class="st">"yes"</span>)))</span>
-<span id="cb72-4"><a href="#cb72-4" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">match</span>(group, <span class="fu">c</span>(<span class="st">"no"</span>, <span class="st">"yes"</span>)) <span class="sc">-</span> <span class="dv">1</span>L</span>
-<span id="cb72-5"><a href="#cb72-5" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(group, x, <span class="at">useNA =</span> <span class="st">"ifany"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a>group <span class="ot">&lt;-</span> <span class="fu">tolower</span>(<span class="fu">trimws</span>(<span class="fu">as.character</span>(records[[<span class="st">"inclusion"</span>]])))</span>
+<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">length</span>(group) <span class="sc">==</span> <span class="fu">nrow</span>(Y))</span>
+<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">is.na</span>(group) <span class="sc">|</span> group <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"no"</span>, <span class="st">"yes"</span>)))</span>
+<span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">match</span>(group, <span class="fu">c</span>(<span class="st">"no"</span>, <span class="st">"yes"</span>)) <span class="sc">-</span> <span class="dv">1</span>L</span>
+<span id="cb74-5"><a href="#cb74-5" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(group, x, <span class="at">useNA =</span> <span class="st">"ifany"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Check how many item codes or predictor values are unknown before reshaping the data.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(Y))</span>
-<span id="cb73-2"><a href="#cb73-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(x))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(Y))</span>
+<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(x))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p><strong>If there are unknowns</strong>, first check whether the original data distinguish them from assessed absences. The reshaping helper requires complete inputs. For unknown responses, see the <a href="foundations.html#missing-responses-and-predictors">missing-response options in Foundations</a> and use a fitting route that handles them explicitly. A missing predictor can affect every response from a record. Decide which records can contribute or use a supported missing-predictor model, and report your choice.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
-<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"qsm-workflow.R"</span>)</span>
-<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">make_long</span>(Y, x, id)</span>
-<span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb74-5"><a href="#cb74-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Check which article ID and item each model code represents.</span></span>
-<span id="cb74-6"><a href="#cb74-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">show_record</span>(long), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
+<span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"qsm-workflow.R"</span>)</span>
+<span id="cb76-3"><a href="#cb76-3" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">make_long</span>(Y, x, id)</span>
+<span id="cb76-4"><a href="#cb76-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb76-5"><a href="#cb76-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Check which article ID and item each model code represents.</span></span>
+<span id="cb76-6"><a href="#cb76-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">show_record</span>(long), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>For shared patterns, start with a model without predictors. This first call illustrates one latent variable and no penalty. Examine the warnings and fit before trying more latent variables or adding a penalty.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a>my_fit <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
-<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>),</span>
-<span id="cb75-3"><a href="#cb75-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>)</span>
-<span id="cb75-4"><a href="#cb75-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a>my_fit <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
+<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>),</span>
+<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>)</span>
+<span id="cb77-4"><a href="#cb77-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>If you have a predictor and the question concerns an adjusted association, add <code>item:x</code>. This gives each item its own predictor coefficient. Check sparse item-by-predictor combinations and reconsider the number of latent variables after adding the predictor.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a>my_adjusted <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
-<span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> item<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>),</span>
-<span id="cb76-3"><a href="#cb76-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>)</span>
-<span id="cb76-4"><a href="#cb76-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a>my_adjusted <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
+<span id="cb78-2"><a href="#cb78-2" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> item<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>),</span>
+<span id="cb78-3"><a href="#cb78-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>)</span>
+<span id="cb78-4"><a href="#cb78-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Choose the fit that answers your question. Set <code>include_predictor</code> to <code>FALSE</code> if you fitted without a predictor.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a>include_predictor <span class="ot">&lt;-</span> <span class="cn">TRUE</span>  <span class="co"># Set to FALSE if you fitted without a predictor.</span></span>
-<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a>candidate <span class="ot">&lt;-</span> <span class="cf">if</span> (include_predictor) my_adjusted <span class="cf">else</span> my_fit</span>
-<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a><span class="fu">fit_checks</span>(candidate)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb79"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a>include_predictor <span class="ot">&lt;-</span> <span class="cn">TRUE</span>  <span class="co"># Set to FALSE if you fitted without a predictor.</span></span>
+<span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a>candidate <span class="ot">&lt;-</span> <span class="cf">if</span> (include_predictor) my_adjusted <span class="cf">else</span> my_fit</span>
+<span id="cb79-3"><a href="#cb79-3" aria-hidden="true" tabindex="-1"></a><span class="fu">fit_checks</span>(candidate)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <details>
 <summary>
@@ -1174,25 +1193,25 @@ Retry only if the gradient is too high
 </summary>
 <p>The worked analyses use code 0, a positive-definite Hessian and a finite maximum absolute gradient at or below 0.001 as part of their screen. A fit can pass the first two checks and still miss the gradient threshold. If that happens, pause before reporting the estimate. Try the same model with a tighter optimiser tolerance, then compare both sets of checks. The retry uses <code>1e-12</code> in place of the default <code>1e-10</code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a>retry <span class="ot">&lt;-</span> <span class="fu">update</span>(candidate, <span class="at">control =</span> <span class="fu">glmmTMBControl</span>(</span>
-<span id="cb78-2"><a href="#cb78-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-12</span>)</span>
-<span id="cb78-3"><a href="#cb78-3" aria-hidden="true" tabindex="-1"></a>))</span>
-<span id="cb78-4"><a href="#cb78-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">original =</span> <span class="fu">fit_checks</span>(candidate), <span class="at">retry =</span> <span class="fu">fit_checks</span>(retry))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a>retry <span class="ot">&lt;-</span> <span class="fu">update</span>(candidate, <span class="at">control =</span> <span class="fu">glmmTMBControl</span>(</span>
+<span id="cb80-2"><a href="#cb80-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-12</span>)</span>
+<span id="cb80-3"><a href="#cb80-3" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb80-4"><a href="#cb80-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">original =</span> <span class="fu">fit_checks</span>(candidate), <span class="at">retry =</span> <span class="fu">fit_checks</span>(retry))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Read the warnings for both fits. If the retry passes the checks and has no unresolved warnings, use it in the interpretation below and compare the focal estimate with the original as a stability check. If the fit still fails or the estimates change materially, investigate the coding and compare starts before interpreting either fit.</p>
 </details>
 <p>Use your own fitted object below. Use <code>candidate</code> after it passes the checks, or replace it with <code>retry</code> after checking the retry. The earlier chunks that load saved fits with <code>readRDS()</code> are for the bundled data. Find your chosen item names in the original matrix, then use their positions to look up the fitted correlation.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb79"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Use the item names from your response matrix, in the order you want to report them.</span></span>
-<span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a>pair <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"item_a"</span>, <span class="st">"item_b"</span>)</span>
-<span id="cb79-3"><a href="#cb79-3" aria-hidden="true" tabindex="-1"></a>position <span class="ot">&lt;-</span> <span class="fu">match</span>(pair, <span class="fu">colnames</span>(Y))</span>
-<span id="cb79-4"><a href="#cb79-4" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyNA</span>(position), <span class="sc">!</span><span class="fu">anyDuplicated</span>(position))</span>
-<span id="cb79-5"><a href="#cb79-5" aria-hidden="true" tabindex="-1"></a>report_fit <span class="ot">&lt;-</span> candidate  <span class="co"># Replace with retry if it passed and you chose it.</span></span>
-<span id="cb79-6"><a href="#cb79-6" aria-hidden="true" tabindex="-1"></a>checks <span class="ot">&lt;-</span> <span class="fu">fit_checks</span>(report_fit)</span>
-<span id="cb79-7"><a href="#cb79-7" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(checks<span class="sc">$</span>code <span class="sc">==</span> <span class="dv">0</span>, checks<span class="sc">$</span>positive_hessian,</span>
-<span id="cb79-8"><a href="#cb79-8" aria-hidden="true" tabindex="-1"></a>          <span class="fu">is.finite</span>(checks<span class="sc">$</span>max_gradient), checks<span class="sc">$</span>max_gradient <span class="sc">&lt;=</span> <span class="fl">0.001</span>)</span>
-<span id="cb79-9"><a href="#cb79-9" aria-hidden="true" tabindex="-1"></a>rho <span class="ot">&lt;-</span> <span class="fu">latent_cor_glmmtmb</span>(report_fit)[position[<span class="dv">1</span>], position[<span class="dv">2</span>]]</span>
-<span id="cb79-10"><a href="#cb79-10" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(rho, <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb81"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Use the item names from your response matrix, in the order you want to report them.</span></span>
+<span id="cb81-2"><a href="#cb81-2" aria-hidden="true" tabindex="-1"></a>pair <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"item_a"</span>, <span class="st">"item_b"</span>)</span>
+<span id="cb81-3"><a href="#cb81-3" aria-hidden="true" tabindex="-1"></a>position <span class="ot">&lt;-</span> <span class="fu">match</span>(pair, <span class="fu">colnames</span>(Y))</span>
+<span id="cb81-4"><a href="#cb81-4" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyNA</span>(position), <span class="sc">!</span><span class="fu">anyDuplicated</span>(position))</span>
+<span id="cb81-5"><a href="#cb81-5" aria-hidden="true" tabindex="-1"></a>report_fit <span class="ot">&lt;-</span> candidate  <span class="co"># Replace with retry if it passed and you chose it.</span></span>
+<span id="cb81-6"><a href="#cb81-6" aria-hidden="true" tabindex="-1"></a>checks <span class="ot">&lt;-</span> <span class="fu">fit_checks</span>(report_fit)</span>
+<span id="cb81-7"><a href="#cb81-7" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(checks<span class="sc">$</span>code <span class="sc">==</span> <span class="dv">0</span>, checks<span class="sc">$</span>positive_hessian,</span>
+<span id="cb81-8"><a href="#cb81-8" aria-hidden="true" tabindex="-1"></a>          <span class="fu">is.finite</span>(checks<span class="sc">$</span>max_gradient), checks<span class="sc">$</span>max_gradient <span class="sc">&lt;=</span> <span class="fl">0.001</span>)</span>
+<span id="cb81-9"><a href="#cb81-9" aria-hidden="true" tabindex="-1"></a>rho <span class="ot">&lt;-</span> <span class="fu">latent_cor_glmmtmb</span>(report_fit)[position[<span class="dv">1</span>], position[<span class="dv">2</span>]]</span>
+<span id="cb81-10"><a href="#cb81-10" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(rho, <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>For example, if you obtain 0.32, you could write: “After accounting for publication year, the underlying tendencies to record these two items were positively associated (estimated correlation 0.32).” Name the two items and, if you included a predictor, say which one. Without a predictor, omit the opening phrase about accounting for it. If a plausible alternative fit materially changes that result, report both estimates and explain which setting changed.</p>
 <p>If the fit warns about a large loading or fails its numerical checks, inspect which items are rare, overlap or separate by predictor, and compare starts. Keep scientifically important items where possible and consider a penalty. If you compare penalties, keep the data and other settings fixed and compare the result you plan to report. If no fit gives a satisfactory account of the data, report the observed patterns and explain the fitting difficulty.</p>

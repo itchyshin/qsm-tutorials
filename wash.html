@@ -100,7 +100,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#fit-with-glmmtmb" id="toc-fit-with-glmmtmb" class="nav-link" data-scroll-target="#fit-with-glmmtmb">Fit without the predictor (glmmTMB)</a></li>
   <li><a href="#inspect-and-interpret-the-fit" id="toc-inspect-and-interpret-the-fit" class="nav-link" data-scroll-target="#inspect-and-interpret-the-fit">Inspect and interpret the fit</a></li>
   </ul></li>
-  <li><a href="#add-the-predictor" id="toc-add-the-predictor" class="nav-link" data-scroll-target="#add-the-predictor">Compare studies with and without an inclusion component</a>
+  <li><a href="#add-the-predictor" id="toc-add-the-predictor" class="nav-link" data-scroll-target="#add-the-predictor">Compare studies by recorded inclusion</a>
   <ul class="collapse">
   <li><a href="#fit-with-glmmtmb-1" id="toc-fit-with-glmmtmb-1" class="nav-link" data-scroll-target="#fit-with-glmmtmb-1">Fit with the predictor (glmmTMB)</a></li>
   <li><a href="#inspect-and-interpret-the-fit-1" id="toc-inspect-and-interpret-the-fit-1" class="nav-link" data-scroll-target="#inspect-and-interpret-the-fit-1">Inspect and interpret the fit</a></li>
@@ -172,13 +172,13 @@ document.addEventListener("DOMContentLoaded", () => {
 <p><a href="index.html">QSM tutorial home</a> · <a href="foundations.html#key-terms">Key terms glossary</a></p>
 <section id="what-can-we-learn-from-this-map" class="level2">
 <h2 class="anchored" data-anchor-id="what-can-we-learn-from-this-map">What can we learn from this map?</h2>
-<p>Among studies of water, sanitation and hygiene (WASH) that cover what people know about WASH, how often is service quality also recorded? Does that pattern differ between studies with and without a recorded gender-equality or social-inclusion component? We first describe how themes occur together across all studies. Then we compare the estimated probabilities in the two groups.</p>
+<p>Among studies of water, sanitation and hygiene (WASH) that cover what people know about WASH, how often is service quality also recorded? Does that pattern differ between studies with a recorded gender-equality or social-inclusion component and studies with none recorded? We first describe how themes occur together across all studies. Then we compare the estimated probabilities in the two groups.</p>
 <section id="chapter-guide" class="level3">
 <h3 class="anchored" data-anchor-id="chapter-guide">How to use this chapter</h3>
 <ul>
 <li><strong>Read the manuscript example.</strong> Start with <a href="#define-the-records-and-response-items">the data and codes</a>, check <a href="#inspect-the-codes-and-the-predictor">the observed counts</a>, then follow <a href="#add-the-predictor">how the two groups compare</a>. Read the checks and uncertainty, then stop at <a href="#what-would-i-report">What would I report?</a>. The results are shown on the page.</li>
-<li><strong>Run the manuscript example.</strong> Start R in the analysis bundle’s <code>tutorials</code> folder. See <strong>R and data for these chapters</strong> on the <a href="index.html#before-you-start">homepage</a> for access. Start with <a href="#use-the-prepared-data">the prepared data</a> or work through <a href="#open-the-workbook">the original data</a> and use the handoff at <strong>Use the prepared data</strong>. Then run <a href="#inspect-the-codes-and-the-predictor">model setup</a>. For both <code>glmmTMB</code> fits, set <code>fit_route &lt;- "fresh"</code> and run <strong>Fresh fit</strong>, or keep <code>fit_route &lt;- "saved"</code>, skip <strong>Fresh fit</strong>, and open <strong>Saved fit code</strong>. The <strong>Read the saved manuscript intervals</strong> block loads intervals for the saved fit.</li>
-<li><strong>Use your own data.</strong> <a href="#try-your-own-map">Try this with your own map</a> for a comparison between two groups, from import to a conclusion. <a href="foundations.html">Foundations</a> teaches the same workflow with fictional restoration data.</li>
+<li><strong>Run the manuscript example.</strong> Start R in the analysis bundle’s <code>tutorials</code> folder. See <a href="index.html#before-you-start">how to request the example bundle</a>. Start with <a href="#use-the-prepared-data">the prepared data</a> or work through <a href="#open-the-workbook">the original data</a> and use the handoff at <strong>Use the prepared data</strong>. Then run <a href="#inspect-the-codes-and-the-predictor">model setup</a>. For both <code>glmmTMB</code> fits, set <code>fit_route &lt;- "fresh"</code> and run <strong>Fresh fit</strong>, or keep <code>fit_route &lt;- "saved"</code>, skip <strong>Fresh fit</strong>, and open <strong>Saved fit code</strong>. The <strong>Read the saved manuscript intervals</strong> block loads intervals for the saved fit.</li>
+<li><strong>Practise or use your own data.</strong> <a href="#try-your-own-map">Try this with your own map</a> walks through a comparison between two groups. Start with the fictional spreadsheet on this page or use your own data. <a href="foundations.html">Foundations</a> teaches the same workflow with fictional restoration data.</li>
 </ul>
 <p><strong>Optional.</strong> Open <a href="#repeat-the-fits-with-gllvmtmb">the gllvmTMB comparison</a> to compare packages at the same model settings, or <a href="#compare-an-unpenalised-model-and-explore-further">the gllvm comparison</a> to explore a related model with different settings.</p>
 <p>The <a href="assets/wash-summary.png">WASH results figure</a> shows two shared patterns across studies, relationships among themes, and the fitted probability of service-quality coding among studies that cover WASH knowledge.</p>
@@ -186,7 +186,7 @@ document.addEventListener("DOMContentLoaded", () => {
 </section>
 <section id="define-the-records-and-response-items" class="level2">
 <h2 class="anchored" data-anchor-id="define-the-records-and-response-items">Decide what one row and one code mean</h2>
-<p>Each study is one <a href="foundations.html#term-record-item">record</a>. The themes we code are the <strong>items</strong>. The <a href="foundations.html#term-response-matrix">response matrix</a> keeps one column per modelled theme. Whether a study has a recorded gender-equality or social-inclusion component is the <strong>predictor</strong> we use to compare groups.</p>
+<p>Each study is one <a href="foundations.html#term-record-item">record</a>. The themes we code are the <strong>items</strong>. The <a href="foundations.html#term-response-matrix">response matrix</a> keeps one column per modelled theme. The <strong>predictor</strong> is how the map coded gender equality and social inclusion. A 1 means the map recorded a component. A 0 means it recorded none. A 0 gives no information about components that may have gone unreported.</p>
 <p>The <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9884933/">systematic map by Macura et al.&nbsp;(2023)</a> covers WASH interventions in low- and middle-income countries. Of the 499 publication records in the original dataset, 433 represent single-publication studies and 66 are linked to 30 studies with more than one publication. We use one row per study, giving 463 rows. The preparation script verifies that the themes and inclusion indicator for each linked-study summary agree with the combined codes from its publications.</p>
 <p>The original map records 25 themes. We retain the 21 that appear in at least ten studies, following the manuscript analysis. The threshold limits the fitted question to those themes. Keeping a rare theme may be important in another analysis, even if it is harder to estimate. A 1 means the map assigned the theme to the study, and a 0 means none of the study’s linked publications received the code. These values describe the map’s coding. The <a href="foundations.html#missing-responses-and-predictors">Foundations example</a> shows how to handle unknowns.</p>
 <p><a href="#use-the-prepared-data">Skip to the prepared data</a> if you already have a study-by-theme matrix.</p>
@@ -316,7 +316,7 @@ document.addEventListener("DOMContentLoaded", () => {
 <div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>knowledge <span class="ot">&lt;-</span> <span class="fu">match</span>(<span class="st">"Knowledge of WASH"</span>, wash<span class="sc">$</span>name)</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>service <span class="ot">&lt;-</span> <span class="fu">match</span>(<span class="st">"Service quality"</span>, wash<span class="sc">$</span>name)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>For this question, keep only studies with the knowledge code. Each row of the table counts those studies in one inclusion group. The inclusion code is 1 if the map recorded a component and 0 otherwise.</p>
+<p>For this question, keep only studies with the knowledge code. Each row of the table counts those studies in one inclusion group. Read 1 as “component recorded” and 0 as “none recorded”.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>has_knowledge <span class="ot">&lt;-</span> wash<span class="sc">$</span>Y[, knowledge] <span class="sc">==</span> <span class="dv">1</span></span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">inclusion =</span> wash<span class="sc">$</span>x[has_knowledge],</span>
@@ -388,13 +388,13 @@ knowledge   0   1
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Why do we count 105 studies with inclusion?
+Why do we count 105 studies with recorded inclusion?
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>The published map reports 104 studies with an inclusion component. The instructions for combining publications into study rows give 105: 99 single-publication studies and six linked studies. Five linked studies have both yes and no among their publications. Under that rule, a single yes gives the study a yes. As an exploratory check, changing each of these five study indicators to no, one at a time, moved the two focal fitted probabilities by less than half a percentage point. These separate single-start checks explore hypothetical recodings. The reason for the source-count difference remains unresolved.</p>
+<p>The published map reports 104 studies with a recorded inclusion component. The instructions for combining publications into study rows give 105: 99 single-publication studies and six linked studies. Five linked studies have both yes and no among their publications. Under that rule, a single yes gives the study a yes. As an exploratory check, changing each of these five study indicators to no, one at a time, moved the two focal fitted probabilities by less than half a percentage point. These separate single-start checks explore hypothetical recodings. The reason for the source-count difference remains unresolved.</p>
 </div>
 </div>
 </div>
@@ -486,9 +486,9 @@ Why do we count 105 studies with inclusion?
 </section>
 </section>
 <section id="add-the-predictor" class="level2">
-<h2 class="anchored" data-anchor-id="add-the-predictor">Compare studies with and without an inclusion component</h2>
+<h2 class="anchored" data-anchor-id="add-the-predictor">Compare studies by recorded inclusion</h2>
 <p><a href="foundations.html#compare-model-stages">Compare fits with and without predictors</a> to see what changed in the correlations and communalities, and why it helps to check rank (the number of latent variables) at both stages.</p>
-<p>Now compare studies with and without a recorded inclusion component. Use the same 21 items and two shared patterns. Adding <code>item:x</code> lets the groups differ by a different amount for each item. The coefficient is on the model scale at fixed latent scores. We compare fitted percentages below. The fixed-effect penalty now applies to both the 21 intercepts and the 21 slopes.</p>
+<p>Now compare studies with a recorded inclusion component and those with none recorded. Use the same 21 items and two shared patterns. Adding <code>item:x</code> lets the groups differ by a different amount for each item. The coefficient is on the model scale at fixed latent scores. We compare fitted percentages below. The fixed-effect penalty now applies to both the 21 intercepts and the 21 slopes.</p>
 <p>For each inclusion group, we can ask about the chance of service-quality coding across all studies, the chance of both codes together, or the chance of service-quality coding among studies with the knowledge code. This model holds the loadings and residual scale fixed across predictor values, so the latent-response correlations stay fixed too.</p>
 <section id="fit-with-glmmtmb-1" class="level3">
 <h3 class="anchored" data-anchor-id="fit-with-glmmtmb-1">Fit with the predictor (glmmTMB)</h3>
@@ -537,11 +537,11 @@ Why do we count 105 studies with inclusion?
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] -0.345</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>without_inclusion <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(wash_incl_glmm, knowledge, service, <span class="at">x =</span> <span class="dv">0</span>)</span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>with_inclusion <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(wash_incl_glmm, knowledge, service, <span class="at">x =</span> <span class="dv">1</span>)</span>
-<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>comparison <span class="ot">&lt;-</span> <span class="fu">label_pair_probabilities</span>(without_inclusion, <span class="st">"WASH knowledge"</span>, <span class="st">"service quality"</span>)</span>
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>none_recorded <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(wash_incl_glmm, knowledge, service, <span class="at">x =</span> <span class="dv">0</span>)</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>inclusion_recorded <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(wash_incl_glmm, knowledge, service, <span class="at">x =</span> <span class="dv">1</span>)</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>comparison <span class="ot">&lt;-</span> <span class="fu">label_pair_probabilities</span>(none_recorded, <span class="st">"WASH knowledge"</span>, <span class="st">"service quality"</span>)</span>
 <span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(comparison)[<span class="dv">2</span>] <span class="ot">&lt;-</span> <span class="st">"No recorded inclusion (%)"</span></span>
-<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>comparison[[<span class="st">"Recorded inclusion (%)"</span>]] <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> with_inclusion, <span class="dv">1</span>)</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>comparison[[<span class="st">"Recorded inclusion (%)"</span>]] <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> inclusion_recorded, <span class="dv">1</span>)</span>
 <span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>comparison</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                                              Question
@@ -558,7 +558,7 @@ Why do we count 105 studies with inclusion?
 5                      36.3                   31.8</code></pre>
 </div>
 </div>
-<p>Among studies coded for WASH knowledge, the fitted service-quality probability is 17.3% without a recorded inclusion component and 13.5% with one. The predictor-free probability of 16.7% comes from a separate model without inclusion. The two adjusted values compare the recorded groups, and their difference alone gives neither uncertainty in the contrast nor an intervention effect.</p>
+<p>Among studies coded for WASH knowledge, the fitted service-quality probability is 17.3% without a recorded inclusion component and 13.5% with one. The predictor-free probability of 16.7% comes from a separate model without the inclusion predictor. The two adjusted values compare the recorded groups, and their difference alone gives neither uncertainty in the contrast nor an intervention effect.</p>
 <p>To look up a different pair, expand <strong>See all 21 theme correlations and communalities</strong> below. Match the numbers on the heatmap axes to the theme table.</p>
 </section>
 </section>
@@ -752,8 +752,8 @@ See all 21 theme correlations and communalities
 <section id="check-rank-and-the-penalties" class="level3">
 <h3 class="anchored" data-anchor-id="check-rank-and-the-penalties">Check rank and the penalties</h3>
 <p>Investments in WASH was coded in 3 of 105 studies with a recorded inclusion component and 7 of 358 without one. In simulated datasets, an item can be absent throughout a group. A separate unpenalised binary regression may then lack a finite group coefficient. For the joint model, also check convergence, gradient, objective curvature (the Hessian) and whether starts reach similar estimates. The saved six-start result records those checks.</p>
-<p>Some results change substantially with rank. Going from two to three dimensions gave a largest absolute change in any pair correlation of 0.673. For Participation and Safe MHM, the correlation changed from 0.002 to −0.671. At rank two with fixed-effect SD 10, loading SDs from 0.5 to 2 gave focal probabilities of 17.04–17.74% without inclusion and 13.25–13.90% with inclusion among knowledge-coded studies. The largest changes from loading SD 0.75 were 0.081 in a correlation and 0.088 in a communality, the share of an item’s latent-response variance represented by the shared dimensions. At loading SD 0.75, changing the fixed-effect SD to 5 or 20 moved correlations by less than 0.004 and communalities by less than 0.005. See the saved quantity summaries and fit diagnostics. The penalised objectives are unsuitable for ordinary AIC comparisons across penalties.</p>
-<p>For the focal pair, two versus three latent variables gave correlations of −0.345 and −0.341. Service-quality probabilities among knowledge-coded studies were 17.3% and 17.5% without inclusion, and 13.5% and 13.7% with it. Both fits used the same penalties. The fitted contrast (with minus without inclusion) was −3.82 percentage points with two latent variables and −3.76 with three.</p>
+<p>Some results change substantially with rank. Going from two to three dimensions gave a largest absolute change in any pair correlation of 0.673. For Participation and Safe MHM, the correlation changed from 0.002 to −0.671. At rank two with fixed-effect SD 10, loading SDs from 0.5 to 2 gave focal probabilities of 17.04–17.74% with none recorded and 13.25–13.90% with a component recorded among knowledge-coded studies. The largest changes from loading SD 0.75 were 0.081 in a correlation and 0.088 in a communality, the share of an item’s latent-response variance represented by the shared dimensions. At loading SD 0.75, changing the fixed-effect SD to 5 or 20 moved correlations by less than 0.004 and communalities by less than 0.005. See the saved quantity summaries and fit diagnostics. The penalised objectives are unsuitable for ordinary AIC comparisons across penalties.</p>
+<p>For the focal pair, two versus three latent variables gave correlations of −0.345 and −0.341. Service-quality probabilities among knowledge-coded studies were 17.3% and 17.5% with none recorded, and 13.5% and 13.7% with a component recorded. Both fits used the same penalties. The fitted contrast (component recorded minus none recorded) was −3.82 percentage points with two latent variables and −3.76 with three.</p>
 </section>
 <section id="read-the-bootstrap-intervals" class="level3">
 <h3 class="anchored" data-anchor-id="read-the-bootstrap-intervals">Read the bootstrap intervals</h3>
@@ -779,20 +779,20 @@ How were the adjusted bootstrap refits checked?
 <div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>intervals <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../review/parametric-wash/interval-diagnostics.csv"</span>)</span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>rows <span class="ot">&lt;-</span> <span class="fu">match</span>(<span class="fu">c</span>(<span class="st">"conditional0"</span>, <span class="st">"conditional1"</span>, <span class="st">"contrast"</span>), intervals<span class="sc">$</span>target)</span>
 <span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>summary_table <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> intervals[rows, <span class="fu">c</span>(<span class="st">"point"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>)], <span class="dv">1</span>)</span>
-<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(summary_table) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Without inclusion"</span>, <span class="st">"With inclusion"</span>, <span class="st">"With minus without"</span>)</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(summary_table) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"None recorded"</span>, <span class="st">"Component recorded"</span>, <span class="st">"Recorded minus none recorded"</span>)</span>
 <span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>summary_table</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>                   point lower upper
-Without inclusion   17.3  12.9  24.1
-With inclusion      13.5   7.5  22.5
-With minus without  -3.8 -11.0   3.8</code></pre>
+<pre><code>                             point lower upper
+None recorded                 17.3  12.9  24.1
+Component recorded            13.5   7.5  22.5
+Recorded minus none recorded  -3.8 -11.0   3.8</code></pre>
 </div>
 </div>
 </section>
 <section id="what-would-i-report" class="level3">
 <h3 class="anchored" data-anchor-id="what-would-i-report">What would I report?</h3>
-<p>Among studies coded for WASH knowledge, fitted service-quality coding was 17.3% without recorded inclusion and 13.5% with inclusion. The difference, with minus without, was <strong>−3.8 percentage points</strong> (95% parametric bootstrap interval <strong>−11.0 to +3.8</strong>). We subtracted within each replicate before taking the percentiles. The interval includes zero. The focal probabilities changed by less than half a percentage point when we added a third latent variable or used adaptive quadrature. Other results were more sensitive. For example, with adaptive quadrature the empowerment-and-agency communality fell from 0.75 to 0.65. The dataset contained no studies with zero retained themes, while the model expected some. This mismatch limits what the model can tell us about how many studies in the mapped population cover none of the retained themes. The reason for the mismatch remains unresolved.</p>
+<p>Among studies coded for WASH knowledge, fitted service-quality coding was 17.3% when no component was recorded and 13.5% when a component was recorded. The difference, component recorded minus none recorded, was <strong>−3.8 percentage points</strong> (95% parametric bootstrap interval <strong>−11.0 to +3.8</strong>). We subtracted within each replicate before taking the percentiles. The interval includes zero. The focal probabilities changed by less than half a percentage point when we added a third latent variable or used adaptive quadrature. Other results were more sensitive. For example, with adaptive quadrature the empowerment-and-agency communality fell from 0.75 to 0.65. The dataset contained no studies with zero retained themes, while the model expected some. This mismatch limits what the model can tell us about how many studies in the mapped population cover none of the retained themes. The reason for the mismatch remains unresolved.</p>
 <p><strong>You’ve finished the main manuscript example.</strong> You can stop here, <a href="#try-your-own-map">run the two-group comparison on your own data</a>, or <a href="#repeat-the-fits-with-gllvmtmb">compare R packages</a>. <a href="index.html">Return to the QSM tutorial home</a>.</p>
 </section>
 </section>
@@ -828,7 +828,7 @@ Use the unified prior table in gllvmTMB 0.9.0
 <span id="cb44-18"><a href="#cb44-18" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Run the chapter’s model setup first. In the adjusted fresh-fit chunk, replace the control definition with the code above, and run the rest of the chunk as written. Set each penalty in one place.</p>
-<p>For the fit without inclusion, use <code>model.matrix(~ 0 + item, long)</code> for the 21 intercepts. Assign the control to <code>wash_free_control</code> and set <code>n_init = 6L</code>.</p>
+<p>For the fit without the inclusion predictor, use <code>model.matrix(~ 0 + item, long)</code> for the 21 intercepts. Assign the control to <code>wash_free_control</code> and set <code>n_init = 6L</code>.</p>
 </details>
 <section id="repeat-with-gllvmtmb" class="level3">
 <h3 class="anchored" data-anchor-id="repeat-with-gllvmtmb">Without the predictor</h3>
@@ -883,18 +883,20 @@ Use the unified prior table in gllvmTMB 0.9.0
 <span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>prob_free_native <span class="ot">&lt;-</span> <span class="fu">pair_probabilities_gllvmtmb</span>(wash_free_native, knowledge, service,</span>
 <span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>                                               <span class="at">predictor =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>comparison <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
 <span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">glmmTMB =</span> prob_free_glmm[<span class="fu">c</span>(<span class="st">"t_given_s"</span>, <span class="st">"t_given_not_s"</span>)],</span>
 <span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">gllvmTMB =</span> prob_free_native</span>
-<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(comparison) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Knowledge code present (%)"</span>, <span class="st">"Knowledge code absent (%)"</span>)</span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> comparison, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>         t_given_s t_given_not_s
-glmmTMB      0.167         0.351
-gllvmTMB     0.167         0.351</code></pre>
+<pre><code>         Knowledge code present (%) Knowledge code absent (%)
+glmmTMB                        16.7                      35.1
+gllvmTMB                       16.7                      35.1</code></pre>
 </div>
 </div>
-<p>Here <code>t_given_s</code> and <code>t_given_not_s</code> are service-quality probabilities with and without the knowledge code. Across all pairs, the largest absolute difference between the fitted correlation matrices was 0.0000167. The saved warnings flag a large loading and a Laplace log-likelihood about 10.6 units above the numerical integral. The two implementations agreed closely on these probabilities and correlations. The warnings still matter for interpreting the fit and its likelihood.</p>
+<p>The columns give the fitted percentages for service-quality coding among records with and without the knowledge code. Across all pairs, the largest absolute difference between the fitted correlation matrices was 0.0000167. The saved warnings flag a large loading and a Laplace log-likelihood about 10.6 units above the numerical integral. The two implementations agreed closely on these probabilities and correlations. The warnings still matter for interpreting the fit and its likelihood.</p>
 </section>
 <section id="repeat-with-gllvmtmb-1" class="level3">
 <h3 class="anchored" data-anchor-id="repeat-with-gllvmtmb-1">With the predictor</h3>
@@ -950,16 +952,16 @@ gllvmTMB     0.167         0.351</code></pre>
 <span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>native_with <span class="ot">&lt;-</span> <span class="fu">pair_probabilities_gllvmtmb</span>(wash_incl_native, knowledge, service, <span class="at">x =</span> <span class="dv">1</span>)</span>
 <span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>focal_probabilities <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
-<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">glmmTMB =</span> <span class="fu">c</span>(without_inclusion[<span class="st">"t_given_s"</span>], with_inclusion[<span class="st">"t_given_s"</span>]),</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">glmmTMB =</span> <span class="fu">c</span>(none_recorded[<span class="st">"t_given_s"</span>], inclusion_recorded[<span class="st">"t_given_s"</span>]),</span>
 <span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">gllvmTMB =</span> <span class="fu">c</span>(native_without[<span class="st">"t_given_s"</span>], native_with[<span class="st">"t_given_s"</span>])</span>
 <span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(focal_probabilities) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Without inclusion"</span>, <span class="st">"With inclusion"</span>)</span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(focal_probabilities) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"None recorded"</span>, <span class="st">"Component recorded"</span>)</span>
 <span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> focal_probabilities, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>         Without inclusion With inclusion
-glmmTMB               17.3           13.5
-gllvmTMB              17.3           13.5</code></pre>
+<pre><code>         None recorded Component recorded
+glmmTMB           17.3               13.5
+gllvmTMB          17.3               13.5</code></pre>
 </div>
 </div>
 <p>The packages gave similar estimates for the quantities above. The saved <code>gllvmTMB</code> fit still flagged a large loading and a problem with the Laplace approximation. Investigate those warnings before relying on the fit.</p>
@@ -1032,12 +1034,12 @@ What did the WASH warnings flag?
 <span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>gllvm_probabilities <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
 <span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">gllvm =</span> <span class="fu">c</span>(gllvm_without[<span class="st">"t_given_s"</span>], gllvm_with[<span class="st">"t_given_s"</span>])</span>
 <span id="cb55-6"><a href="#cb55-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb55-7"><a href="#cb55-7" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(gllvm_probabilities) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Without inclusion"</span>, <span class="st">"With inclusion"</span>)</span>
+<span id="cb55-7"><a href="#cb55-7" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(gllvm_probabilities) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"None recorded"</span>, <span class="st">"Component recorded"</span>)</span>
 <span id="cb55-8"><a href="#cb55-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> gllvm_probabilities, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>      Without inclusion With inclusion
-gllvm              16.9           13.1</code></pre>
+<pre><code>      None recorded Component recorded
+gllvm          16.9               13.1</code></pre>
 </div>
 </div>
 <p>These percentages answer the same question as the two TMB fits. Here the estimates come from the unpenalised model, so differences can reflect the penalties as well as the software.</p>
@@ -1142,7 +1144,7 @@ gllvm              16.9           13.1</code></pre>
 </section>
 <section id="try-your-own-map" class="level2">
 <h2 class="anchored" data-anchor-id="try-your-own-map">Try this with your own map</h2>
-<p>Choose what one row means, such as one study. Decide which two items to compare and which yes/no column defines the groups. Here we ask how often service quality is coded <strong>among studies with the WASH-knowledge code</strong>, comparing studies with and without a recorded inclusion component.</p>
+<p>Choose what one row means, such as one study. Decide which two items to compare and which yes/no column defines the groups. Here we ask how often service quality is coded <strong>among studies with the WASH-knowledge code</strong>, comparing the records with a component recorded and those with none recorded.</p>
 <p>Run the visible blocks to get a checked comparison. Open the longer refit section if you want an interval for the difference.</p>
 <section id="wash-own-import" class="level3">
 <h3 class="anchored" data-anchor-id="wash-own-import">Read your data and name the columns</h3>
@@ -1227,10 +1229,10 @@ Retry only if the gradient is too high
 <span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="st">"Check the fit before interpreting it"</span> <span class="ot">=</span></span>
 <span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a>            checks<span class="sc">$</span>code <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;&amp;</span> checks<span class="sc">$</span>positive_hessian <span class="sc">&amp;&amp;</span></span>
 <span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a>            <span class="fu">is.finite</span>(checks<span class="sc">$</span>max_gradient) <span class="sc">&amp;&amp;</span> checks<span class="sc">$</span>max_gradient <span class="sc">&lt;=</span> <span class="fl">0.001</span>)</span>
-<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">match</span>(within_item, <span class="fu">colnames</span>(Y))</span>
-<span id="cb64-7"><a href="#cb64-7" aria-hidden="true" tabindex="-1"></a>t <span class="ot">&lt;-</span> <span class="fu">match</span>(outcome_item, <span class="fu">colnames</span>(Y))</span>
+<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a>within_item_index <span class="ot">&lt;-</span> <span class="fu">match</span>(within_item, <span class="fu">colnames</span>(Y))</span>
+<span id="cb64-7"><a href="#cb64-7" aria-hidden="true" tabindex="-1"></a>outcome_item_index <span class="ot">&lt;-</span> <span class="fu">match</span>(outcome_item, <span class="fu">colnames</span>(Y))</span>
 <span id="cb64-8"><a href="#cb64-8" aria-hidden="true" tabindex="-1"></a>x_values <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>)  <span class="co"># No, then Yes</span></span>
-<span id="cb64-9"><a href="#cb64-9" aria-hidden="true" tabindex="-1"></a>probability <span class="ot">&lt;-</span> <span class="fu">qsm_pair_contrast</span>(report_fit, s, t, x_values)</span>
+<span id="cb64-9"><a href="#cb64-9" aria-hidden="true" tabindex="-1"></a>probability <span class="ot">&lt;-</span> <span class="fu">qsm_pair_contrast</span>(report_fit, within_item_index, outcome_item_index, x_values)</span>
 <span id="cb64-10"><a href="#cb64-10" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">inclusion =</span> <span class="fu">c</span>(<span class="st">"No"</span>, <span class="st">"Yes"</span>), <span class="at">fitted_percent =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> probability, <span class="dv">1</span>))</span>
 <span id="cb64-11"><a href="#cb64-11" aria-hidden="true" tabindex="-1"></a>difference_pp <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">diff</span>(probability)</span>
 <span id="cb64-12"><a href="#cb64-12" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(difference_pp, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -1240,7 +1242,7 @@ Retry only if the gradient is too high
 <h3 class="anchored" data-anchor-id="wash-own-uncertainty">Simulate once, then repeat if you need an interval</h3>
 <p>One bootstrap step keeps the observed group labels, makes new codes with the model, fits the same model again, and recalculates Yes minus No.&nbsp;Use the same fit, columns and group order as above.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a>one <span class="ot">&lt;-</span> <span class="fu">qsm_pair_refits</span>(report_fit, long, s, t, x_values, <span class="at">B =</span> <span class="dv">1</span>)</span>
+<div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a>one <span class="ot">&lt;-</span> <span class="fu">qsm_pair_refits</span>(report_fit, long, within_item_index, outcome_item_index, x_values, <span class="at">B =</span> <span class="dv">1</span>)</span>
 <span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a>one</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>A single repeat shows the procedure. It cannot tell you how uncertain the result is.</p>
@@ -1256,12 +1258,12 @@ Check 49 refits and run 499 if you need an interval
 <span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a>trial <span class="ot">&lt;-</span> <span class="fu">qsm_pair_refits</span>(report_fit, long, s, t, x_values, <span class="at">B =</span> <span class="dv">49</span>,</span>
+<div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a>trial <span class="ot">&lt;-</span> <span class="fu">qsm_pair_refits</span>(report_fit, long, within_item_index, outcome_item_index, x_values, <span class="at">B =</span> <span class="dv">49</span>,</span>
 <span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a>                        <span class="at">retry_control =</span> refit_control)</span>
 <span id="cb67-3"><a href="#cb67-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(trial<span class="sc">$</span>outcome, trial<span class="sc">$</span>retried)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>refits <span class="ot">&lt;-</span> <span class="fu">qsm_pair_refits</span>(report_fit, long, s, t, x_values, <span class="at">B =</span> <span class="dv">499</span>,</span>
+<div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>refits <span class="ot">&lt;-</span> <span class="fu">qsm_pair_refits</span>(report_fit, long, within_item_index, outcome_item_index, x_values, <span class="at">B =</span> <span class="dv">499</span>,</span>
 <span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a>                         <span class="at">retry_control =</span> refit_control)</span>
 <span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(refits<span class="sc">$</span>outcome, refits<span class="sc">$</span>retried)</span>
 <span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a><span class="fu">qsm_pair_interval</span>(refits)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -1271,15 +1273,15 @@ Check 49 refits and run 499 if you need an interval
 </section>
 <section id="wash-own-report" class="level3">
 <h3 class="anchored" data-anchor-id="wash-own-report">Write the result</h3>
-<p>In the fictional dataset, among studies with the knowledge code, the observed service-quality counts were <strong>30 of 49</strong> without inclusion and <strong>37 of 60</strong> with inclusion (61.2% and 61.7%). If that answers your question, report the counts. The model uses all studies and four codes, so the fitted comparison can differ.</p>
-<p>The fitted percentages were 65.1% without inclusion and 62.6% with it, a difference of <strong>−2.5 percentage points</strong>. The teaching interval was <strong>−15.6 to +9.7 percentage points</strong>. All 499 simulated datasets qualified, 52 after a retry. It includes zero, so the direction is uncertain. For your own report, name the codes and groups, and give the refit counts from the run that produced your interval.</p>
+<p>In the fictional dataset, among studies with the knowledge code, the observed service-quality counts were <strong>30 of 49</strong> in the No group and <strong>37 of 60</strong> in the Yes group (61.2% and 61.7%). If that answers your question, report the counts. The model uses all studies and four codes, so the fitted comparison can differ.</p>
+<p>The fitted percentages were 65.1% in the No group and 62.6% in the Yes group, a difference of <strong>−2.5 percentage points</strong>. The teaching interval was <strong>−15.6 to +9.7 percentage points</strong>. All 499 simulated datasets qualified, 52 after a retry. It includes zero, so the direction is uncertain. For your own report, name the codes and groups, and give the refit counts from the run that produced your interval.</p>
 <details>
 <summary>
 Use a different kind of predictor or report a correlation
 </summary>
 <p>To compare years in your own map, follow the <a href="foundations.html#adapt-the-restoration-example">Foundations adaptation steps</a>. To see a manuscript example that compares years, open <a href="food-policy.html">Food Policy</a>. If your question concerns shared patterns without comparing groups or years, use the <a href="food-policy.html#try-your-own-map">template for fitting without a predictor</a>. From the checked WASH fit above, you can also look up how the two underlying coding tendencies vary together.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">latent_cor_glmmtmb</span>(report_fit)[s, t], <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">latent_cor_glmmtmb</span>(report_fit)[within_item_index, outcome_item_index], <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </details>
 </section>
