@@ -470,7 +470,7 @@ animal_food   0   1
 <section id="inspect-and-interpret-the-fit" class="level3">
 <h3 class="anchored" data-anchor-id="inspect-and-interpret-the-fit">Inspect and interpret the fit</h3>
 <p>Use your selected fit to look at the relationship between animal-source food and greenhouse-gas coding. The probability calculation averages over the articles’ unobserved positions on the shared dimension.</p>
-<p>The table lists the fitted percentages for each item, for both together, and for the second item within each group defined by the first.</p>
+<p>The table shows the fitted percentages for the food and emissions codes, for both codes together, and for emissions among articles with and without the food code.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>free_r <span class="ot">&lt;-</span> <span class="fu">latent_cor_glmmtmb</span>(food_free_glmm)</span>
 <span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(free_r[food_item, emissions_item], <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -574,20 +574,20 @@ animal_food   0   1
 <span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="co"># The fit measures years in decades from 2018.</span></span>
 <span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>year_in_decades <span class="ot">&lt;-</span> (years <span class="sc">-</span> <span class="dv">2018</span>) <span class="sc">/</span> <span class="dv">10</span></span>
 <span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>probabilities_2015 <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(</span>
-<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>  food_year_glmm, food_item, emissions_item, <span class="at">x =</span> year_in_decades[<span class="dv">1</span>]</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>food_emissions_2015 <span class="ot">&lt;-</span> <span class="fu">name_food_emissions_probabilities</span>(</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pair_probabilities</span>(food_year_glmm, food_item, emissions_item, <span class="at">x =</span> year_in_decades[<span class="dv">1</span>])</span>
 <span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>probabilities_2020 <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(</span>
-<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>  food_year_glmm, food_item, emissions_item, <span class="at">x =</span> year_in_decades[<span class="dv">2</span>]</span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>food_emissions_2020 <span class="ot">&lt;-</span> <span class="fu">name_food_emissions_probabilities</span>(</span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pair_probabilities</span>(food_year_glmm, food_item, emissions_item, <span class="at">x =</span> year_in_decades[<span class="dv">2</span>])</span>
 <span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a>year_probabilities <span class="ot">&lt;-</span> <span class="fu">rbind</span>(probabilities_2015, probabilities_2020)</span>
+<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a>year_probabilities <span class="ot">&lt;-</span> <span class="fu">rbind</span>(food_emissions_2015, food_emissions_2020)</span>
 <span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb46-13"><a href="#cb46-13" aria-hidden="true" tabindex="-1"></a>emissions_across_articles <span class="ot">&lt;-</span> year_probabilities[, <span class="st">"second_item_across_records"</span>]</span>
-<span id="cb46-14"><a href="#cb46-14" aria-hidden="true" tabindex="-1"></a>emissions_among_food_articles <span class="ot">&lt;-</span> year_probabilities[, <span class="st">"second_item_when_first_present"</span>]</span>
-<span id="cb46-15"><a href="#cb46-15" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
-<span id="cb46-16"><a href="#cb46-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">year =</span> years,</span>
-<span id="cb46-17"><a href="#cb46-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">all_articles_pct =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> emissions_across_articles, <span class="dv">1</span>),</span>
-<span id="cb46-18"><a href="#cb46-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">among_articles_with_food_code_pct =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> emissions_among_food_articles, <span class="dv">1</span>),</span>
+<span id="cb46-13"><a href="#cb46-13" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb46-14"><a href="#cb46-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">year =</span> years,</span>
+<span id="cb46-15"><a href="#cb46-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">all_articles_pct =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> year_probabilities[, <span class="st">"emissions_across_articles"</span>], <span class="dv">1</span>),</span>
+<span id="cb46-16"><a href="#cb46-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">among_articles_with_food_code_pct =</span> <span class="fu">round</span>(</span>
+<span id="cb46-17"><a href="#cb46-17" aria-hidden="true" tabindex="-1"></a>    <span class="dv">100</span> <span class="sc">*</span> year_probabilities[, <span class="st">"emissions_among_food_articles"</span>], <span class="dv">1</span></span>
+<span id="cb46-18"><a href="#cb46-18" aria-hidden="true" tabindex="-1"></a>  ),</span>
 <span id="cb46-19"><a href="#cb46-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">NULL</span></span>
 <span id="cb46-20"><a href="#cb46-20" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -640,14 +640,12 @@ How does the model turn the year coefficient into a percentage?
 <table class="caption-top table table-sm table-striped small">
 <caption>Food outcome numbers and estimated communalities from the saved fit.</caption>
 <colgroup>
-<col style="width: 7%">
-<col style="width: 5%">
-<col style="width: 77%">
-<col style="width: 9%">
+<col style="width: 6%">
+<col style="width: 83%">
+<col style="width: 10%">
 </colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;"></th>
 <th style="text-align: right;">Number</th>
 <th style="text-align: left;">Outcome</th>
 <th style="text-align: right;">Communality</th>
@@ -655,67 +653,56 @@ How does the model turn the year coefficient into a percentage?
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">traiti01</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: left;">Changed consumption of animal sourced foods</td>
 <td style="text-align: right;">0.52</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">traiti02</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: left;">Changed consumption of plant-based foods</td>
 <td style="text-align: right;">0.58</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">traiti03</td>
 <td style="text-align: right;">3</td>
 <td style="text-align: left;">Greenhouse gas emissions</td>
 <td style="text-align: right;">0.24</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">traiti04</td>
 <td style="text-align: right;">4</td>
 <td style="text-align: left;">Willingness to pay for organic products/products with less use of pesticides</td>
 <td style="text-align: right;">0.62</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">traiti05</td>
 <td style="text-align: right;">5</td>
 <td style="text-align: left;">Changed consumption of organic products/products with less pesticide use</td>
 <td style="text-align: right;">0.23</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">traiti06</td>
 <td style="text-align: right;">6</td>
 <td style="text-align: left;">Change consumption of climate certified products/products with less Greenhouse gas emissions</td>
 <td style="text-align: right;">0.11</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">traiti07</td>
 <td style="text-align: right;">7</td>
 <td style="text-align: left;">Changed consumption of products of local origin</td>
 <td style="text-align: right;">0.28</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">traiti08</td>
 <td style="text-align: right;">8</td>
 <td style="text-align: left;">Willingness to pay for products of local origin</td>
 <td style="text-align: right;">0.64</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">traiti09</td>
 <td style="text-align: right;">9</td>
 <td style="text-align: left;">Willingness to pay for climate certified products/products with less Greenhouse gas emissions</td>
 <td style="text-align: right;">0.11</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">traiti10</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: left;">Willingness to pay for animal sourced foods</td>
 <td style="text-align: right;">0.06</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">traiti11</td>
 <td style="text-align: right;">11</td>
 <td style="text-align: left;">Water use</td>
 <td style="text-align: right;">0.08</td>
@@ -934,11 +921,13 @@ Use the unified prior table in gllvmTMB 0.9.0
 <span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>prob_free_native <span class="ot">&lt;-</span> <span class="fu">pair_probabilities_gllvmtmb</span>(food_free_native, food_item, emissions_item, <span class="at">predictor =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a>comparison <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
-<span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">glmmTMB =</span> prob_free_glmm[<span class="fu">c</span>(<span class="st">"second_item_when_first_present"</span>, <span class="st">"second_item_when_first_absent"</span>)],</span>
-<span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">gllvmTMB =</span> prob_free_native</span>
-<span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(comparison) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Food code present (%)"</span>, <span class="st">"Food code absent (%)"</span>)</span>
-<span id="cb58-9"><a href="#cb58-9" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> comparison, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">glmmTMB =</span> <span class="fu">name_food_emissions_probabilities</span>(prob_free_glmm)[</span>
+<span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">"emissions_among_food_articles"</span>, <span class="st">"emissions_among_articles_without_food"</span>)</span>
+<span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a>  ],</span>
+<span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">gllvmTMB =</span> <span class="fu">name_food_emissions_probabilities</span>(prob_free_native)</span>
+<span id="cb58-9"><a href="#cb58-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb58-10"><a href="#cb58-10" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(comparison) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Food code present (%)"</span>, <span class="st">"Food code absent (%)"</span>)</span>
+<span id="cb58-11"><a href="#cb58-11" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> comparison, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>         Food code present (%) Food code absent (%)
@@ -995,11 +984,15 @@ gllvmTMB                  31.6                 12.6</code></pre>
 <details class="code-fold">
 <summary>Calculate the fitted probabilities</summary>
 <div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>focal_probabilities <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
-<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">glmmTMB =</span> p2018[<span class="fu">c</span>(<span class="st">"second_item_when_first_present"</span>, <span class="st">"second_item_when_first_absent"</span>)],</span>
-<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">gllvmTMB =</span> <span class="fu">pair_probabilities_gllvmtmb</span>(food_year_native, food_item, emissions_item, <span class="at">x =</span> <span class="dv">0</span>)</span>
-<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(focal_probabilities) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Food code present"</span>, <span class="st">"Food code absent"</span>)</span>
-<span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> focal_probabilities, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">glmmTMB =</span> <span class="fu">name_food_emissions_probabilities</span>(p2018)[</span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">"emissions_among_food_articles"</span>, <span class="st">"emissions_among_articles_without_food"</span>)</span>
+<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>  ],</span>
+<span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">gllvmTMB =</span> <span class="fu">name_food_emissions_probabilities</span>(</span>
+<span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pair_probabilities_gllvmtmb</span>(food_year_native, food_item, emissions_item, <span class="at">x =</span> <span class="dv">0</span>)</span>
+<span id="cb62-7"><a href="#cb62-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb62-8"><a href="#cb62-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb62-9"><a href="#cb62-9" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(focal_probabilities) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Food code present"</span>, <span class="st">"Food code absent"</span>)</span>
+<span id="cb62-10"><a href="#cb62-10" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> focal_probabilities, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>         Food code present Food code absent
@@ -1054,11 +1047,14 @@ gllvmTMB              30.8             13.8</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Calculate the fitted probabilities</summary>
-<div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>food_gllvm_prob <span class="ot">&lt;-</span> <span class="fu">pair_probabilities_gllvm</span>(food_year_gllvm, food_item, emissions_item, <span class="at">x =</span> <span class="dv">0</span>)[</span>
-<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">"second_item_when_first_present"</span>, <span class="st">"second_item_when_first_absent"</span>)</span>
-<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a>]</span>
-<span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(food_gllvm_prob) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Food code present"</span>, <span class="st">"Food code absent"</span>)</span>
-<span id="cb66-5"><a href="#cb66-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> food_gllvm_prob, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>food_gllvm_prob <span class="ot">&lt;-</span> <span class="fu">name_food_emissions_probabilities</span>(</span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pair_probabilities_gllvm</span>(food_year_gllvm, food_item, emissions_item, <span class="at">x =</span> <span class="dv">0</span>)</span>
+<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a>food_gllvm_prob <span class="ot">&lt;-</span> food_gllvm_prob[</span>
+<span id="cb66-5"><a href="#cb66-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">"emissions_among_food_articles"</span>, <span class="st">"emissions_among_articles_without_food"</span>)</span>
+<span id="cb66-6"><a href="#cb66-6" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb66-7"><a href="#cb66-7" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(food_gllvm_prob) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Food code present"</span>, <span class="st">"Food code absent"</span>)</span>
+<span id="cb66-8"><a href="#cb66-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> food_gllvm_prob, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>Food code present  Food code absent 

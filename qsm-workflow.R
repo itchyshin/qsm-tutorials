@@ -47,6 +47,18 @@ label_pair_probabilities <- function(probabilities, first_item, second_item) {
              row.names = NULL)
 }
 
+name_food_emissions_probabilities <- function(probabilities) {
+  food_names <- c(
+    first_item_across_records = "food_across_articles",
+    second_item_across_records = "emissions_across_articles",
+    both_items = "food_and_emissions",
+    second_item_when_first_present = "emissions_among_food_articles",
+    second_item_when_first_absent = "emissions_among_articles_without_food"
+  )
+  stopifnot(all(names(probabilities) %in% names(food_names)))
+  setNames(probabilities, unname(food_names[names(probabilities)]))
+}
+
 make_priors <- function(d, fixed_sd = NULL, loading_sd = .75, predictor=TRUE) {
   X <- model.matrix(if(predictor) ~ 0 + item + item:x else ~0 + item, data=d)
   if (is.null(fixed_sd)) return(data.frame(prior=sprintf('normal(0,%s)',loading_sd),class='ranef',coef='record'))
