@@ -30,6 +30,7 @@ jobs:
           mkdir public
           git archive HEAD -- assets first-fit.R food-policy.html food-policy_files \
             foundations.html foundations_files index.html index_files \
+            methods-reference.html methods-reference_files \
             qsm-workflow.R tutorial.css wash.html wash_files | tar -xf - -C public
       - name: Upload the public site
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
