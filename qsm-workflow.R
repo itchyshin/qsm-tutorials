@@ -267,7 +267,8 @@ qsm_known_refit_failure <- function(outcome) {
     startsWith(outcome, "Model convergence problem; singular convergence (7).")
 }
 
-# Simulate under one checked fit, retaining every attempted dataset.
+# Simulate under one fitted model, retaining every attempted dataset.
+# "qualified" means the refit passed the numerical screen. Inspect estimates too.
 qsm_pair_refits <- function(fit, long, s, t, x_values, B, seed = 20261204,
                             retry_control = NULL) {
   stopifnot(length(B) == 1L, is.finite(B), B >= 1L, B == as.integer(B))
@@ -311,11 +312,13 @@ qsm_pair_refits <- function(fit, long, s, t, x_values, B, seed = 20261204,
   results
 }
 
+# Reproduce summaries of archived runs only. The screen does not validate a refit
+# or an interval. The current teaching path uses a single illustrative refit.
 qsm_pair_interval <- function(refits) {
   qualified <- is.finite(refits$difference_pp)
   known_outcome <- refits$outcome == "qualified" | qsm_known_refit_failure(refits$outcome)
   if (nrow(refits) < 100L) {
-    stop("Use the longer run to calculate the teaching interval.")
+    stop("This archived summary requires at least 100 attempted refits.")
   }
   if (mean(qualified) < 0.9 || !all(known_outcome)) {
     stop("Inspect failed refits before reporting an interval.")

@@ -17,7 +17,7 @@ div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
   width: 0.8em;
-  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */
   vertical-align: middle;
 }
 /* CSS for syntax highlighting */
@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
   <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">Table of contents</h2>
-   
+
   <ul>
   <li><a href="#what-can-we-learn-from-this-map" id="toc-what-can-we-learn-from-this-map" class="nav-link active" data-scroll-target="#what-can-we-learn-from-this-map">What can we learn from this map?</a>
   <ul class="collapse">
@@ -89,7 +89,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#open-the-workbook" id="toc-open-the-workbook" class="nav-link" data-scroll-target="#open-the-workbook">Read the original data</a></li>
   <li><a href="#turn-outcome-labels-into-0s-and-1s" id="toc-turn-outcome-labels-into-0s-and-1s" class="nav-link" data-scroll-target="#turn-outcome-labels-into-0s-and-1s">Turn outcome labels into 0s and 1s</a></li>
   <li><a href="#make-one-row-per-article" id="toc-make-one-row-per-article" class="nav-link" data-scroll-target="#make-one-row-per-article">Make one row per article</a></li>
-  <li><a href="#use-the-prepared-data" id="toc-use-the-prepared-data" class="nav-link" data-scroll-target="#use-the-prepared-data">Use the prepared data</a></li>
+  <li><a href="#use-the-prepared-data" id="toc-use-the-prepared-data" class="nav-link" data-scroll-target="#use-the-prepared-data">Choose original or prepared data</a></li>
   </ul></li>
   <li><a href="#inspect-the-codes-and-the-predictor" id="toc-inspect-the-codes-and-the-predictor" class="nav-link" data-scroll-target="#inspect-the-codes-and-the-predictor">Inspect the codes and the predictor</a></li>
   <li><a href="#describe-associations-without-a-predictor" id="toc-describe-associations-without-a-predictor" class="nav-link" data-scroll-target="#describe-associations-without-a-predictor">See which codes occur together</a>
@@ -148,11 +148,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
 <div class="quarto-title-meta">
 
-    
-  
-    
+
+
+
   </div>
-  
+
 
 
 </header>
@@ -167,8 +167,8 @@ document.addEventListener("DOMContentLoaded", () => {
 <h3 class="anchored" data-anchor-id="chapter-guide">How to use this chapter</h3>
 <ul>
 <li><strong>Read the manuscript example.</strong> Start with <a href="#define-the-records-and-response-items">the data and codes</a>, check <a href="#inspect-the-codes-and-the-predictor">the observed counts</a>, then follow <a href="#add-the-predictor">what changes across years</a>. Read the checks and uncertainty, then stop at <a href="#what-would-i-report">What would I report?</a>. The results are shown on the page.</li>
-<li><strong>Run the manuscript example.</strong> Start R in the analysis bundle’s <code>tutorials</code> folder. See <a href="index.html#before-you-start">how to request the example bundle</a>. Start with <a href="#use-the-prepared-data">the prepared data</a> or work through <a href="#open-the-workbook">the original data</a> and use the handoff at <strong>Use the prepared data</strong>. Then run <a href="#inspect-the-codes-and-the-predictor">model setup</a>. For both <code>glmmTMB</code> fits, set <code>fit_route &lt;- "fresh"</code> and run <strong>Fresh fit</strong>, or keep <code>fit_route &lt;- "saved"</code>, skip <strong>Fresh fit</strong>, and open <strong>Saved fit code</strong>. The <strong>Read bootstrap intervals code</strong> block loads the manuscript intervals for the saved fit.</li>
-<li><strong>Use your own data.</strong> <a href="#try-your-own-map">Try this with your own map</a> for the fitting template. <a href="foundations.html">Foundations</a> shows the complete copy-and-run workflow with practice data, including how to get a probability difference and its uncertainty.</li>
+<li><strong>Fit the models in R.</strong> Use the <a href="#open-the-workbook">publisher’s spreadsheet</a> and choose <strong>Fresh fit</strong> to estimate the models yourself. Use the analysis bundle and <strong>Saved fit</strong> to inspect the exact manuscript fits and intervals printed here. Both routes join at <a href="#inspect-the-codes-and-the-predictor">model setup</a>. You can <a href="#inspect-the-codes-and-the-predictor">stop after counting</a> if the observed proportions answer your question.</li>
+<li><strong>Use your own data.</strong> <a href="#try-your-own-map">Try this with your own map</a> for the fitting template. <a href="foundations.html">Foundations</a> shows why you might count, fit a separate regression, or fit items jointly.</li>
 </ul>
 <p><strong>Optional.</strong> Open <a href="#repeat-the-fits-with-gllvmtmb">the gllvmTMB comparison</a> to compare packages at the same model settings, or <a href="#compare-an-unpenalised-model-and-explore-further">the gllvm comparison</a> to explore a related model with different settings.</p>
 <p>The <a href="assets/food-summary.png">food-policy results figure</a> shows how the 11 outcomes relate to a shared pattern and to one another, then shows how greenhouse-gas coding probabilities vary over time.</p>
@@ -180,7 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
 <p><a href="#use-the-prepared-data">Skip to the prepared data</a> if you want to start with the models.</p>
 <section id="open-the-workbook" class="level3">
 <h3 class="anchored" data-anchor-id="open-the-workbook">Read the original data</h3>
-<p>The original <a href="https://doi.org/10.1186/s13750-024-00333-6">systematic map by Ran et al.&nbsp;(2024)</a> supplies the original data as an Excel file. Each row describes an intervention, such as a food label or a pricing policy. Its outcome field lists the outcomes coded for that intervention, one per line. Several interventions can share the same article identifier, stored in the source column called <code>Item</code>. That column identifies the article record. The outcome items are in the outcome field.</p>
+<p>The original <a href="https://doi.org/10.1186/s13750-024-00333-6">systematic map by Ran et al.&nbsp;(2024)</a> supplies the original data as an Excel file. Download <a href="https://ndownloader.figshare.com/files/48547791">Additional file 5, the article and intervention database</a>. The <a href="https://doi.org/10.6084/m9.figshare.26705739">data record</a> also describes the file. Save it as <code>ran-2024-map.xlsx</code> in <code>../data/original</code>, relative to the folder where R is running. Create that folder if needed. Each row describes an intervention, such as a food label or a pricing policy. Its outcome field lists the outcomes coded for that intervention, one per line. Several interventions can share the same article identifier, stored in the source column called <code>Item</code>. That column identifies the article record. The outcome items are in the outcome field.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -230,7 +230,7 @@ See the eleven exact labels in the source data
 </div>
 </div>
 </div>
-<p>A 1 means the label occurs in the intervention’s outcome list. A 0 means the label is absent from that list. This describes reporting in the map. It does not tell us whether the outcome occurred in the underlying study. In the original Food Policy data we check that the outcome lists are filled in before coding. In your own map, keep an unknown response as missing if you cannot tell whether the item was present. See <a href="foundations.html#missing-responses-and-predictors">missing responses and predictors</a>.</p>
+<p>A 1 means the label occurs in the intervention’s outcome list. A 0 means the label is absent from that list. This describes reporting in the map. It does not tell us whether the outcome occurred in the underlying study. In the original Food Policy data we check that the outcome lists are filled in before coding. In your own map, keep an unknown response as missing if you cannot tell whether the item was present. See <a href="methods-reference.html#missing-responses-and-predictors">missing responses and predictors</a>.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyNA</span>(outcome_text), <span class="fu">all</span>(<span class="fu">nzchar</span>(<span class="fu">trimws</span>(outcome_text))))</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>outcome_lists <span class="ot">&lt;-</span> <span class="fu">strsplit</span>(<span class="fu">gsub</span>(<span class="st">"</span><span class="sc">\r</span><span class="st">"</span>, <span class="st">""</span>, outcome_text), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>, <span class="at">fixed =</span> <span class="cn">TRUE</span>)</span>
@@ -274,11 +274,11 @@ See the eleven exact labels in the source data
 </div>
 <div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>Y[example_id, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Changed consumption of animal sourced foods 
-                                          1 
-   Changed consumption of plant-based foods 
-                                          0 
-                   Greenhouse gas emissions 
+<pre><code>Changed consumption of animal sourced foods
+                                          1
+   Changed consumption of plant-based foods
+                                          0
+                   Greenhouse gas emissions
                                           0 </code></pre>
 </div>
 </div>
@@ -290,14 +290,19 @@ See the eleven exact labels in the source data
 </div>
 </section>
 <section id="use-the-prepared-data" class="level3">
-<h3 class="anchored" data-anchor-id="use-the-prepared-data">Use the prepared data</h3>
-<p>The preparation code gives us two objects. <code>Y</code> holds the 0s and 1s, and <code>x</code> holds publication year on the scale used by the model. Both follow the same row order. The fitting code below uses <code>food$Y</code> and <code>food$x</code> from the prepared copy. To use the data you just prepared, run <code>source("qsm-workflow.R")</code> and replace the prepared-data read with <code>food &lt;- list(Y = Y, x = x, ids = seq_len(nrow(Y)), name = colnames(Y))</code>. Continue with the preview and setup below. See <a href="index.html#before-you-start">how to get the example files</a>.</p>
-<p>The supplied input contains the same article matrix and predictor.</p>
+<h3 class="anchored" data-anchor-id="use-the-prepared-data">Choose original or prepared data</h3>
+<p>If you ran the original spreadsheet steps above, change <code>data_route</code> to <code>"original"</code>. The model will use the codes and predictor you just prepared. Keep <code>"prepared"</code> to load the copy in the analysis bundle. Put the <a href="qsm-workflow.R">tutorial R script</a> in your working folder. It supplies reshaping, fit checks and probabilities. See the <a href="methods-reference.html#tutorial-r-helpers">helper reference</a> for what each function takes and returns.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"qsm-workflow.R"</span>)</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>food <span class="ot">&lt;-</span> <span class="fu">read_food</span>(<span class="st">"../data/prepared/food-input.rds"</span>)</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(food<span class="sc">$</span>Y)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Change this to "original" after running the spreadsheet steps.</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>data_route <span class="ot">&lt;-</span> <span class="st">"prepared"</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (data_route <span class="sc">==</span> <span class="st">"original"</span>) {</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  food <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">Y =</span> Y, <span class="at">x =</span> x, <span class="at">ids =</span> <span class="fu">rownames</span>(Y), <span class="at">name =</span> <span class="fu">colnames</span>(Y))</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  food <span class="ot">&lt;-</span> <span class="fu">read_food</span>(<span class="st">"../data/prepared/food-input.rds"</span>)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(food<span class="sc">$</span>Y)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 227  11</code></pre>
 </div>
@@ -357,33 +362,33 @@ Inspect all outcome frequencies and publication years
 <div class="cell">
 <div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sort</span>(<span class="fu">colSums</span>(food<span class="sc">$</span>Y))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>                                                                                    Water use 
-                                                                                           13 
-                                                  Willingness to pay for animal sourced foods 
-                                                                                           14 
-Willingness to pay for climate certified products/products with less Greenhouse gas emissions 
-                                                                                           21 
-                                              Changed consumption of products of local origin 
-                                                                                           25 
-                                              Willingness to pay for products of local origin 
-                                                                                           25 
- Change consumption of climate certified products/products with less Greenhouse gas emissions 
-                                                                                           36 
-                     Changed consumption of organic products/products with less pesticide use 
-                                                                                           40 
-                 Willingness to pay for organic products/products with less use of pesticides 
-                                                                                           45 
-                                                                     Greenhouse gas emissions 
-                                                                                           46 
-                                                     Changed consumption of plant-based foods 
-                                                                                           47 
-                                                  Changed consumption of animal sourced foods 
+<pre><code>                                                                                    Water use
+                                                                                           13
+                                                  Willingness to pay for animal sourced foods
+                                                                                           14
+Willingness to pay for climate certified products/products with less Greenhouse gas emissions
+                                                                                           21
+                                              Changed consumption of products of local origin
+                                                                                           25
+                                              Willingness to pay for products of local origin
+                                                                                           25
+ Change consumption of climate certified products/products with less Greenhouse gas emissions
+                                                                                           36
+                     Changed consumption of organic products/products with less pesticide use
+                                                                                           40
+                 Willingness to pay for organic products/products with less use of pesticides
+                                                                                           45
+                                                                     Greenhouse gas emissions
+                                                                                           46
+                                                     Changed consumption of plant-based foods
+                                                                                           47
+                                                  Changed consumption of animal sourced foods
                                                                                            87 </code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">codes_per_article =</span> <span class="fu">rowSums</span>(food<span class="sc">$</span>Y))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>codes_per_article
- 0  1  2  3  4  5  6 
+ 0  1  2  3  4  5  6
 17 93 68 31 15  1  2 </code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">animal_food =</span> food<span class="sc">$</span>Y[, food_item], <span class="at">greenhouse_gas =</span> food<span class="sc">$</span>Y[, emissions_item])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -396,19 +401,21 @@ animal_food   0   1
 <div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">year =</span> food_preview<span class="sc">$</span>year)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>year
-1999 2001 2002 2004 2005 2006 2008 2009 2010 2011 2012 2013 2014 2015 2016 2017 
-   1    1    1    1    2    1    2    1    5    7    4   14    9   12   22   15 
-2018 2019 2020 2021 2022 
+1999 2001 2002 2004 2005 2006 2008 2009 2010 2011 2012 2013 2014 2015 2016 2017
+   1    1    1    1    2    1    2    1    5    7    4   14    9   12   22   15
+2018 2019 2020 2021 2022
   25   20   39   36    9 </code></pre>
 </div>
 </div>
 </details>
 <p>Publication year is a continuous predictor. The fit uses <code>x = (year - 2018) / 10</code>, so 2018 is 0, 2015 is −0.3 and 2020 is 0.2. Each item can change differently over time. In the model table, each article has one row per item. Rows from the same article share the <code>record</code> code and year value <code>x</code>. The <code>value</code> column gives the item’s 0 or 1 code.</p>
-<p>Choose one route for this chapter. Keep the same route for both packages when comparing their results. Use <code>"saved"</code> to reproduce the displayed values or change it to <code>"fresh"</code> before running any model calls. The folded blocks labelled <strong>Saved fit code</strong> are needed only on the saved route. On the fresh route, use <strong>Fresh fit</strong> instead. If you switch routes, start a new R session and run the setup and fits again.</p>
+<p>Choose one fit route for the chapter. Use <code>"fresh"</code> to estimate a model from your inputs and check its output. Use <code>"saved"</code> with the bundle for the selected manuscript fits and their saved intervals. Keep the route the same when comparing packages. The folded blocks labelled <strong>Saved fit code</strong> are needed only on the saved route. On the fresh route, use <strong>Fresh fit</strong> instead. If you switch routes, start a new R session and run the setup and fits again.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>fit_route <span class="ot">&lt;-</span> <span class="st">"saved"</span></span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">make_long</span>(food<span class="sc">$</span>Y, food<span class="sc">$</span>x, food<span class="sc">$</span>ids)</span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">show_record</span>(long), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Starting with the original data calls for a fresh fit.</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Change the default to "fresh" below if you also want to refit the prepared data.</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>fit_route <span class="ot">&lt;-</span> <span class="cf">if</span> (data_route <span class="sc">==</span> <span class="st">"original"</span>) <span class="st">"fresh"</span> <span class="cf">else</span> <span class="st">"saved"</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">make_long</span>(food<span class="sc">$</span>Y, food<span class="sc">$</span>x, food<span class="sc">$</span>ids)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">show_record</span>(long), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  record                   record_id item
 1      1 Abadie (2016) (ID:69085471)  i01
@@ -465,7 +472,7 @@ animal_food   0   1
 <span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<p>The fresh-fit chunk stops if the <a href="foundations.html#is-the-fit-ready">three numerical checks</a> fail. If it stops, inspect the warnings and try another starting value for this model before interpreting it. Read any warnings even when all three checks pass.</p>
+<p>The fresh-fit chunk stops if the <a href="methods-reference.html#is-the-fit-ready">three numerical checks</a> fail. If it stops, inspect the warnings and try another starting value for this model before interpreting it. Read any warnings even when all three checks pass.</p>
 </section>
 <section id="inspect-and-interpret-the-fit" class="level3">
 <h3 class="anchored" data-anchor-id="inspect-and-interpret-the-fit">Inspect and interpret the fit</h3>
@@ -493,7 +500,7 @@ animal_food   0   1
 </section>
 <section id="add-the-predictor" class="level2">
 <h2 class="anchored" data-anchor-id="add-the-predictor">Ask how reporting changes with year</h2>
-<p><a href="foundations.html#compare-model-stages">Compare fits with and without predictors</a> to see what changed in the correlations and communalities, and why it helps to check rank (the number of latent variables) at both stages.</p>
+<p><a href="methods-reference.html#compare-model-stages">Compare fits with and without predictors</a> to see what changed in the correlations and communalities, and why it helps to check rank (the number of latent variables) at both stages.</p>
 <p>Now ask how greenhouse-gas coding probabilities vary with publication year. Use the same 11 items and one shared pattern. Adding <code>item:x</code> lets reporting change differently over time for each item. The year coefficient describes one decade on the model scale at a fixed latent score. We convert the fitted values to percentages below.</p>
 <p>At each year, we can ask about the chance of greenhouse-gas coding across all articles, the chance of both codes together, or the chance of greenhouse-gas coding among articles with the food code. This model holds the loadings and residual scale fixed across predictor values, so the latent-response correlations stay fixed too.</p>
 <section id="fit-with-glmmtmb-1" class="level3">
@@ -532,7 +539,7 @@ animal_food   0   1
 <span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<p>The fresh-fit chunk stops if the <a href="foundations.html#is-the-fit-ready">three numerical checks</a> fail. If it stops, inspect the warnings and try another starting value for this model before interpreting it. Read any warnings even when all three checks pass.</p>
+<p>The fresh-fit chunk stops if the <a href="methods-reference.html#is-the-fit-ready">three numerical checks</a> fail. If it stops, inspect the warnings and try another starting value for this model before interpreting it. Read any warnings even when all three checks pass.</p>
 </section>
 <section id="inspect-and-interpret-the-fit-1" class="level3">
 <h3 class="anchored" data-anchor-id="inspect-and-interpret-the-fit-1">Inspect and interpret the fit</h3>
@@ -570,7 +577,7 @@ animal_food   0   1
 <p>The communality is 0.24. The shared pattern accounts for about a quarter of the underlying variation in greenhouse-gas reporting at a given year.</p>
 <section id="compare-emissions-coding-across-years" class="level4">
 <h4 class="anchored" data-anchor-id="compare-emissions-coding-across-years">Compare emissions coding across years</h4>
-<p>How often does the model expect greenhouse-gas emissions to be coded in 2015 and 2020? The first percentage is for all articles. The second asks the same question among articles with the animal-source food code, which plays the role of Item 1 in the <a href="foundations.html#ask-three-questions-of-the-same-records">Box 2 lab</a>. Greenhouse-gas emissions plays the role of Item 3.</p>
+<p>How often does the model expect greenhouse-gas emissions to be coded in 2015 and 2020? The first percentage is for all articles. The second asks the same question among articles with the animal-source food code, which plays the role of Item 1 in the <a href="methods-reference.html#ask-three-questions-of-the-same-records">Box 2 lab</a>. Greenhouse-gas emissions plays the role of Item 3.</p>
 <p><strong>Read:</strong> Use the printed results below. <strong>Run:</strong> Start with <strong>Run the manuscript example</strong> in the <a href="#chapter-guide">chapter guide</a>, then complete the <a href="#fit-with-glmmtmb-1">fit with publication year</a> before running this block.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>years <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2015</span>, <span class="dv">2020</span>)</span>
@@ -604,7 +611,7 @@ animal_food   0   1
 <summary>
 How does the model turn the year coefficient into a percentage?
 </summary>
-<p>The year coefficient is the change per decade on the probit scale at the same latent score. The calculation below recovers the across-article percentages above. In the <a href="foundations.html#from-one-set-of-scores-to-many">Box 2 lab</a>, we averaged <code>pnorm()</code> over simulated scores. Here the shared contribution and the probit residual are independent, so their variances add. Both are normal, so their sum is normal too. Dividing the predicted mean by the resulting standard deviation, <code>sqrt(shared[emissions_item] + 1)</code>, lets us calculate the same average with a single <code>pnorm()</code> call.</p>
+<p>The year coefficient is the change per decade on the probit scale at the same latent score. The calculation below recovers the across-article percentages above. In the <a href="methods-reference.html#from-one-set-of-scores-to-many">Box 2 lab</a>, we averaged <code>pnorm()</code> over simulated scores. Here the shared contribution and the probit residual are independent, so their variances add. Both are normal, so their sum is normal too. Dividing the predicted mean by the resulting standard deviation, <code>sqrt(shared[emissions_item] + 1)</code>, lets us calculate the same average with a single <code>pnorm()</code> call.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>coefficients <span class="ot">&lt;-</span> <span class="fu">fixef</span>(food_year_glmm)<span class="sc">$</span>cond</span>
 <span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Find the year coefficient for the emissions item.</span></span>
@@ -838,7 +845,7 @@ How does the model turn the year coefficient into a percentage?
 2      7.3  -1.1  18.1</code></pre>
 </div>
 </div>
-<p>To obtain those intervals, the analysis kept publication years fixed, drew new latent scores and simulated new 0/1 codes from the fitted model. Each simulated dataset was refitted using the same specification and penalties, with failed starts tracked in the analysis record. We calculate a separate interval for each displayed estimate. The intervals leave model and penalty choice outside the calculation, and coverage has not been assessed. The <a href="foundations.html#check-the-fit-and-uncertainty">bootstrap walkthrough</a> shows how one simulated response matrix is generated.</p>
+<p>To obtain those intervals, the analysis kept publication years fixed, drew new latent scores and simulated new 0/1 codes from the fitted model. Each simulated dataset was refitted using the same specification and penalties, with failed starts tracked in the analysis record. We calculate a separate interval for each displayed estimate. The intervals leave model and penalty choice outside the calculation, and coverage has not been assessed. The <a href="methods-reference.html#check-the-fit-and-uncertainty">bootstrap walkthrough</a> shows how one simulated response matrix is generated.</p>
 <p>Each of the separate campaigns (with and without the predictor) simulated 1,000 datasets, and all 1,000 had a qualifying refit. The interval endpoints are the 2.5th and 97.5th percentiles of the replicate estimates. Optimiser starts are attempts within a dataset.</p>
 </section>
 <section id="what-would-i-report" class="level3">
@@ -853,7 +860,7 @@ How does the model turn the year coefficient into a percentage?
 <p>In the long-data calls below, <code>trait</code> and <code>unit</code> are the package’s argument names. Pass our <code>item</code> and <code>record</code> columns to them.</p>
 <p>Open this section if you want to compare the results from two R packages with the same model settings, or fit from a table with one column per item. For a fresh fit, the prior table puts the settings that discourage extreme estimates in one place.</p>
 <p>These calls use the same loading penalty as the manuscript fit. The setting is a standard deviation of 0.75. The item intercepts and year slopes have no fixed-effect penalty. The <code>gllvmTMB 0.9.0</code> release still supports these controls. The printed results use the saved versions named below.</p>
-<p>We use long data here to match the <code>glmmTMB</code> walkthrough. <code>gllvmTMB</code> can also take a wide table with one row per record and one column per response. See <a href="foundations.html#wide-format-in-gllvmtmb">the wide-format route</a>.</p>
+<p>We use long data here to match the <code>glmmTMB</code> walkthrough. <code>gllvmTMB</code> can also take a wide table with one row per record and one column per response. See <a href="methods-reference.html#wide-format-in-gllvmtmb">the wide-format route</a>.</p>
 <details>
 <summary>
 Use the unified prior table in gllvmTMB 0.9.0
@@ -1061,7 +1068,7 @@ gllvmTMB              30.8             13.8</code></pre>
 <span id="cb66-8"><a href="#cb66-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> food_gllvm_prob, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>Food code present  Food code absent 
+<pre><code>Food code present  Food code absent
              30.9              13.9 </code></pre>
 </div>
 </div>
@@ -1116,7 +1123,7 @@ gllvmTMB              30.8             13.8</code></pre>
 </section>
 <section id="try-your-own-map" class="level2">
 <h2 class="anchored" data-anchor-id="try-your-own-map">Try this with your own map</h2>
-<p>Use the fitting template below to choose a predictor or retry a fit. For a year comparison on your own data, follow the <a href="foundations.html#adapt-the-restoration-example">Foundations adaptation steps</a>, including <a href="foundations.html#restoration-report">how to calculate and report a probability difference and its uncertainty</a>.</p>
+<p><a href="foundations.html#count-one-item-by-year">Count one item across two years</a> if your question includes all studies with known codes. If you want to compare reporting among studies with another code, <a href="foundations.html#compare-two-items-on-your-map">adapt the two-item comparison</a>. Use the fitting template below to choose a predictor or retry a fit.</p>
 <details>
 <summary>
 R template for fitting and retrying with your map data
@@ -1161,7 +1168,7 @@ R template for fitting and retrying with your map data
 <div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(Y))</span>
 <span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(x))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p><strong>If there are unknowns</strong>, first check whether the original data distinguish them from assessed absences. The reshaping helper requires complete inputs. For unknown responses, see the <a href="foundations.html#missing-responses-and-predictors">missing-response options in Foundations</a> and use a fitting route that handles them explicitly. A missing predictor can affect every response from a record. Decide which records can contribute or use a supported missing-predictor model, and report your choice.</p>
+<p><strong>If there are unknowns</strong>, first check whether the original data distinguish them from assessed absences. The reshaping helper requires complete inputs. For unknown responses, see the <a href="methods-reference.html#missing-responses-and-predictors">missing-response example</a> and use a fitting route that handles them explicitly. A missing predictor can affect every response from a record. Decide which records can contribute or use a supported missing-predictor model, and report your choice.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
 <span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"qsm-workflow.R"</span>)</span>
@@ -1243,7 +1250,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
       toggleBodyColorMode(bsSheetEl);
     }
   }
-  toggleBodyColorPrimary();  
+  toggleBodyColorPrimary();
   const icon = "";
   const anchorJS = new window.AnchorJS();
   anchorJS.options = {
@@ -1253,7 +1260,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
   anchorJS.add('.anchored');
   const isCodeAnnotation = (el) => {
     for (const clz of el.classList) {
-      if (clz.startsWith('code-annotation-')) {                     
+      if (clz.startsWith('code-annotation-')) {
         return true;
       }
     }
@@ -1273,11 +1280,11 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
       button.setAttribute("data-bs-toggle", "tooltip");
       button.setAttribute("data-bs-placement", "left");
       button.setAttribute("data-bs-title", "Copied!");
-      tooltip = new bootstrap.Tooltip(button, 
-        { trigger: "manual", 
+      tooltip = new bootstrap.Tooltip(button,
+        { trigger: "manual",
           customClass: "code-copy-button-tooltip",
           offset: [0, -8]});
-      tooltip.show();    
+      tooltip.show();
     }
     setTimeout(function() {
       if (tooltip) {
@@ -1353,7 +1360,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
     if (onUntriggerFn) {
       config.onUntrigger = onUntriggerFn;
     }
-    window.tippy(el, config); 
+    window.tippy(el, config);
   }
   const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
   for (var i=0; i<noterefs.length; i++) {
@@ -1428,7 +1435,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
     tippyHover(xref, undefined, function(instance) {
       instance.disable();
       let url = xref.getAttribute('href');
-      let hash = undefined; 
+      let hash = undefined;
       if (url.startsWith('#')) {
         hash = url;
       } else {
@@ -1456,7 +1463,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
             if (note !== null) {
               const html = processXRef(id, note);
               instance.setContent(html);
-            } 
+            }
           }).finally(() => {
             instance.enable();
             instance.show();
@@ -1480,7 +1487,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
             }
             const html = processXRef(null, note);
             instance.setContent(html);
-          } 
+          }
         }).finally(() => {
           instance.enable();
           instance.show();
@@ -1520,7 +1527,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
             height = bottom - top;
           }
           if (top !== null && height !== null && parent !== null) {
-            // cook up a div (if necessary) and position it 
+            // cook up a div (if necessary) and position it
             let div = window.document.getElementById("code-annotation-line-highlight");
             if (div === null) {
               div = window.document.createElement("div");
