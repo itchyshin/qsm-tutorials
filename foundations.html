@@ -376,7 +376,7 @@ Repeat the refit to get a teaching interval
 <ol type="1">
 <li>Start by deciding what one row represents. In <a href="#restoration-import">Read the original notes</a>, point <code>read.csv()</code> to your file. Rename the column that uniquely identifies each record to <code>study</code> and the numeric year column to <code>year</code>. Keep <code>asset_base</code> so R can load the model helper. Replace the example outcome names in the <code>head()</code> check.</li>
 <li>In <a href="#restoration-coding">Turn the notes into codes</a>, set <code>items</code> to your outcome column names. If your columns contain words, set <code>key</code> to the labels your map uses for presence, checked absence and unknown. If the columns already contain numeric 0, 1 and <code>NA</code>, check those values and replace the word-to-number conversion with <code>Y &lt;- as.matrix(records[items])</code>. Take a look at the first rows of <code>Y</code>.</li>
-<li>Choose the conditioning and target outcomes and two comparison years in <a href="#restoration-counts">Count first</a> and <a href="#restoration-report">Estimate and report the change</a>. Replace the example outcome names in both blocks. If you change the reference year, replace 2015 in both the fitting and comparison blocks. Use the same records and coding rules when interpreting the counts and the fit. Check who is counted before fitting, then report the probabilities, difference and, if you run the longer refit, the interval from your own analysis.</li>
+<li>Choose which code selects the records and which code you want to count within those records. Here, survival selects the studies and cover is what we count. Replace both example codes and choose two years in <a href="#restoration-counts">Count first</a> and <a href="#restoration-report">Estimate and report the change</a>. If you change the reference year, replace 2015 in both the fitting and comparison blocks. Use the same records and coding rules when interpreting the counts and the fit. Check who is counted before fitting, then report the probabilities, difference and, if you run the longer refit, the interval from your own analysis.</li>
 </ol>
 </section>
 <section id="key-terms" class="level2">
@@ -980,7 +980,7 @@ item_3_when_item_1_present
                      0.225                      0.452 </code></pre>
 </div>
 </div>
-<p>Compare these with the proportions from the simulated counts. They estimate the same quantities in different ways. The count uses a draw of the residual for each item. The probability calculation uses <code>pnorm()</code> to average over that residual before averaging over scores. In <a href="food-policy.html#read-the-communality-and-year-effect">Food Policy: compare years</a>, publication year supplies the fixed predictor value.</p>
+<p>Compare these with the proportions from the simulated counts. They estimate the same quantities in different ways. The count uses a draw of the residual for each item. The probability calculation uses <code>pnorm()</code> to average over that residual before averaging over scores. In <a href="food-policy.html#compare-emissions-coding-across-years">Food Policy: compare years</a>, publication year supplies the fixed predictor value.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1019,8 +1019,8 @@ Explain what changed after shortening the arrow
 <section id="try-the-same-ideas-on-real-maps" class="level4">
 <h4 class="anchored" data-anchor-id="try-the-same-ideas-on-real-maps">Try the same ideas on real maps</h4>
 <ul>
-<li>In <a href="food-policy.html#read-the-communality-and-year-effect">Food Policy, compare greenhouse-gas coding across years</a>. See how averaging over scores gives a fitted coding probability at each year.</li>
-<li>In <a href="wash.html#inspect-and-interpret-the-fit-1">WASH, compare service-quality coding among studies with the knowledge code</a>. Find the fitted correlation between WASH knowledge and service quality, then compare the conditional probabilities by inclusion group.</li>
+<li>In <a href="food-policy.html#compare-emissions-coding-across-years">Food Policy, compare greenhouse-gas coding across years</a>. Read the fitted percentages for all articles and for articles with the animal-source food code.</li>
+<li>In <a href="wash.html#inspect-and-interpret-the-fit-1">WASH, compare service-quality coding among studies with the knowledge code</a>. Compare the fitted percentages for studies with a recorded inclusion component and studies with none recorded.</li>
 </ul>
 </section>
 </section>

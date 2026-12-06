@@ -568,7 +568,10 @@ animal_food   0   1
 </div>
 </div>
 <p>The communality is 0.24. The shared pattern accounts for about a quarter of the underlying variation in greenhouse-gas reporting at a given year.</p>
-<p><strong>Compare years.</strong> How often does the model expect greenhouse-gas emissions to be coded in 2015 and 2020? Read the first percentage across all articles and the second only among articles with the animal-source food code.</p>
+<section id="compare-emissions-coding-across-years" class="level4">
+<h4 class="anchored" data-anchor-id="compare-emissions-coding-across-years">Compare emissions coding across years</h4>
+<p>How often does the model expect greenhouse-gas emissions to be coded in 2015 and 2020? The first percentage is for all articles. The second asks the same question among articles with the animal-source food code, which plays the role of Item 1 in the <a href="foundations.html#ask-three-questions-of-the-same-records">Box 2 lab</a>. Greenhouse-gas emissions plays the role of Item 3.</p>
+<p><strong>Read:</strong> Use the printed results below. <strong>Run:</strong> Start with <strong>Run the manuscript example</strong> in the <a href="#chapter-guide">chapter guide</a>, then complete the <a href="#fit-with-glmmtmb-1">fit with publication year</a> before running this block.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>years <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2015</span>, <span class="dv">2020</span>)</span>
 <span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="co"># The fit measures years in decades from 2018.</span></span>
@@ -617,6 +620,7 @@ How does the model turn the year coefficient into a percentage?
 </div>
 </div>
 </details>
+</section>
 </section>
 </section>
 <section id="check-the-fit-and-its-uncertainty" class="level2">
