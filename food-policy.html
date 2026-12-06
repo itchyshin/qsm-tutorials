@@ -180,7 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
 <p><a href="#use-the-prepared-data">Skip to the prepared data</a> if you want to start with the models.</p>
 <section id="open-the-workbook" class="level3">
 <h3 class="anchored" data-anchor-id="open-the-workbook">Read the original data</h3>
-<p>The original <a href="https://doi.org/10.1186/s13750-024-00333-6">systematic map by Ran et al.&nbsp;(2024)</a> supplies the original data as an Excel file. Each row describes an intervention, such as a food label or a pricing policy. Its outcome field lists the outcomes coded for that intervention, one per line. Several interventions can share the same article identifier, stored in the column called <code>Item</code>.</p>
+<p>The original <a href="https://doi.org/10.1186/s13750-024-00333-6">systematic map by Ran et al.&nbsp;(2024)</a> supplies the original data as an Excel file. Each row describes an intervention, such as a food label or a pricing policy. Its outcome field lists the outcomes coded for that intervention, one per line. Several interventions can share the same article identifier, stored in the source column called <code>Item</code>. That column identifies the article record. The outcome items are in the outcome field.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -403,29 +403,33 @@ animal_food   0   1
 </div>
 </div>
 </details>
-<p>Publication year is a continuous predictor. The fit uses <code>x = (year - 2018) / 10</code>, so 2018 is 0, 2015 is −0.3 and 2020 is 0.2. Each outcome can have a different slope per decade. To give <code>glmmTMB</code> and <code>gllvmTMB</code> the same data in long form, we make one row per article and item. The same article has the same <code>unit</code> and <code>x</code> on each row, while <code>trait</code> identifies the outcome and <code>value</code> is its 0/1 code.</p>
+<p>Publication year is a continuous predictor. The fit uses <code>x = (year - 2018) / 10</code>, so 2018 is 0, 2015 is −0.3 and 2020 is 0.2. Each item can change differently over time. In the model table, each article has one row per item. Rows from the same article share the <code>record</code> code and year value <code>x</code>. The <code>value</code> column gives the item’s 0 or 1 code.</p>
 <p>Choose one route for this chapter. Keep the same route for both packages when comparing their results. Use <code>"saved"</code> to reproduce the displayed values or change it to <code>"fresh"</code> before running any model calls. The folded blocks labelled <strong>Saved fit code</strong> are needed only on the saved route. On the fresh route, use <strong>Fresh fit</strong> instead. If you switch routes, start a new R session and run the setup and fits again.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>fit_route <span class="ot">&lt;-</span> <span class="st">"saved"</span></span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">make_long</span>(food<span class="sc">$</span>Y, food<span class="sc">$</span>x, food<span class="sc">$</span>ids)</span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>long[long<span class="sc">$</span>unit <span class="sc">==</span> long<span class="sc">$</span>unit[<span class="dv">1</span>], ][<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, ]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">show_record</span>(long), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>    value trait unit    x
-1       1   i01    1 -0.2
-228     1   i02    1 -0.2
-455     1   i03    1 -0.2</code></pre>
+<pre><code>  record                   record_id item
+1      1 Abadie (2016) (ID:69085471)  i01
+2      1 Abadie (2016) (ID:69085471)  i02
+3      1 Abadie (2016) (ID:69085471)  i03
+                                    item_name value    x
+1 Changed consumption of animal sourced foods     1 -0.2
+2    Changed consumption of plant-based foods     1 -0.2
+3                    Greenhouse gas emissions     1 -0.2</code></pre>
 </div>
 </div>
-<p>These are three rows for the first record in the wide table. The first model unit is Abadie (2016) (ID:69085471). Here <code>i01</code>, <code>i02</code> and <code>i03</code> are the three outcomes in the preview. Keeping the order of the records and outcomes the same matters when we compare models across packages.</p>
+<p>The three printed rows belong to the same article. Read the article ID and item names beside the shorter model codes.</p>
 </section>
 <section id="describe-associations-without-a-predictor" class="level2">
 <h2 class="anchored" data-anchor-id="describe-associations-without-a-predictor">See which codes occur together</h2>
-<p>First, fit all 11 outcomes without publication year. This is the <strong>intercept-only model</strong>. Each item has a baseline level, or intercept. A <a href="foundations.html#term-latent-variable">latent variable</a> gives each article a position on a shared pattern of coding, and a <em>loading</em> says how strongly an item relates to that pattern. We use one latent variable here. Probit turns the sum of the model terms into a coding probability. A sum of zero gives 50%. A zero-centred normal penalty with standard deviation (SD) 0.75 shrinks large loadings. The item intercepts are unpenalised.</p>
+<p>First, fit all 11 outcomes without publication year. Each item has a baseline level, or intercept. A <a href="foundations.html#term-latent-variable">latent variable</a> gives each article a position on a shared pattern of coding, and a <em>loading</em> says how strongly an item relates to that pattern. We use one latent variable here. Probit turns the sum of the model terms into a coding probability. A sum of zero gives 50%. A zero-centred normal penalty with standard deviation (SD) 0.75 shrinks large loadings. The item intercepts are unpenalised.</p>
 <section id="fit-with-glmmtmb" class="level3">
 <h3 class="anchored" data-anchor-id="fit-with-glmmtmb">Fit without the predictor (glmmTMB)</h3>
 <p>If you jumped here, run <a href="#define-the-records-and-response-items">data preparation</a> and <a href="#inspect-the-codes-and-the-predictor">model setup</a> first.</p>
 <p><a href="wash.html#fit-with-glmmtmb">See the corresponding WASH section</a>.</p>
-<p>The formula gives each item its own intercept (<code>0 + trait</code>). The <code>rr()</code> term gives articles one shared latent variable (<code>d = 1</code>). The call shows the model for one start, meaning one initial set of parameter values for the optimiser. It is displayed for running in R. The page reads results from the saved three-start analysis.</p>
+<p>The formula gives each item its own intercept (<code>0 + item</code>). The <code>rr()</code> term gives articles one shared latent variable (<code>d = 1</code>). The call shows the model for one start, meaning one initial set of parameter values for the optimiser. It is displayed for running in R. The page reads results from the saved three-start analysis.</p>
 <p><strong>Choose a route.</strong> With <code>fit_route = "fresh"</code>, run <strong>Fresh fit</strong> and check its output. With <code>fit_route = "saved"</code>, run <strong>Saved fit</strong>. Then continue to the interpretation.</p>
 <p><strong>Fresh fit</strong></p>
 <p>The <code>control</code> line asks R to search for smaller improvements before stopping. See <a href="foundations.html#restoration-optimiser">what the tighter tolerance does</a> in the practice fit.</p>
@@ -434,11 +438,11 @@ animal_food   0   1
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
 <span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>loading_prior <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">prior =</span> <span class="st">"normal(0,0.75)"</span>, <span class="at">class =</span> <span class="st">"ranef"</span>, <span class="at">coef =</span> <span class="st">"unit"</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">prior =</span> <span class="st">"normal(0,0.75)"</span>, <span class="at">class =</span> <span class="st">"ranef"</span>, <span class="at">coef =</span> <span class="st">"record"</span></span>
 <span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Each item gets an intercept. d = 1 fits one shared pattern across articles.</span></span>
 <span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>food_free_glmm_fresh <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
-<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">1</span>),</span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>),</span>
 <span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">priors =</span> loading_prior,</span>
 <span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Use the worked example’s tighter stopping tolerance.</span></span>
 <span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">control =</span> <span class="fu">glmmTMBControl</span>(<span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-12</span>))</span>
@@ -466,26 +470,31 @@ animal_food   0   1
 <section id="inspect-and-interpret-the-fit" class="level3">
 <h3 class="anchored" data-anchor-id="inspect-and-interpret-the-fit">Inspect and interpret the fit</h3>
 <p>Use your selected fit to look at the relationship between animal-source food and greenhouse-gas coding. The probability calculation averages over the articles’ unobserved positions on the shared dimension.</p>
-<p>Here <code>s</code> denotes animal-source food and <code>t</code> denotes greenhouse-gas coding. The output gives each item’s probability (<code>item_s</code>, <code>item_t</code>), the probability of both (<code>joint</code>), and the probability of <code>t</code> among records where <code>s</code> is present (<code>t_given_s</code>) or absent (<code>t_given_not_s</code>).</p>
+<p>The table lists the fitted percentages for each item, for both together, and for the second item within each group defined by the first.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>free_r <span class="ot">&lt;-</span> <span class="fu">latent_cor_glmmtmb</span>(food_free_glmm)</span>
 <span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(free_r[animal, ghg], <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.398</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">pair_probabilities</span>(food_free_glmm, animal, ghg, <span class="at">predictor =</span> <span class="cn">FALSE</span>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>probabilities <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(food_free_glmm, animal, ghg, <span class="at">predictor =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="fu">label_pair_probabilities</span>(probabilities, <span class="st">"animal-source food"</span>, <span class="st">"greenhouse-gas emissions"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>       item_s        item_t         joint     t_given_s t_given_not_s 
-        0.386         0.199         0.122         0.316         0.126 </code></pre>
+<pre><code>                                                           Question Percent
+1                                                animal-source food    38.6
+2                                          greenhouse-gas emissions    19.9
+3                                                        Both items    12.2
+4    greenhouse-gas emissions among records with animal-source food    31.6
+5 greenhouse-gas emissions among records without animal-source food    12.6</code></pre>
 </div>
 </div>
-<p>The correlation of 0.398 describes two <a href="foundations.html#term-latent-response">latent responses</a>, the underlying continuous quantities that give rise to the binary codes. The fitted <strong>conditional probability</strong> of greenhouse-gas coding is 31.6% among articles with the animal-source food code and 12.6% among articles without it. These probabilities come from the intercept-only fit. All three starts passed the numerical screen in the saved attempts.</p>
+<p>The correlation of 0.398 describes two <a href="foundations.html#term-latent-response">latent responses</a>, the underlying continuous quantities that give rise to the binary codes. The fitted <strong>conditional probability</strong> of greenhouse-gas coding is 31.6% among articles with the animal-source food code and 12.6% among articles without it. These probabilities come from the fit without publication year. All three starts passed the numerical screen in the saved attempts.</p>
 </section>
 </section>
 <section id="add-the-predictor" class="level2">
 <h2 class="anchored" data-anchor-id="add-the-predictor">Ask how reporting changes with year</h2>
-<p><a href="foundations.html#compare-model-stages">Compare the intercept-only and adjusted fits</a> to see what changed in the correlations and communalities, and why it helps to check rank (the number of latent variables) at both stages.</p>
-<p>Now ask how greenhouse-gas coding probabilities vary with publication year. Use the same 11 outcomes and one latent variable, and add a separate year slope for each outcome (<code>trait:x</code>). A slope gives the change in an item’s probit-scale predictor over a decade, holding its latent score fixed.</p>
+<p><a href="foundations.html#compare-model-stages">Compare fits with and without predictors</a> to see what changed in the correlations and communalities, and why it helps to check rank (the number of latent variables) at both stages.</p>
+<p>Now ask how greenhouse-gas coding probabilities vary with publication year. Use the same 11 items and one shared pattern. Adding <code>item:x</code> lets reporting change differently over time for each item. The year coefficient describes one decade on the model scale at a fixed latent score. We convert the fitted values to percentages below.</p>
 <p>At each year, we can ask about the chance of greenhouse-gas coding across all articles, the chance of both codes together, or the chance of greenhouse-gas coding among articles with the food code. This model holds the loadings and residual scale fixed across predictor values, so the latent-response correlations stay fixed too.</p>
 <section id="fit-with-glmmtmb-1" class="level3">
 <h3 class="anchored" data-anchor-id="fit-with-glmmtmb-1">Fit with the predictor (glmmTMB)</h3>
@@ -499,9 +508,9 @@ animal_food   0   1
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
 <span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>loading_prior <span class="ot">&lt;-</span> <span class="fu">make_priors</span>(long, <span class="at">loading_sd =</span> <span class="fl">0.75</span>)</span>
-<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Add a year slope for each item with trait:x. Keep the same loading penalty.</span></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Allow reporting to change differently over time for each item.</span></span>
 <span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>food_year_glmm_fresh <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
-<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> trait<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">1</span>),</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> item<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>),</span>
 <span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">priors =</span> loading_prior,</span>
 <span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">control =</span> <span class="fu">glmmTMBControl</span>(<span class="at">optCtrl =</span> <span class="fu">list</span>(<span class="at">rel.tol =</span> <span class="fl">1e-12</span>))</span>
 <span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a>)</span>
@@ -534,11 +543,16 @@ animal_food   0   1
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.353</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>p2018 <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(food_year_glmm, animal, ghg, <span class="at">x =</span> <span class="dv">0</span>)</span>
-<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(p2018, <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="co"># A year value of 0 means 2018 in this fit.</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>p2018 <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(food_year_glmm, animal, ghg, <span class="at">x =</span> <span class="dv">0</span>)</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a><span class="fu">label_pair_probabilities</span>(p2018, <span class="st">"animal-source food"</span>, <span class="st">"greenhouse-gas emissions"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>       item_s        item_t         joint     t_given_s t_given_not_s 
-        0.407         0.207         0.125         0.308         0.138 </code></pre>
+<pre><code>                                                           Question Percent
+1                                                animal-source food    40.7
+2                                          greenhouse-gas emissions    20.7
+3                                                        Both items    12.5
+4    greenhouse-gas emissions among records with animal-source food    30.8
+5 greenhouse-gas emissions among records without animal-source food    13.8</code></pre>
 </div>
 </div>
 <p>In 2018, the fitted greenhouse-gas probability is 30.8% among articles with the animal-source food code and 13.8% among those without it. These are estimates for a specific year. The predictor-free probabilities of 31.6% and 12.6% came from a separate fit without year. An interval for the difference between models would require a comparison designed to estimate that difference.</p>
@@ -547,7 +561,7 @@ animal_food   0   1
 <h3 class="anchored" data-anchor-id="read-the-communality-and-year-effect">Read the communality and compare years</h3>
 <p><strong>Communality.</strong> Take the shared variance for greenhouse-gas coding and divide it by the total latent-response variance. In this probit model the total is the shared variance plus one. The result tells us how much of the underlying variation in greenhouse-gas coding the common pattern represents after accounting for year.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>shared <span class="ot">&lt;-</span> <span class="fu">diag</span>(<span class="fu">as.matrix</span>(<span class="fu">VarCorr</span>(food_year_glmm)<span class="sc">$</span>cond<span class="sc">$</span>unit))</span>
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>shared <span class="ot">&lt;-</span> <span class="fu">diag</span>(<span class="fu">record_covariance</span>(food_year_glmm))</span>
 <span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">unname</span>(shared[ghg] <span class="sc">/</span> (shared[ghg] <span class="sc">+</span> <span class="dv">1</span>)), <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.24</code></pre>
@@ -825,6 +839,7 @@ animal_food   0   1
 </section>
 <section id="repeat-the-fits-with-gllvmtmb" class="level2">
 <h2 class="anchored" data-anchor-id="repeat-the-fits-with-gllvmtmb">Optional: repeat the fits with gllvmTMB</h2>
+<p>In the long-data calls below, <code>trait</code> and <code>unit</code> are the package’s argument names. Pass our <code>item</code> and <code>record</code> columns to them.</p>
 <p>Open this section if you want to compare the results from two R packages with the same model settings, or fit from a table with one column per item. For a fresh fit, the prior table puts the settings that discourage extreme estimates in one place.</p>
 <p>These calls use the same loading penalty as the manuscript fit. The setting is a standard deviation of 0.75. The item intercepts and year slopes have no fixed-effect penalty. The <code>gllvmTMB 0.9.0</code> release still supports these controls. The printed results use the saved versions named below.</p>
 <p>We use long data here to match the <code>glmmTMB</code> walkthrough. <code>gllvmTMB</code> can also take a wide table with one row per record and one column per response. See <a href="foundations.html#wide-format-in-gllvmtmb">the wide-format route</a>.</p>
@@ -870,8 +885,8 @@ Use the unified prior table in gllvmTMB 0.9.0
 <span id="cb54-7"><a href="#cb54-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">loading_ridge =</span> <span class="fl">0.75</span>, <span class="at">n_init =</span> <span class="dv">6</span>L, <span class="at">se =</span> <span class="cn">TRUE</span></span>
 <span id="cb54-8"><a href="#cb54-8" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb54-9"><a href="#cb54-9" aria-hidden="true" tabindex="-1"></a>food_free_native_fresh <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMB</span>(</span>
-<span id="cb54-10"><a href="#cb54-10" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> <span class="fu">latent</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">1</span>, <span class="at">unique =</span> <span class="cn">FALSE</span>),</span>
-<span id="cb54-11"><a href="#cb54-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">trait =</span> <span class="st">"trait"</span>, <span class="at">unit =</span> <span class="st">"unit"</span>,</span>
+<span id="cb54-10"><a href="#cb54-10" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> <span class="fu">latent</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>, <span class="at">unique =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb54-11"><a href="#cb54-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">trait =</span> <span class="st">"item"</span>, <span class="at">unit =</span> <span class="st">"record"</span>,</span>
 <span id="cb54-12"><a href="#cb54-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">control =</span> food_free_control</span>
 <span id="cb54-13"><a href="#cb54-13" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb54-14"><a href="#cb54-14" aria-hidden="true" tabindex="-1"></a><span class="fu">check_gllvmtmb_settings</span>(food_free_native_fresh, <span class="at">loading_sd =</span> <span class="fl">0.75</span>)</span>
@@ -916,7 +931,7 @@ gllvmTMB     0.316         0.126</code></pre>
 <p>If you jumped here, start with <a href="#define-the-records-and-response-items">data preparation</a> and <a href="#inspect-the-codes-and-the-predictor">model setup</a>. For the comparison table, also run the <a href="#fit-with-glmmtmb-1">glmmTMB fit with the predictor</a> and its interpretation code using the same route.</p>
 <p>Now fit the model with the predictor.</p>
 <p><a href="wash.html#repeat-with-gllvmtmb-1">See the corresponding WASH section</a>.</p>
-<p>Add the same <code>trait:x</code> term to the long-data <code>gllvmTMB</code> specification and keep the probit link, one latent variable, loading penalty and Laplace approximation.</p>
+<p>Add the same <code>item:x</code> term to the long-data <code>gllvmTMB</code> specification and keep the probit link, one latent variable, loading penalty and Laplace approximation.</p>
 <p><strong>Choose a route.</strong> With <code>fit_route = "fresh"</code>, run <strong>Fresh fit</strong> and check its output. With <code>fit_route = "saved"</code>, run <strong>Saved fit</strong>. Then continue to the interpretation.</p>
 <p><strong>Fresh fit</strong></p>
 <div class="cell">
@@ -931,8 +946,8 @@ gllvmTMB     0.316         0.126</code></pre>
 <span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">loading_ridge =</span> <span class="fl">0.75</span>, <span class="at">n_init =</span> <span class="dv">1</span>L, <span class="at">se =</span> <span class="cn">TRUE</span></span>
 <span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb58-9"><a href="#cb58-9" aria-hidden="true" tabindex="-1"></a>food_year_native_fresh <span class="ot">&lt;-</span> gllvmTMB<span class="sc">::</span><span class="fu">gllvmTMB</span>(</span>
-<span id="cb58-10"><a href="#cb58-10" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> trait<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">latent</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">1</span>, <span class="at">unique =</span> <span class="cn">FALSE</span>),</span>
-<span id="cb58-11"><a href="#cb58-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">trait =</span> <span class="st">"trait"</span>, <span class="at">unit =</span> <span class="st">"unit"</span>,</span>
+<span id="cb58-10"><a href="#cb58-10" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> item<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">latent</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>, <span class="at">unique =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb58-11"><a href="#cb58-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">trait =</span> <span class="st">"item"</span>, <span class="at">unit =</span> <span class="st">"record"</span>,</span>
 <span id="cb58-12"><a href="#cb58-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">control =</span> food_year_control</span>
 <span id="cb58-13"><a href="#cb58-13" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb58-14"><a href="#cb58-14" aria-hidden="true" tabindex="-1"></a><span class="fu">check_gllvmtmb_settings</span>(food_year_native_fresh, <span class="at">loading_sd =</span> <span class="fl">0.75</span>)</span>
@@ -1070,7 +1085,7 @@ gllvmTMB              30.8             13.8</code></pre>
 <span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a>food_weaker<span class="sc">$</span>attempts</span>
 <span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a>food_no_penalty <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
-<span id="cb68-5"><a href="#cb68-5" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> trait<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">1</span>),</span>
+<span id="cb68-5"><a href="#cb68-5" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> item<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>),</span>
 <span id="cb68-6"><a href="#cb68-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>), <span class="at">priors =</span> <span class="cn">NULL</span></span>
 <span id="cb68-7"><a href="#cb68-7" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb68-8"><a href="#cb68-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(food_no_penalty)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -1103,7 +1118,7 @@ R template for fitting and retrying with your map data
 </div>
 <p>If your question is how often both codes appear, report the count in the 1/1 cell and the number of records with both codes known. If you ask how often the second code appears among records with the first code, use the first-item 1 row and count only known second-item values in the denominator. You can report these counts without fitting.</p>
 <p>For a joint model, save the <a href="qsm-workflow.R">R helper</a> in your working folder. In the private bundle it is already in the <code>tutorials</code> folder. Then choose how to handle the predictor.</p>
-<p><strong>No predictor.</strong> Skip the predictor chunks and use <code>x &lt;- rep(0, nrow(Y))</code> to give the reshaping helper a placeholder. Run the model without <code>trait:x</code> and use <code>my_fit</code> when extracting a result. The zero column plays no part in that model.</p>
+<p><strong>No predictor.</strong> Skip the predictor chunks and use <code>x &lt;- rep(0, nrow(Y))</code> to give the reshaping helper a placeholder. Run the model without <code>item:x</code> and use <code>my_fit</code> when extracting a result. The zero column plays no part in that model.</p>
 <p><strong>Numerical predictor.</strong> Replace <code>year</code> with the name of your numerical column. Here we subtract 2018 so that zero represents 2018, then divide by ten so the coefficient describes a decade.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a>year <span class="ot">&lt;-</span> records[[<span class="st">"year"</span>]]</span>
@@ -1130,20 +1145,20 @@ R template for fitting and retrying with your map data
 <span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"qsm-workflow.R"</span>)</span>
 <span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">make_long</span>(Y, x, id)</span>
 <span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb74-5"><a href="#cb74-5" aria-hidden="true" tabindex="-1"></a><span class="co"># The model uses row numbers as units. Keep the link to your workbook.</span></span>
-<span id="cb74-6"><a href="#cb74-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">data.frame</span>(<span class="at">unit =</span> <span class="fu">seq_along</span>(id), <span class="at">workbook_id =</span> id))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb74-5"><a href="#cb74-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Check which article ID and item each model code represents.</span></span>
+<span id="cb74-6"><a href="#cb74-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">show_record</span>(long), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>For shared patterns, start with a model without predictors. This first call illustrates one latent variable and no penalty. Examine the warnings and fit before trying more latent variables or adding a penalty.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a>my_fit <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
-<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">1</span>),</span>
+<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>),</span>
 <span id="cb75-3"><a href="#cb75-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>)</span>
 <span id="cb75-4"><a href="#cb75-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>If you have a predictor and the question concerns an adjusted association, add <code>trait:x</code>. This gives each item its own predictor coefficient. Check sparse item-by-predictor combinations and reconsider the number of latent variables after adding the predictor.</p>
+<p>If you have a predictor and the question concerns an adjusted association, add <code>item:x</code>. This gives each item its own predictor coefficient. Check sparse item-by-predictor combinations and reconsider the number of latent variables after adding the predictor.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a>my_adjusted <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
-<span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">+</span> trait<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> trait <span class="sc">|</span> unit, <span class="at">d =</span> <span class="dv">1</span>),</span>
+<span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> item<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>),</span>
 <span id="cb76-3"><a href="#cb76-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>)</span>
 <span id="cb76-4"><a href="#cb76-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>

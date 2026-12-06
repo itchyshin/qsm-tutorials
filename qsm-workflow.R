@@ -4,21 +4,59 @@ make_long <- function(Y, x, ids = seq_len(nrow(Y))) {
             !anyDuplicated(ids), !is.null(colnames(Y)), !anyDuplicated(colnames(Y)),
             !anyNA(Y), all(Y %in% 0:1), !anyNA(x))
   n <- nrow(Y); p <- ncol(Y)
-  data.frame(value=as.vector(Y), trait=factor(rep(sprintf('i%02d',seq_len(p)),each=n)),
-             unit=factor(rep(seq_len(n),times=p)), x=rep(x,times=p))
+  data.frame(value=as.vector(Y), item=factor(rep(sprintf('i%02d',seq_len(p)),each=n)),
+             record=factor(rep(seq_len(n),times=p)), x=rep(x,times=p),
+             record_id=rep(as.character(ids),times=p),
+             item_name=rep(colnames(Y),each=n))
+}
+
+# Show the original labels beside the model's record and item codes.
+show_record <- function(long, record = long$record[1L]) {
+  rows <- long[long$record == record,
+               c("record", "record_id", "item", "item_name", "value", "x")]
+  rownames(rows) <- NULL
+  rows
+}
+
+# Read older saved fits without changing their data or formulas.
+check_saved_records <- function(fit, long, predictor = TRUE) {
+  frame <- fit$frame
+  stopifnot(
+    identical(as.numeric(frame$value), as.numeric(long$value)),
+    identical(as.character(frame[["trait"]]), as.character(long$item)),
+    identical(as.character(frame[["unit"]]), as.character(long$record))
+  )
+  if (predictor) stopifnot(identical(as.numeric(frame$x), as.numeric(long$x)))
+  invisible(fit)
+}
+
+record_covariance <- function(fit) {
+  groups <- glmmTMB::VarCorr(fit)$cond
+  stopifnot(length(groups) == 1L, names(groups) %in% c("record", "unit"))
+  as.matrix(groups[[1L]])
+}
+
+# Put the item names and denominators directly on the displayed result.
+label_pair_probabilities <- function(probabilities, first_item, second_item) {
+  columns <- c("item_s", "item_t", "joint", "t_given_s", "t_given_not_s")
+  labels <- c(first_item, second_item, "Both items",
+              paste(second_item, "among records with", first_item),
+              paste(second_item, "among records without", first_item))
+  data.frame(Question = labels, Percent = round(100 * probabilities[columns], 1),
+             row.names = NULL)
 }
 
 make_priors <- function(d, fixed_sd = NULL, loading_sd = .75, predictor=TRUE) {
-  X <- model.matrix(if(predictor) ~ 0 + trait + trait:x else ~0 + trait, data=d)
-  if (is.null(fixed_sd)) return(data.frame(prior=sprintf('normal(0,%s)',loading_sd),class='ranef',coef='unit'))
+  X <- model.matrix(if(predictor) ~ 0 + item + item:x else ~0 + item, data=d)
+  if (is.null(fixed_sd)) return(data.frame(prior=sprintf('normal(0,%s)',loading_sd),class='ranef',coef='record'))
   data.frame(prior=c(rep(sprintf('normal(0,%s)',fixed_sd),ncol(X)),sprintf('normal(0,%s)',loading_sd)),
-             class=c(rep('fixef',ncol(X)),'ranef'),coef=c(colnames(X),'unit'))
+             class=c(rep('fixef',ncol(X)),'ranef'),coef=c(colnames(X),'record'))
 }
 
 fit_glmmtmb <- function(d, q, fixed_sd=NULL, loading_sd=.75, seeds=c(101L,202L,303L,404L,505L,606L), predictor=TRUE) {
   stopifnot(requireNamespace('glmmTMB',quietly=TRUE))
   priors <- make_priors(d,fixed_sd,loading_sd,predictor); results <- vector('list',length(seeds)); anchor <- NULL
-  formula <- if(predictor) value~0+trait+trait:x+rr(0+trait|unit,d=q) else value~0+trait+rr(0+trait|unit,d=q)
+  formula <- if(predictor) value~0+item+item:x+rr(0+item|record,d=q) else value~0+item+rr(0+item|record,d=q)
   template <- glmmTMB::glmmTMB(formula,data=d,family=binomial('probit'),priors=priors,doFit=FALSE)$parameters
   for (j in seq_along(seeds)) {
     set.seed(seeds[j]); warns <- character(); start <- NULL
@@ -45,7 +83,7 @@ fit_glmmtmb <- function(d, q, fixed_sd=NULL, loading_sd=.75, seeds=c(101L,202L,3
 }
 
 latent_cor_glmmtmb <- function(fit) {
-  S<-as.matrix(glmmTMB::VarCorr(fit)$cond$unit)
+  S<-record_covariance(fit)
   R<-S/outer(sqrt(diag(S)+1),sqrt(diag(S)+1));diag(R)<-1;R
 }
 
@@ -53,8 +91,8 @@ latent_cor_glmmtmb <- function(fit) {
 # For probit responses, integrating over the normal latent variables yields a
 # bivariate normal distribution for a selected pair of latent responses.
 pair_probabilities <- function(fit, s, t, x=0, predictor=TRUE) {
-  S<-as.matrix(glmmTMB::VarCorr(fit)$cond$unit);beta<-glmmTMB::fixef(fit)$cond
-  n<-nrow(S); expected<-paste0('trait',sprintf('i%02d',seq_len(n)))
+  S<-record_covariance(fit);beta<-glmmTMB::fixef(fit)$cond
+  n <- nrow(S); expected <- rownames(S)
   expected_beta<-if(predictor)c(expected,paste0(expected,':x')) else expected
   stopifnot(s!=t,s>=1,t>=1,s<=n,t<=n,length(beta)==length(expected_beta),
             identical(names(beta),expected_beta))
@@ -72,7 +110,8 @@ read_food <- function(path) {
                             all(abs(a$X$year_dec-(a$year-2018)/10)<1e-10))
   if(!is.null(rownames(a$Y))) stopifnot(!anyDuplicated(rownames(a$Y)))
   if(!is.null(rownames(a$Y)) && !is.null(names(a$year))) stopifnot(identical(rownames(a$Y),names(a$year)))
-  list(Y=a$Y,x=a$X$year_dec,ids=seq_len(nrow(a$Y)),name=colnames(a$Y))
+  ids <- if (is.null(rownames(a$Y))) seq_len(nrow(a$Y)) else rownames(a$Y)
+  list(Y=a$Y,x=a$X$year_dec,ids=ids,name=colnames(a$Y))
 }
 
 read_wash <- function(outcomes_path,inclusion_path) {
@@ -82,7 +121,7 @@ read_wash <- function(outcomes_path,inclusion_path) {
   b<-b[match(a$record_id,b$record_id),,drop=FALSE];stopifnot(identical(a$record_id,b$record_id),all(b$gesi %in% 0:1))
   Y<-as.matrix(a[,setdiff(names(a),c('record_id','source_publication_ids')),drop=FALSE]);stopifnot(!anyNA(Y),all(Y %in% 0:1))
   Y<-Y[,colSums(Y)>=10,drop=FALSE];stopifnot(nrow(Y)==463L,ncol(Y)==21L)
-  list(Y=Y,x=b$gesi,ids=seq_len(nrow(Y)),name=colnames(Y))
+  list(Y=Y,x=b$gesi,ids=a$record_id,name=colnames(Y))
 }
 
 fit_gllvm_comparison <- function(a,q,link='probit') {
@@ -142,12 +181,12 @@ check_gllvmtmb_settings <- function(fit, loading_sd, fixed_sd = NULL, coefficien
 
 fit_gllvmtmb_comparison <- function(d,q,fixed_sd=NULL,loading_sd=.75,predictor=TRUE,n_init=1L) {
   stopifnot(requireNamespace('gllvmTMB',quietly=TRUE))
-  X<-model.matrix(if(predictor) ~0+trait+trait:x else ~0+trait,d)
+  X<-model.matrix(if(predictor) ~0+item+item:x else ~0+item,d)
   control_args<-list(integration='laplace',aghq=FALSE,laplace_auto_refit=FALSE,loading_ridge=loading_sd,n_init=n_init,se=TRUE)
   if(!is.null(fixed_sd)) control_args$fixed_effect_priors<-data.frame(coefficient=colnames(X),mean=0,sd=fixed_sd)
-  formula<-if(predictor) value~0+trait+trait:x+latent(0+trait|unit,d=q,unique=FALSE) else value~0+trait+latent(0+trait|unit,d=q,unique=FALSE)
+  formula<-if(predictor) value~0+item+item:x+latent(0+item|record,d=q,unique=FALSE) else value~0+item+latent(0+item|record,d=q,unique=FALSE)
   fit<-gllvmTMB::gllvmTMB(formula,
-    data=d,trait='trait',unit='unit',family=binomial('probit'),
+    data=d,trait = "item", unit = "record",family=binomial('probit'),
     control=do.call(gllvmTMB::gllvmTMBcontrol,control_args))
   check_gllvmtmb_settings(fit, loading_sd, fixed_sd, colnames(X))
   fit

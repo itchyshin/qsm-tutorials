@@ -38,7 +38,7 @@ if (!isTRUE(checks$convergence == 0 &&
 }
 
 ## ---- first-result ----
-# Add unit residual variance on each item's probit scale.
+# Add 1 to each item’s variance for the part the shared pattern leaves unexplained.
 shared <- as.matrix(VarCorr(fit)$cond$record)
 fitted_cor <- cov2cor(shared + diag(length(items)))
 generating_cor <- cov2cor(tcrossprod(loadings) + diag(length(items)))
