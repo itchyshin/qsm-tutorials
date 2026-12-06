@@ -254,6 +254,16 @@ fit_checks <- function(model) {
   )
 }
 
+# Stop the lesson if the numerical checks fail, before using the estimates.
+require_usable_fit <- function(model) {
+  checks <- fit_checks(model)
+  if (!isTRUE(checks$code == 0 && checks$positive_hessian &&
+              is.finite(checks$max_gradient) && checks$max_gradient <= 0.001)) {
+    stop("The fit did not pass the numerical checks. Read any warnings and see 'Is the fit ready?' in the Methods reference.", call. = FALSE)
+  }
+  invisible(checks)
+}
+
 # A paired conditional probability comparison for two predictor values.
 qsm_pair_contrast <- function(fit, s, t, x_values) {
   stopifnot(length(x_values) == 2L, all(is.finite(x_values)))

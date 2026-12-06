@@ -283,7 +283,7 @@ greenhouse_gas greenhouse_gas        2       1       1</code></pre>
 </section>
 <section id="missing-responses-and-predictors" class="level3">
 <h3 class="anchored" data-anchor-id="missing-responses-and-predictors">Missing responses and predictors</h3>
-<p>A missing response means the code for one item is unknown. Keep it as <code>NA</code>. A missing predictor means a characteristic used to explain the codes is unavailable. Its value may be needed for every item in that record, so decide how to handle it before fitting and report which records contribute.</p>
+<p>A missing response means the code for one item is unknown. Mark it as <code>NA</code> if you need a placeholder in a table with one row per study. When you fit the model using one row per study and item, leave out the unknown response rows and keep the known ones, including assessed absences coded as 0. A missing predictor means a characteristic used to explain the codes is unavailable. Its value may be needed for every item in that record, so decide how to handle it before fitting and report which records contribute.</p>
 <p>In versions of <code>gllvmTMB</code> that support <a href="https://itchyshin.github.io/gllvmTMB/reference/miss_control.html"><code>miss_control()</code></a>, the default drops individual missing response cells from the long data. An option keeps them in the table and excludes them from the likelihood. Missing predictors trigger an error by default. To model a missing predictor within the fit, supply an explicit imputation model in a supported specification. Check the help for your installed version with <code>help("miss_control", package = "gllvmTMB")</code>. The two manuscript examples have complete analysis inputs. The demonstration below shows a <code>glmmTMB</code> route on the fictional restoration data.</p>
 <section id="missing-worked-example" class="level4">
 <h4 class="anchored" data-anchor-id="missing-worked-example">Keep known responses from an incomplete study</h4>
@@ -335,26 +335,39 @@ year   FALSE TRUE
 723       R03           erosion     0</code></pre>
 </div>
 </div>
-<p>R03 keeps its survival, richness and erosion responses. The unchecked cover entry contributes no observed response. The <a href="qsm-workflow.R">tutorial helper</a> calculates the numerical checks and conditional probabilities for both fits.</p>
+<p>R03 keeps its survival, richness and erosion codes. We omit just its unchecked cover row from the fit. Fit the same model to both tables to see whether keeping these three known responses changes the answer. The <a href="qsm-workflow.R">tutorial helper</a> checks both fits before we compare their estimates.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmmTMB)</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>helper <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="at">fileext =</span> <span class="st">".R"</span>)</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">download.file</span>(<span class="fu">paste0</span>(asset_base, <span class="st">"/qsm-workflow.R"</span>), helper, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(helper)</span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>complete_fit <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> item<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>),</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>                        <span class="at">data =</span> long_complete, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>))</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>known_fit <span class="ot">&lt;-</span> <span class="fu">update</span>(complete_fit, <span class="at">data =</span> long_known)</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>checks <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">complete_records =</span> <span class="fu">fit_checks</span>(complete_fit), <span class="at">known_cells =</span> <span class="fu">fit_checks</span>(known_fit))</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(checks)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>complete_fit <span class="ot">&lt;-</span> <span class="fu">glmmTMB</span>(</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> item<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>),</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long_complete, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep the model the same. Change only which rows it uses.</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>known_fit <span class="ot">&lt;-</span> <span class="fu">update</span>(complete_fit, <span class="at">data =</span> long_known)</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="fu">require_usable_fit</span>(complete_fit)</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="fu">require_usable_fit</span>(known_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Both checks are silent when they pass. If either stops with an error or the model warns, <a href="#is-the-fit-ready">check the fit</a> before comparing probabilities.</p>
+<details>
+<summary>
+See the numerical checks for both fits
+</summary>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">complete_records =</span> <span class="fu">fit_checks</span>(complete_fit),</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">known_responses =</span> <span class="fu">fit_checks</span>(known_fit)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                 code positive_hessian max_gradient
 complete_records    0             TRUE 0.0008802404
-known_cells         0             TRUE 0.0003968684</code></pre>
+known_responses     0             TRUE 0.0003968684</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(checks<span class="sc">$</span>code <span class="sc">==</span> <span class="dv">0</span>), <span class="fu">all</span>(checks<span class="sc">$</span>positive_hessian),</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">is.finite</span>(checks<span class="sc">$</span>max_gradient)), <span class="fu">all</span>(checks<span class="sc">$</span>max_gradient <span class="sc">&lt;=</span> <span class="fl">0.001</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
+</details>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>survival_item <span class="ot">&lt;-</span> <span class="fu">match</span>(<span class="st">"seedling_survival"</span>, items)</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>cover_item <span class="ot">&lt;-</span> <span class="fu">match</span>(<span class="st">"plant_cover"</span>, items)</span>
@@ -396,16 +409,21 @@ known_cells      49.3 74.8</code></pre>
 <td>One row per record and item. Use complete binary codes and a complete predictor. The missing-response walkthrough above builds its own table to keep known cells.</td>
 </tr>
 <tr class="even">
+<td><code>require_usable_fit()</code></td>
+<td><code>require_usable_fit(known_fit)</code>. Supply the fitted <code>glmmTMB</code> object.</td>
+<td>Continues silently if the numerical checks pass. Stops with a message if they fail. Read and resolve warnings from the fit separately.</td>
+</tr>
+<tr class="odd">
 <td><code>fit_checks()</code></td>
 <td><code>fit_checks(complete_fit)</code>. Supply the fitted <code>glmmTMB</code> object.</td>
 <td>Convergence code, Hessian flag and largest absolute gradient. Read warnings and assess estimates and fitted patterns separately.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>qsm_pair_contrast()</code></td>
 <td><code>qsm_pair_contrast(complete_fit, survival_item, cover_item, x_years)</code>. Supply the ordered item positions and two scaled predictor values.</td>
 <td>Two probabilities for the outcome item among records with the first item. Subtract in your chosen direction. This helper expects the tutorial’s probit model with one predictor and item-specific intercepts and slopes.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>qsm_pair_refits()</code></td>
 <td><code>qsm_pair_refits(map_fit, long, survival_item, cover_item, x_years, B = 1)</code>. Supply the same fit, complete long data and comparison from Foundations.</td>
 <td>One row per simulated dataset, with its contrast and numerical-screen result. This lesson demonstrates one refit. Inspect the refit procedure before using repeated results for an interval.</td>

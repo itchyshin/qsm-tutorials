@@ -313,7 +313,7 @@ year    0  1
 <section id="restoration-fit" class="level3">
 <h3 class="anchored" data-anchor-id="restoration-fit">Fit a joint model and check the output</h3>
 <p>The joint model uses the same 239 eligible studies and all four items. R03 still has three known codes. If incomplete records are common in your map, first <a href="methods-reference.html#missing-responses-and-predictors">check missingness by year and fit the known responses</a>.</p>
-<p>The next block loads <a href="qsm-workflow.R">qsm-workflow.R</a>, a script written for these tutorials. <code>make_long()</code> puts each record–item pair on its own row. <code>fit_checks()</code> reads three numerical checks from the model. The probability and refit helpers come from the same script. See the <a href="methods-reference.html#tutorial-r-helpers">helper reference</a> for arguments, examples and limits.</p>
+<p>The next block loads <a href="qsm-workflow.R">qsm-workflow.R</a>, a script written for these tutorials. <code>make_long()</code> puts each record–item pair on its own row. <code>require_usable_fit()</code> checks whether the fitting calculation settled before we use the estimates. The probability and refit helpers come from the same script. See the <a href="methods-reference.html#tutorial-r-helpers">helper reference</a> for arguments, examples and limits.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>helper <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="at">fileext =</span> <span class="st">".R"</span>)</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">download.file</span>(<span class="fu">paste0</span>(asset_base, <span class="st">"/qsm-workflow.R"</span>), helper, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
@@ -332,16 +332,17 @@ year    0  1
 </div>
 <p>The first three rows all describe R01. Each row gives the code for one item in that study. The helper keeps the original study ID and item name alongside the shorter codes used by the model.</p>
 <p>The model gives each outcome its own starting level and change with year. Year is the <strong>predictor</strong>, the recorded characteristic we use to ask how reporting varies. In the formula, <code>value</code> is the 0 or 1 code and <code>x</code> is time in decades from 2015. The <code>|</code> inside <code>rr()</code> groups rows from the same record. One shared pattern lets the four outcomes vary together after accounting for year. This is a <a href="#term-gllvm">generalised linear latent-variable model (GLLVM)</a>, fitted here with the R package <code>glmmTMB</code>.</p>
+<div id="shared-study-score-diagram">
 <div class="cell" data-layout-align="default">
 <div class="cell-output-display">
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
-<pre class="mermaid mermaid-js">%%{init: {"htmlLabels": false}}%%
+<pre class="mermaid mermaid-js">%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     accTitle: One shared restoration score connects four items
     accDescr: A score for each study contributes to the model for seedling survival, plant cover, species richness and erosion.
-    S["One shared score for each study"]
+    S["One shared score&lt;br/&gt;for each study"]
     S --&gt; A["Seedling survival"]
     S --&gt; B["Plant cover"]
     S --&gt; C["Species richness"]
@@ -349,6 +350,7 @@ flowchart LR
 </pre>
 </div>
 <p></p></figure><p></p>
+</div>
 </div>
 </div>
 </div>
@@ -367,16 +369,24 @@ What do latent variable and probit mean here?
 <span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  value <span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> item <span class="sc">+</span> item<span class="sc">:</span>x <span class="sc">+</span> <span class="fu">rr</span>(<span class="dv">0</span> <span class="sc">+</span> item <span class="sc">|</span> record, <span class="at">d =</span> <span class="dv">1</span>),</span>
 <span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> long, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="st">"probit"</span>)</span>
 <span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>checks <span class="ot">&lt;-</span> <span class="fu">fit_checks</span>(map_fit)</span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>checks</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Stop here if the fitting calculation has not settled.</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="fu">require_usable_fit</span>(map_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The check is silent when it passes. Read any warnings from the fit before continuing. If the check stops with an error, use the guidance below before reporting an estimate. For your own map, also compare the fitted results with the counts you observed.</p>
+<details>
+<summary>
+What does the fit check look for?
+</summary>
+<p>The convergence code tells us how the fitting algorithm stopped. The Hessian and gradient help us see whether it stopped near a minimum of the quantity it was trying to minimise. A large gradient means the algorithm may have stopped while that quantity was still changing appreciably. These are checks on the calculation. Compare fitted and observed patterns to assess whether the model describes your data.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fit_checks</span>(map_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  code positive_hessian max_gradient
 1    0             TRUE 0.0008802404</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(checks<span class="sc">$</span>code <span class="sc">==</span> <span class="dv">0</span>, checks<span class="sc">$</span>positive_hessian,</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>          <span class="fu">is.finite</span>(checks<span class="sc">$</span>max_gradient), checks<span class="sc">$</span>max_gradient <span class="sc">&lt;=</span> <span class="fl">0.001</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>This fit passes the three checks. Continue to the estimates if your output shows code 0, a positive-definite Hessian (<code>TRUE</code>), and a maximum gradient at or below 0.001, and you have resolved any warnings. The 0.001 cutoff is the check we use in this tutorial. The gradient tells us how much the fitting objective is still changing near the estimates. The Hessian tells us whether it curves upwards there in all directions. These checks describe the calculation. Read the warnings, look for unusually large coefficients or loadings, and compare fitted combinations with observed counts before relying on the model for your own map.</p>
+<p><a href="methods-reference.html#is-the-fit-ready">See the three checks and how to respond</a>.</p>
+</details>
 <details>
 <summary>
 Open only if the fit check fails
