@@ -38,7 +38,8 @@ record_covariance <- function(fit) {
 
 # Put the item names and denominators directly on the displayed result.
 label_pair_probabilities <- function(probabilities, first_item, second_item) {
-  columns <- c("item_s", "item_t", "joint", "t_given_s", "t_given_not_s")
+  columns <- c("first_item_across_records", "second_item_across_records", "both_items",
+               "second_item_when_first_present", "second_item_when_first_absent")
   labels <- c(first_item, second_item, "Both items",
               paste(second_item, "among records with", first_item),
               paste(second_item, "among records without", first_item))
@@ -102,7 +103,11 @@ pair_probabilities <- function(fit, s, t, x=0, predictor=TRUE) {
   joint<-integrate(function(z) dnorm(z)*pnorm((b+rho*z)/sqrt(1-rho^2)),lower=-a,upper=Inf,rel.tol=1e-10)$value
   ps<-pnorm(a);pt<-pnorm(b)
   if(!is.finite(ps) || ps<=0 || ps>=1) stop('Conditioning probability is zero or numerically one; conditional probabilities are unavailable.')
-  setNames(unname(c(ps,pt,joint,joint/ps,(pt-joint)/(1-ps))),c('item_s','item_t','joint','t_given_s','t_given_not_s'))
+  setNames(
+    unname(c(ps, pt, joint, joint / ps, (pt - joint) / (1 - ps))),
+    c("first_item_across_records", "second_item_across_records", "both_items",
+      "second_item_when_first_present", "second_item_when_first_absent")
+  )
 }
 
 read_food <- function(path) {
@@ -145,7 +150,11 @@ pair_probabilities_gllvm <- function(fit,s,t,x,nodes=c(45L,81L,161L), tolerance=
     a<-eta[s]/v[1];b<-eta[t]/v[2];ps<-pnorm(a);pt<-pnorm(b)
     if(!is.finite(ps) || ps<=0 || ps>=1) stop('Conditioning probability is zero or numerically one; conditional probabilities are unavailable.')
     joint<-integrate(function(z)dnorm(z)*pnorm((b+rho*z)/sqrt(1-rho^2)),lower=-a,upper=Inf,rel.tol=1e-10)$value
-    answer<-setNames(c(ps,pt,joint,joint/ps,(pt-joint)/(1-ps)),c('item_s','item_t','joint','t_given_s','t_given_not_s'))
+    answer <- setNames(
+      c(ps, pt, joint, joint / ps, (pt - joint) / (1 - ps)),
+      c("first_item_across_records", "second_item_across_records", "both_items",
+        "second_item_when_first_present", "second_item_when_first_absent")
+    )
     attr(answer,'integration')<-'bivariate normal integral';return(answer)
   }
   inv<-plogis
@@ -157,7 +166,11 @@ pair_probabilities_gllvm <- function(fit,s,t,x,nodes=c(45L,81L,161L), tolerance=
     P<-inv(sweep(Z%*%t(L[c(s,t),,drop=FALSE]),2,eta[c(s,t)],'+'))
     ps<-sum(weights*P[,1]);pt<-sum(weights*P[,2]);joint<-sum(weights*P[,1]*P[,2])
     if(!is.finite(ps) || ps<=0 || ps>=1) stop('Conditioning probability is zero or numerically one; conditional probabilities are unavailable.')
-    setNames(c(ps,pt,joint,joint/ps,(pt-joint)/(1-ps)),c('item_s','item_t','joint','t_given_s','t_given_not_s'))
+    setNames(
+      c(ps, pt, joint, joint / ps, (pt - joint) / (1 - ps)),
+      c("first_item_across_records", "second_item_across_records", "both_items",
+        "second_item_when_first_present", "second_item_when_first_absent")
+    )
   }
   stopifnot(length(nodes)>=2L,all(nodes>=2L),all(diff(nodes)>0),is.finite(tolerance),tolerance>0)
   previous<-calc(nodes[1]);change<-Inf
@@ -205,7 +218,8 @@ pair_probabilities_gllvmtmb <- function(fit, s, t, x=0, predictor=TRUE) {
                      lower=-a,upper=Inf,rel.tol=1e-10)$value
   ps <- pnorm(a); pt <- pnorm(b)
   if(!is.finite(ps) || ps<=0 || ps>=1) stop('Conditioning probability is numerically zero or one.')
-  c(t_given_s=unname(joint/ps),t_given_not_s=unname((pt-joint)/(1-ps)))
+  c(second_item_when_first_present = unname(joint / ps),
+    second_item_when_first_absent = unname((pt - joint) / (1 - ps)))
 }
 
 fit_checks <- function(model) {
@@ -220,7 +234,7 @@ fit_checks <- function(model) {
 qsm_pair_contrast <- function(fit, s, t, x_values) {
   stopifnot(length(x_values) == 2L, all(is.finite(x_values)))
   vapply(x_values, function(x) {
-    pair_probabilities(fit, s, t, x = x)[["t_given_s"]]
+    pair_probabilities(fit, s, t, x = x)[["second_item_when_first_present"]]
   }, numeric(1))
 }
 

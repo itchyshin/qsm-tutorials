@@ -948,11 +948,13 @@ item_1    0    1
 <span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(</span>
 <span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_1_present =</span> item_1_present <span class="sc">/</span> <span class="fu">sum</span>(counts),</span>
 <span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">both_present =</span> both <span class="sc">/</span> <span class="fu">sum</span>(counts),</span>
-<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_3_given_item_1 =</span> both <span class="sc">/</span> item_1_present</span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_3_when_item_1_present =</span> both <span class="sc">/</span> item_1_present</span>
 <span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>     item_1_present        both_present item_3_given_item_1 
-              0.503               0.228               0.454 </code></pre>
+<pre><code>            item_1_present               both_present 
+                     0.503                      0.228 
+item_3_when_item_1_present 
+                     0.454 </code></pre>
 </div>
 </div>
 <p>For both codes together, divide 2,283 by all 10,000 records (22.8%). For item 3 given item 1, use the same 2,283 and divide by the 5,032 records with item 1 present (45.4%).</p>
@@ -961,15 +963,16 @@ item_1    0    1
 <h4 class="anchored" data-anchor-id="from-one-set-of-scores-to-many">From one set of scores to many</h4>
 <p>In Box 2, <code>pnorm(eta)</code> gave a probability for one particular set of scores. Now hold the measured predictors fixed and calculate two probabilities at each simulated score pair. We use a mean of zero for each item here, as in the arrow experiment. Once the scores are fixed, the two residuals are independent, so multiply the two probabilities within each row. Then average across rows, as in Equation 9. Both probabilities in a row use the same scores. Multiplying their separate averages would lose that pairing. For the conditional probability, divide the resulting joint probability by the average probability that item 1 is present.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(scores <span class="sc">%*%</span> Lambda[<span class="dv">1</span>, ])</span>
-<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>p3 <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(scores <span class="sc">%*%</span> Lambda[<span class="dv">3</span>, ])</span>
-<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(</span>
-<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">both_present =</span> <span class="fu">mean</span>(p1 <span class="sc">*</span> p3),</span>
-<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_3_given_item_1 =</span> <span class="fu">mean</span>(p1 <span class="sc">*</span> p3) <span class="sc">/</span> <span class="fu">mean</span>(p1)</span>
-<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>item_1_probability <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(scores <span class="sc">%*%</span> Lambda[<span class="dv">1</span>, ])</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>item_3_probability <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(scores <span class="sc">%*%</span> Lambda[<span class="dv">3</span>, ])</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>both_items_probability <span class="ot">&lt;-</span> <span class="fu">mean</span>(item_1_probability <span class="sc">*</span> item_3_probability)</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">both_present =</span> both_items_probability,</span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_3_when_item_1_present =</span> both_items_probability <span class="sc">/</span> <span class="fu">mean</span>(item_1_probability)</span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>       both_present item_3_given_item_1 
-              0.225               0.452 </code></pre>
+<pre><code>              both_present item_3_when_item_1_present 
+                     0.225                      0.452 </code></pre>
 </div>
 </div>
 <p>Compare these with the proportions from the simulated counts. They estimate the same quantities in different ways. The count uses a draw of the residual for each item. The probability calculation uses <code>pnorm()</code> to average over that residual before averaging over scores. In <a href="food-policy.html#read-the-communality-and-year-effect">Food Policy: compare years</a>, publication year supplies the fixed predictor value.</p>
