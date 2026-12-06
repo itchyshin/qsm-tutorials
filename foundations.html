@@ -764,7 +764,7 @@ Read the four names used in the code
 </section>
 <section id="put-the-items-together" class="level4">
 <h4 class="anchored" data-anchor-id="put-the-items-together">Put the items together</h4>
-<p>Give each item one row in the loading matrix. The first row holds the same two loadings we just used. The two columns correspond to the two latent variables. In R, <code>%*%</code> multiplies each row by the score vector. Before you run it, which entry should match the latent-score contribution you just calculated?</p>
+<p>Give each of the four hypothetical items one row in the loading matrix. Item 1 holds the same two loadings we just used. The two columns correspond to the two latent variables. In R, <code>%*%</code> multiplies each row by the score vector. Before you run it, which entry should match the latent-score contribution you just calculated?</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>Lambda <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_1 =</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.1</span>),</span>
@@ -871,17 +871,19 @@ A latent response above zero counts as present. The angle wider than 90° gives 
 <p>Look back at items 1 and 3. Imagine turning item 3’s arrow by 180° while keeping its length. Which changes sign: the correlation, the communality, or both? Make a guess before running the code.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>turned <span class="ot">&lt;-</span> Lambda</span>
-<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>turned[<span class="dv">3</span>, ] <span class="ot">&lt;-</span> <span class="sc">-</span>turned[<span class="dv">3</span>, ]</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>turned[<span class="st">"item_3"</span>, ] <span class="ot">&lt;-</span> <span class="sc">-</span>turned[<span class="st">"item_3"</span>, ]</span>
 <span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>shared_turned <span class="ot">&lt;-</span> turned <span class="sc">%*%</span> <span class="fu">t</span>(turned)</span>
 <span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>cor_turned <span class="ot">&lt;-</span> <span class="fu">cov2cor</span>(shared_turned <span class="sc">+</span> Psi)</span>
 <span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(</span>
-<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">original =</span> <span class="fu">c</span>(<span class="at">correlation =</span> <span class="fu">cov2cor</span>(total)[<span class="dv">1</span>, <span class="dv">3</span>],</span>
-<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>               <span class="at">communality =</span> shared[<span class="dv">3</span>, <span class="dv">3</span>] <span class="sc">/</span> total[<span class="dv">3</span>, <span class="dv">3</span>]),</span>
-<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">turned =</span> <span class="fu">c</span>(<span class="at">correlation =</span> cor_turned[<span class="dv">1</span>, <span class="dv">3</span>],</span>
-<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a>             <span class="at">communality =</span> shared_turned[<span class="dv">3</span>, <span class="dv">3</span>] <span class="sc">/</span> (shared_turned[<span class="dv">3</span>, <span class="dv">3</span>] <span class="sc">+</span> <span class="dv">1</span>))</span>
-<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a>), <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>item_3_shared_variance <span class="ot">&lt;-</span> shared[<span class="st">"item_3"</span>, <span class="st">"item_3"</span>]</span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>turned_item_3_shared_variance <span class="ot">&lt;-</span> shared_turned[<span class="st">"item_3"</span>, <span class="st">"item_3"</span>]</span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(</span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">original =</span> <span class="fu">c</span>(<span class="at">correlation =</span> <span class="fu">cov2cor</span>(total)[<span class="st">"item_1"</span>, <span class="st">"item_3"</span>],</span>
+<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a>               <span class="at">communality =</span> item_3_shared_variance <span class="sc">/</span> total[<span class="st">"item_3"</span>, <span class="st">"item_3"</span>]),</span>
+<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">turned =</span> <span class="fu">c</span>(<span class="at">correlation =</span> cor_turned[<span class="st">"item_1"</span>, <span class="st">"item_3"</span>],</span>
+<span id="cb43-13"><a href="#cb43-13" aria-hidden="true" tabindex="-1"></a>             <span class="at">communality =</span> turned_item_3_shared_variance <span class="sc">/</span> (turned_item_3_shared_variance <span class="sc">+</span> <span class="dv">1</span>))</span>
+<span id="cb43-14"><a href="#cb43-14" aria-hidden="true" tabindex="-1"></a>), <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         correlation communality
 original       -0.15        0.39
@@ -895,24 +897,25 @@ Explain what changed after the turn
 <p>Turning one arrow changes the sign of its dot product with the other arrow. Its length stays the same, so its communality stays the same. Reversing a whole axis would turn that coordinate for every item and preserve the pairwise relationships.</p>
 </details>
 <p>Now start a new example with the same loadings. The 58.3% in Box 2 was for one item at specific predictors and scores. Here we set the intercept-plus-predictor contribution to zero for both items and draw fresh scores. Each item then has a 50% chance of being present across records. If the codes were independent, we would expect 0.5 × 0.5 = 0.25 together. Which side of that benchmark do you expect for each set of arrows?</p>
-<p>We draw two independent latent scores for each record. Each score comes from a normal distribution with mean zero and variance one.</p>
+<p>We draw two independent latent scores for each record. Each score comes from a normal distribution with mean zero and variance one. We simulate only Item 1 and Item 3 and keep those names on the two response columns.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
 <span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">10000</span></span>
 <span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>scores <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">2</span> <span class="sc">*</span> n), <span class="at">ncol =</span> <span class="dv">2</span>)</span>
-<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>residual <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">2</span> <span class="sc">*</span> n), <span class="at">ncol =</span> <span class="dv">2</span>)</span>
-<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>response <span class="ot">&lt;-</span> scores <span class="sc">%*%</span> <span class="fu">t</span>(Lambda[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>), ]) <span class="sc">+</span> residual</span>
-<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>response_turned <span class="ot">&lt;-</span> scores <span class="sc">%*%</span> <span class="fu">t</span>(turned[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>), ]) <span class="sc">+</span> residual</span>
-<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>proportions <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
-<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">original =</span> <span class="fu">c</span>(<span class="fu">mean</span>(response[, <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fu">mean</span>(response[, <span class="dv">2</span>] <span class="sc">&gt;</span> <span class="dv">0</span>),</span>
-<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>               <span class="fu">mean</span>(response[, <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> response[, <span class="dv">2</span>] <span class="sc">&gt;</span> <span class="dv">0</span>)),</span>
-<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">turned =</span> <span class="fu">c</span>(<span class="fu">mean</span>(response_turned[, <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fu">mean</span>(response_turned[, <span class="dv">2</span>] <span class="sc">&gt;</span> <span class="dv">0</span>),</span>
-<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>             <span class="fu">mean</span>(response_turned[, <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> response_turned[, <span class="dv">2</span>] <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
-<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(proportions) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Item 1 present"</span>, <span class="st">"Item 3 present"</span>, <span class="st">"Both present"</span>)</span>
-<span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(proportions, <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>item_pair <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"item_1"</span>, <span class="st">"item_3"</span>)</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>residual <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">2</span> <span class="sc">*</span> n), <span class="at">ncol =</span> <span class="dv">2</span>, <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="cn">NULL</span>, item_pair))</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>response <span class="ot">&lt;-</span> scores <span class="sc">%*%</span> <span class="fu">t</span>(Lambda[item_pair, ]) <span class="sc">+</span> residual</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>response_turned <span class="ot">&lt;-</span> scores <span class="sc">%*%</span> <span class="fu">t</span>(turned[item_pair, ]) <span class="sc">+</span> residual</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>proportions <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">original =</span> <span class="fu">c</span>(<span class="fu">mean</span>(response[, <span class="st">"item_1"</span>] <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fu">mean</span>(response[, <span class="st">"item_3"</span>] <span class="sc">&gt;</span> <span class="dv">0</span>),</span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>               <span class="fu">mean</span>(response[, <span class="st">"item_1"</span>] <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> response[, <span class="st">"item_3"</span>] <span class="sc">&gt;</span> <span class="dv">0</span>)),</span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">turned =</span> <span class="fu">c</span>(<span class="fu">mean</span>(response_turned[, <span class="st">"item_1"</span>] <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fu">mean</span>(response_turned[, <span class="st">"item_3"</span>] <span class="sc">&gt;</span> <span class="dv">0</span>),</span>
+<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>             <span class="fu">mean</span>(response_turned[, <span class="st">"item_1"</span>] <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> response_turned[, <span class="st">"item_3"</span>] <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
+<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(proportions) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Item 1 present"</span>, <span class="st">"Item 3 present"</span>, <span class="st">"Both present"</span>)</span>
+<span id="cb45-17"><a href="#cb45-17" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(proportions, <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         Item 1 present Item 3 present Both present
 original          0.503          0.502        0.228
@@ -929,11 +932,12 @@ Compare both results with the 25% benchmark
 </section>
 <section id="ask-three-questions-of-the-same-records" class="level4">
 <h4 class="anchored" data-anchor-id="ask-three-questions-of-the-same-records">Ask three questions of the same records</h4>
-<p>Look back at <a href="#fig-paper-geometry">panel C of the paper figure</a>. The columns <code>s</code> and <code>t</code> are the two items. In Figure 2C’s four-record table, why does the co-occurrence count give 1/4 on the left and 1/3 on the right? Only record iv has both. The first denominator counts all four records. The second counts just the three records with item <code>s</code> present. Here we make a similar table from the simulated records, with item 1 in the rows and item 3 in the columns. Look at the cell where both are 1. Which denominator would you use if you asked only about records with item 1 present?</p>
+<p>Look back at <a href="#fig-paper-geometry">panel C of the paper figure</a>. For the conditional question, the figure selects records with <code>s</code> present and asks how often <code>t</code> is also present. Only record iv has both codes. That gives 1/4 across all four records and 1/3 among the three records with <code>s</code> present.</p>
+<p>In the simulation, Item 1 plays the role of <code>s</code> and Item 3 plays the role of <code>t</code>. The table puts Item 1 in the rows and Item 3 in the columns. Look at the cell where both are 1. Which denominator would you use if you asked about Item 3 only among records with Item 1 present?</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert TRUE to 1 and FALSE to 0.</span></span>
 <span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>codes <span class="ot">&lt;-</span> <span class="dv">1</span>L <span class="sc">*</span> (response <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
-<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="at">item_1 =</span> codes[, <span class="dv">1</span>], <span class="at">item_3 =</span> codes[, <span class="dv">2</span>])</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="at">item_1 =</span> codes[, <span class="st">"item_1"</span>], <span class="at">item_3 =</span> codes[, <span class="st">"item_3"</span>])</span>
 <span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>counts</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>      item_3
@@ -943,15 +947,16 @@ item_1    0    1
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>both <span class="ot">&lt;-</span> counts[<span class="st">"1"</span>, <span class="st">"1"</span>]</span>
-<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>item_1_present <span class="ot">&lt;-</span> <span class="fu">sum</span>(counts[<span class="st">"1"</span>, ])</span>
-<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(</span>
-<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_1_present =</span> item_1_present <span class="sc">/</span> <span class="fu">sum</span>(counts),</span>
-<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">both_present =</span> both <span class="sc">/</span> <span class="fu">sum</span>(counts),</span>
-<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_3_when_item_1_present =</span> both <span class="sc">/</span> item_1_present</span>
-<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>all_records <span class="ot">&lt;-</span> <span class="fu">sum</span>(counts)</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>records_with_item_1 <span class="ot">&lt;-</span> <span class="fu">sum</span>(counts[<span class="st">"1"</span>, ])</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>records_with_both <span class="ot">&lt;-</span> counts[<span class="st">"1"</span>, <span class="st">"1"</span>]</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(</span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_1_across_records =</span> records_with_item_1 <span class="sc">/</span> all_records,</span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">both_items_across_records =</span> records_with_both <span class="sc">/</span> all_records,</span>
+<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_3_when_item_1_present =</span> records_with_both <span class="sc">/</span> records_with_item_1</span>
+<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>            item_1_present               both_present 
+<pre><code>     item_1_across_records  both_items_across_records 
                      0.503                      0.228 
 item_3_when_item_1_present 
                      0.454 </code></pre>
@@ -961,17 +966,17 @@ item_3_when_item_1_present
 </section>
 <section id="from-one-set-of-scores-to-many" class="level4">
 <h4 class="anchored" data-anchor-id="from-one-set-of-scores-to-many">From one set of scores to many</h4>
-<p>In Box 2, <code>pnorm(eta)</code> gave a probability for one particular set of scores. Now hold the measured predictors fixed and calculate two probabilities at each simulated score pair. We use a mean of zero for each item here, as in the arrow experiment. Once the scores are fixed, the two residuals are independent, so multiply the two probabilities within each row. Then average across rows, as in Equation 9. Both probabilities in a row use the same scores. Multiplying their separate averages would lose that pairing. For the conditional probability, divide the resulting joint probability by the average probability that item 1 is present.</p>
+<p>In Box 2, <code>pnorm(eta)</code> gave a probability for one particular set of scores. Now hold the measured predictors fixed and calculate two probabilities at each simulated score pair. We use a mean of zero for each item here, as in the arrow experiment. Once the scores are fixed, the two residuals are independent, so multiply the two probabilities within each row. Then average across rows, as in Equation 9. Both probabilities in a row use the same scores. Multiplying their separate averages would lose that pairing. The two vectors below give one probability per simulated pair of scores. To get an overall probability, average across those pairs. We estimate the same last two quantities as in the count example. For Item 3 among records with Item 1, divide the overall probability of both codes by the overall probability of Item 1.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>item_1_probability <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(scores <span class="sc">%*%</span> Lambda[<span class="dv">1</span>, ])</span>
-<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>item_3_probability <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(scores <span class="sc">%*%</span> Lambda[<span class="dv">3</span>, ])</span>
-<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>both_items_probability <span class="ot">&lt;-</span> <span class="fu">mean</span>(item_1_probability <span class="sc">*</span> item_3_probability)</span>
+<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>item_1_probabilities <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(scores <span class="sc">%*%</span> Lambda[<span class="st">"item_1"</span>, ])</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>item_3_probabilities <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(scores <span class="sc">%*%</span> Lambda[<span class="st">"item_3"</span>, ])</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>both_items_probability <span class="ot">&lt;-</span> <span class="fu">mean</span>(item_1_probabilities <span class="sc">*</span> item_3_probabilities)</span>
 <span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(</span>
-<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">both_present =</span> both_items_probability,</span>
-<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_3_when_item_1_present =</span> both_items_probability <span class="sc">/</span> <span class="fu">mean</span>(item_1_probability)</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">both_items_across_records =</span> both_items_probability,</span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">item_3_when_item_1_present =</span> both_items_probability <span class="sc">/</span> <span class="fu">mean</span>(item_1_probabilities)</span>
 <span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>              both_present item_3_when_item_1_present 
+<pre><code> both_items_across_records item_3_when_item_1_present 
                      0.225                      0.452 </code></pre>
 </div>
 </div>
@@ -989,13 +994,13 @@ Try shortening an arrow
 <p>Halve item 3’s two loadings without turning its arrow. Predict what happens to its communality and to the strength of its correlation with item 1.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>shorter <span class="ot">&lt;-</span> Lambda</span>
-<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>shorter[<span class="dv">3</span>, ] <span class="ot">&lt;-</span> shorter[<span class="dv">3</span>, ] <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>shorter[<span class="st">"item_3"</span>, ] <span class="ot">&lt;-</span> shorter[<span class="st">"item_3"</span>, ] <span class="sc">/</span> <span class="dv">2</span></span>
 <span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>shared_shorter <span class="ot">&lt;-</span> <span class="fu">tcrossprod</span>(shorter)</span>
 <span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>total_shorter <span class="ot">&lt;-</span> shared_shorter <span class="sc">+</span> Psi</span>
 <span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(</span>
-<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">communality =</span> shared_shorter[<span class="dv">3</span>, <span class="dv">3</span>] <span class="sc">/</span> total_shorter[<span class="dv">3</span>, <span class="dv">3</span>],</span>
-<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">correlation =</span> <span class="fu">cov2cor</span>(total_shorter)[<span class="dv">1</span>, <span class="dv">3</span>]</span>
+<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">communality =</span> shared_shorter[<span class="st">"item_3"</span>, <span class="st">"item_3"</span>] <span class="sc">/</span> total_shorter[<span class="st">"item_3"</span>, <span class="st">"item_3"</span>],</span>
+<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">correlation =</span> <span class="fu">cov2cor</span>(total_shorter)[<span class="st">"item_1"</span>, <span class="st">"item_3"</span>]</span>
 <span id="cb53-9"><a href="#cb53-9" aria-hidden="true" tabindex="-1"></a>), <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>communality correlation 
@@ -1105,9 +1110,10 @@ Is the fit ready?
 <span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>shared <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">VarCorr</span>(fit)<span class="sc">$</span>cond<span class="sc">$</span>record)</span>
 <span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>fitted_cor <span class="ot">&lt;-</span> <span class="fu">cov2cor</span>(shared <span class="sc">+</span> <span class="fu">diag</span>(<span class="fu">length</span>(items)))</span>
 <span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>generating_cor <span class="ot">&lt;-</span> <span class="fu">cov2cor</span>(<span class="fu">tcrossprod</span>(loadings) <span class="sc">+</span> <span class="fu">diag</span>(<span class="fu">length</span>(items)))</span>
-<span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a>pair <span class="ot">&lt;-</span> <span class="fu">match</span>(<span class="fu">c</span>(<span class="st">"food"</span>, <span class="st">"emissions"</span>), items)</span>
-<span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">generating =</span> generating_cor[pair[<span class="dv">1</span>], pair[<span class="dv">2</span>]],</span>
-<span id="cb62-7"><a href="#cb62-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">fitted =</span> fitted_cor[pair[<span class="dv">1</span>], pair[<span class="dv">2</span>]]), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a>food_item <span class="ot">&lt;-</span> <span class="fu">match</span>(<span class="st">"food"</span>, items)</span>
+<span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a>emissions_item <span class="ot">&lt;-</span> <span class="fu">match</span>(<span class="st">"emissions"</span>, items)</span>
+<span id="cb62-7"><a href="#cb62-7" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">generating =</span> generating_cor[food_item, emissions_item],</span>
+<span id="cb62-8"><a href="#cb62-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">fitted =</span> fitted_cor[food_item, emissions_item]), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>generating     fitted 
      0.358      0.340 </code></pre>

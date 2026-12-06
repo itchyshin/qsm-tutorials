@@ -42,6 +42,7 @@ if (!isTRUE(checks$convergence == 0 &&
 shared <- as.matrix(VarCorr(fit)$cond$record)
 fitted_cor <- cov2cor(shared + diag(length(items)))
 generating_cor <- cov2cor(tcrossprod(loadings) + diag(length(items)))
-pair <- match(c("food", "emissions"), items)
-round(c(generating = generating_cor[pair[1], pair[2]],
-        fitted = fitted_cor[pair[1], pair[2]]), 3)
+food_item <- match("food", items)
+emissions_item <- match("emissions", items)
+round(c(generating = generating_cor[food_item, emissions_item],
+        fitted = fitted_cor[food_item, emissions_item]), 3)
