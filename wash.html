@@ -313,12 +313,12 @@ document.addEventListener("DOMContentLoaded", () => {
 <h2 class="anchored" data-anchor-id="inspect-the-codes-and-the-predictor">Inspect the codes and the predictor</h2>
 <p>Start by finding the columns for the two items in our question. Use the exact names stored in the prepared data.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>knowledge_item <span class="ot">&lt;-</span> <span class="fu">match</span>(<span class="st">"Knowledge of WASH"</span>, wash<span class="sc">$</span>name)</span>
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>wash_knowledge_item <span class="ot">&lt;-</span> <span class="fu">match</span>(<span class="st">"Knowledge of WASH"</span>, wash<span class="sc">$</span>name)</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>service_quality_item <span class="ot">&lt;-</span> <span class="fu">match</span>(<span class="st">"Service quality"</span>, wash<span class="sc">$</span>name)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>For this question, keep only studies with the knowledge code. Each row of the table counts those studies in one inclusion group. Read 1 as “component recorded” and 0 as “none recorded”.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>has_knowledge <span class="ot">&lt;-</span> wash<span class="sc">$</span>Y[, knowledge_item] <span class="sc">==</span> <span class="dv">1</span></span>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>has_knowledge <span class="ot">&lt;-</span> wash<span class="sc">$</span>Y[, wash_knowledge_item] <span class="sc">==</span> <span class="dv">1</span></span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">inclusion =</span> wash<span class="sc">$</span>x[has_knowledge],</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>      <span class="at">service_quality =</span> wash<span class="sc">$</span>Y[has_knowledge, service_quality_item])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -366,7 +366,7 @@ Mental health &amp; psychosocial outcomes            Physical safety &amp; viole
   1   2   3   4   5   6   7   8   9  10  12  13  15 
  77 119 122  82  30  18   5   4   1   2   1   1   1 </code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">knowledge =</span> wash<span class="sc">$</span>Y[, knowledge_item], <span class="at">service_quality =</span> wash<span class="sc">$</span>Y[, service_quality_item])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">knowledge =</span> wash<span class="sc">$</span>Y[, wash_knowledge_item], <span class="at">service_quality =</span> wash<span class="sc">$</span>Y[, service_quality_item])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         service_quality
 knowledge   0   1
@@ -464,14 +464,14 @@ Why do we count 105 studies with recorded inclusion?
 <section id="inspect-and-interpret-the-fit" class="level3">
 <h3 class="anchored" data-anchor-id="inspect-and-interpret-the-fit">Inspect and interpret the fit</h3>
 <p>Use your selected fit to see how WASH knowledge and service-quality coding relate. The probabilities average over studies’ unobserved positions on the shared dimensions.</p>
-<p>The table lists the fitted percentages for each item, for both together, and for the second item within each group defined by the first.</p>
+<p>The table shows the fitted percentages for WASH knowledge, service quality, both codes together, and service quality among studies with and without the WASH knowledge code.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>free_r <span class="ot">&lt;-</span> <span class="fu">latent_cor_glmmtmb</span>(wash_free_glmm)</span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(free_r[knowledge_item, service_quality_item], <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(free_r[wash_knowledge_item, service_quality_item], <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] -0.338</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>probabilities <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(wash_free_glmm, knowledge_item, service_quality_item, <span class="at">predictor =</span> <span class="cn">FALSE</span>)</span>
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>probabilities <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(wash_free_glmm, wash_knowledge_item, service_quality_item, <span class="at">predictor =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">label_pair_probabilities</span>(probabilities, <span class="st">"WASH knowledge"</span>, <span class="st">"service quality"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                                              Question Percent
@@ -533,12 +533,12 @@ Why do we count 105 studies with recorded inclusion?
 <p>The last two rows ask about service-quality coding among records with or without the knowledge code. The columns compare the two recorded inclusion groups. This is the same change of denominator as in the <a href="foundations.html#ask-three-questions-of-the-same-records">Box 2 lab</a>.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>wash_r <span class="ot">&lt;-</span> <span class="fu">latent_cor_glmmtmb</span>(wash_incl_glmm)</span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(wash_r[knowledge_item, service_quality_item], <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(wash_r[wash_knowledge_item, service_quality_item], <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] -0.345</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>none_recorded <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(wash_incl_glmm, knowledge_item, service_quality_item, <span class="at">x =</span> <span class="dv">0</span>)</span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>inclusion_recorded <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(wash_incl_glmm, knowledge_item, service_quality_item, <span class="at">x =</span> <span class="dv">1</span>)</span>
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>none_recorded <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(wash_incl_glmm, wash_knowledge_item, service_quality_item, <span class="at">x =</span> <span class="dv">0</span>)</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>inclusion_recorded <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(wash_incl_glmm, wash_knowledge_item, service_quality_item, <span class="at">x =</span> <span class="dv">1</span>)</span>
 <span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>comparison <span class="ot">&lt;-</span> <span class="fu">label_pair_probabilities</span>(none_recorded, <span class="st">"WASH knowledge"</span>, <span class="st">"service quality"</span>)</span>
 <span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(comparison)[<span class="dv">2</span>] <span class="ot">&lt;-</span> <span class="st">"No recorded inclusion (%)"</span></span>
 <span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>comparison[[<span class="st">"Recorded inclusion (%)"</span>]] <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> inclusion_recorded, <span class="dv">1</span>)</span>
@@ -608,7 +608,6 @@ See all 21 theme correlations and communalities
 <caption>WASH theme numbers and estimated communalities from the saved fit.</caption>
 <thead>
 <tr class="header">
-<th style="text-align: left;"></th>
 <th style="text-align: right;">Number</th>
 <th style="text-align: left;">Theme</th>
 <th style="text-align: right;">Communality</th>
@@ -616,127 +615,106 @@ See all 21 theme correlations and communalities
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">traiti01</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: left;">(Non)discrimination &amp; equality</td>
 <td style="text-align: right;">0.21</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">traiti02</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: left;">Access &amp; use of HWF</td>
 <td style="text-align: right;">0.25</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">traiti03</td>
 <td style="text-align: right;">3</td>
 <td style="text-align: left;">Access &amp; use of safe sanitation</td>
 <td style="text-align: right;">0.05</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">traiti04</td>
 <td style="text-align: right;">4</td>
 <td style="text-align: left;">Access &amp; use of safe water supply</td>
 <td style="text-align: right;">0.24</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">traiti05</td>
 <td style="text-align: right;">5</td>
 <td style="text-align: left;">Affordability</td>
 <td style="text-align: right;">0.35</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">traiti06</td>
 <td style="text-align: right;">6</td>
 <td style="text-align: left;">Attitudes towards safe WASH</td>
 <td style="text-align: right;">0.21</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">traiti07</td>
 <td style="text-align: right;">7</td>
 <td style="text-align: left;">Economic opportunities</td>
 <td style="text-align: right;">0.32</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">traiti08</td>
 <td style="text-align: right;">8</td>
 <td style="text-align: left;">Education</td>
 <td style="text-align: right;">0.01</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">traiti09</td>
 <td style="text-align: right;">9</td>
 <td style="text-align: left;">Empowerment &amp; agency</td>
 <td style="text-align: right;">0.75</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">traiti10</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: left;">Gender, attitudes, relations, norms</td>
 <td style="text-align: right;">0.72</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">traiti11</td>
 <td style="text-align: right;">11</td>
 <td style="text-align: left;">Investments in WASH</td>
 <td style="text-align: right;">0.04</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">traiti12</td>
 <td style="text-align: right;">12</td>
 <td style="text-align: left;">Knowledge of WASH</td>
 <td style="text-align: right;">0.34</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">traiti13</td>
 <td style="text-align: right;">13</td>
 <td style="text-align: left;">Mental health &amp; psychosocial outcomes</td>
 <td style="text-align: right;">0.26</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">traiti14</td>
 <td style="text-align: right;">14</td>
 <td style="text-align: left;">Participation</td>
 <td style="text-align: right;">0.59</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">traiti15</td>
 <td style="text-align: right;">15</td>
 <td style="text-align: left;">Physical health</td>
 <td style="text-align: right;">0.10</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">traiti16</td>
 <td style="text-align: right;">16</td>
 <td style="text-align: left;">Physical safety &amp; violence</td>
 <td style="text-align: right;">0.09</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">traiti17</td>
 <td style="text-align: right;">17</td>
 <td style="text-align: left;">Safe MHM</td>
 <td style="text-align: right;">0.07</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">traiti18</td>
 <td style="text-align: right;">18</td>
 <td style="text-align: left;">Self-confidence/self efficacy</td>
 <td style="text-align: right;">0.57</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">traiti19</td>
 <td style="text-align: right;">19</td>
 <td style="text-align: left;">Service quality</td>
 <td style="text-align: right;">0.38</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">traiti20</td>
 <td style="text-align: right;">20</td>
 <td style="text-align: left;">Time use</td>
 <td style="text-align: right;">0.40</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">traiti21</td>
 <td style="text-align: right;">21</td>
 <td style="text-align: left;">WASH technical and managerial skills</td>
 <td style="text-align: right;">0.15</td>
@@ -879,16 +857,21 @@ Use the unified prior table in gllvmTMB 0.9.0
 <div class="cell">
 <details class="code-fold">
 <summary>Calculate the fitted probabilities</summary>
-<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>prob_free_glmm <span class="ot">&lt;-</span> <span class="fu">pair_probabilities</span>(wash_free_glmm, knowledge_item, service_quality_item, <span class="at">predictor =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>prob_free_native <span class="ot">&lt;-</span> <span class="fu">pair_probabilities_gllvmtmb</span>(wash_free_native, knowledge_item, service_quality_item,</span>
-<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>                                               <span class="at">predictor =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>comparison <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
-<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">glmmTMB =</span> prob_free_glmm[<span class="fu">c</span>(<span class="st">"second_item_when_first_present"</span>, <span class="st">"second_item_when_first_absent"</span>)],</span>
-<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">gllvmTMB =</span> prob_free_native</span>
-<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(comparison) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Knowledge code present (%)"</span>, <span class="st">"Knowledge code absent (%)"</span>)</span>
-<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> comparison, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>prob_free_glmm <span class="ot">&lt;-</span> <span class="fu">name_wash_knowledge_service_probabilities</span>(</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pair_probabilities</span>(wash_free_glmm, wash_knowledge_item, service_quality_item, <span class="at">predictor =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>prob_free_native <span class="ot">&lt;-</span> <span class="fu">name_wash_knowledge_service_probabilities</span>(</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pair_probabilities_gllvmtmb</span>(wash_free_native, wash_knowledge_item, service_quality_item,</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>                             <span class="at">predictor =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>comparison <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">glmmTMB =</span> prob_free_glmm[<span class="fu">c</span>(<span class="st">"service_quality_among_studies_with_wash_knowledge"</span>,</span>
+<span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a>                            <span class="st">"service_quality_among_studies_without_wash_knowledge"</span>)],</span>
+<span id="cb47-12"><a href="#cb47-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">gllvmTMB =</span> prob_free_native</span>
+<span id="cb47-13"><a href="#cb47-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb47-14"><a href="#cb47-14" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(comparison) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Knowledge code present (%)"</span>, <span class="st">"Knowledge code absent (%)"</span>)</span>
+<span id="cb47-15"><a href="#cb47-15" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> comparison, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>         Knowledge code present (%) Knowledge code absent (%)
@@ -948,15 +931,23 @@ gllvmTMB                       16.7                      35.1</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Calculate the fitted probabilities</summary>
-<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>native_without <span class="ot">&lt;-</span> <span class="fu">pair_probabilities_gllvmtmb</span>(wash_incl_native, knowledge_item, service_quality_item, <span class="at">x =</span> <span class="dv">0</span>)</span>
-<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>native_with <span class="ot">&lt;-</span> <span class="fu">pair_probabilities_gllvmtmb</span>(wash_incl_native, knowledge_item, service_quality_item, <span class="at">x =</span> <span class="dv">1</span>)</span>
-<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>focal_probabilities <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
-<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">glmmTMB =</span> <span class="fu">c</span>(none_recorded[<span class="st">"second_item_when_first_present"</span>], inclusion_recorded[<span class="st">"second_item_when_first_present"</span>]),</span>
-<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">gllvmTMB =</span> <span class="fu">c</span>(native_without[<span class="st">"second_item_when_first_present"</span>], native_with[<span class="st">"second_item_when_first_present"</span>])</span>
-<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(focal_probabilities) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"None recorded"</span>, <span class="st">"Component recorded"</span>)</span>
-<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> focal_probabilities, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>native_without <span class="ot">&lt;-</span> <span class="fu">name_wash_knowledge_service_probabilities</span>(</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pair_probabilities_gllvmtmb</span>(wash_incl_native, wash_knowledge_item, service_quality_item, <span class="at">x =</span> <span class="dv">0</span>)</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>native_with <span class="ot">&lt;-</span> <span class="fu">name_wash_knowledge_service_probabilities</span>(</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pair_probabilities_gllvmtmb</span>(wash_incl_native, wash_knowledge_item, service_quality_item, <span class="at">x =</span> <span class="dv">1</span>)</span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>glmm_without <span class="ot">&lt;-</span> <span class="fu">name_wash_knowledge_service_probabilities</span>(none_recorded)</span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>glmm_with <span class="ot">&lt;-</span> <span class="fu">name_wash_knowledge_service_probabilities</span>(inclusion_recorded)</span>
+<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-10"><a href="#cb51-10" aria-hidden="true" tabindex="-1"></a>focal_probabilities <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb51-11"><a href="#cb51-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">glmmTMB =</span> <span class="fu">c</span>(glmm_without[<span class="st">"service_quality_among_studies_with_wash_knowledge"</span>],</span>
+<span id="cb51-12"><a href="#cb51-12" aria-hidden="true" tabindex="-1"></a>              glmm_with[<span class="st">"service_quality_among_studies_with_wash_knowledge"</span>]),</span>
+<span id="cb51-13"><a href="#cb51-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">gllvmTMB =</span> <span class="fu">c</span>(native_without[<span class="st">"service_quality_among_studies_with_wash_knowledge"</span>],</span>
+<span id="cb51-14"><a href="#cb51-14" aria-hidden="true" tabindex="-1"></a>               native_with[<span class="st">"service_quality_among_studies_with_wash_knowledge"</span>])</span>
+<span id="cb51-15"><a href="#cb51-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb51-16"><a href="#cb51-16" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(focal_probabilities) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"None recorded"</span>, <span class="st">"Component recorded"</span>)</span>
+<span id="cb51-17"><a href="#cb51-17" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> focal_probabilities, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>         None recorded Component recorded
@@ -1028,14 +1019,19 @@ What did the WASH warnings flag?
 <div class="cell">
 <details class="code-fold">
 <summary>Calculate the fitted probabilities</summary>
-<div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>gllvm_without <span class="ot">&lt;-</span> <span class="fu">pair_probabilities_gllvm</span>(wash_incl_gllvm, knowledge_item, service_quality_item, <span class="at">x =</span> <span class="dv">0</span>)</span>
-<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>gllvm_with <span class="ot">&lt;-</span> <span class="fu">pair_probabilities_gllvm</span>(wash_incl_gllvm, knowledge_item, service_quality_item, <span class="at">x =</span> <span class="dv">1</span>)</span>
-<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>gllvm_probabilities <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
-<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">gllvm =</span> <span class="fu">c</span>(gllvm_without[<span class="st">"second_item_when_first_present"</span>], gllvm_with[<span class="st">"second_item_when_first_present"</span>])</span>
+<div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>gllvm_without <span class="ot">&lt;-</span> <span class="fu">name_wash_knowledge_service_probabilities</span>(</span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pair_probabilities_gllvm</span>(wash_incl_gllvm, wash_knowledge_item, service_quality_item, <span class="at">x =</span> <span class="dv">0</span>)</span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>gllvm_with <span class="ot">&lt;-</span> <span class="fu">name_wash_knowledge_service_probabilities</span>(</span>
+<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pair_probabilities_gllvm</span>(wash_incl_gllvm, wash_knowledge_item, service_quality_item, <span class="at">x =</span> <span class="dv">1</span>)</span>
 <span id="cb55-6"><a href="#cb55-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb55-7"><a href="#cb55-7" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(gllvm_probabilities) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"None recorded"</span>, <span class="st">"Component recorded"</span>)</span>
-<span id="cb55-8"><a href="#cb55-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> gllvm_probabilities, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb55-7"><a href="#cb55-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-8"><a href="#cb55-8" aria-hidden="true" tabindex="-1"></a>gllvm_probabilities <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb55-9"><a href="#cb55-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">gllvm =</span> <span class="fu">c</span>(gllvm_without[<span class="st">"service_quality_among_studies_with_wash_knowledge"</span>],</span>
+<span id="cb55-10"><a href="#cb55-10" aria-hidden="true" tabindex="-1"></a>            gllvm_with[<span class="st">"service_quality_among_studies_with_wash_knowledge"</span>])</span>
+<span id="cb55-11"><a href="#cb55-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb55-12"><a href="#cb55-12" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(gllvm_probabilities) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"None recorded"</span>, <span class="st">"Component recorded"</span>)</span>
+<span id="cb55-13"><a href="#cb55-13" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> gllvm_probabilities, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>      None recorded Component recorded
@@ -1171,7 +1167,7 @@ gllvm          16.9               13.1</code></pre>
 </section>
 <section id="wash-own-counts" class="level3">
 <h3 class="anchored" data-anchor-id="wash-own-counts">Count before fitting</h3>
-<p>We use 0 for No and 1 for Yes. Read the counts in each group among records with the first code and a known second code. Each row sum is the denominator for its group.</p>
+<p>We use 0 for No and 1 for Yes. For the practice data, read the counts among studies with the WASH knowledge code and a known service-quality code. With your own data, those are the columns you chose as <code>within_item</code> and <code>outcome_item</code>. Each row sum is the denominator for its group.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Standardise the group labels and keep missing group values unknown.</span></span>
 <span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>label <span class="ot">&lt;-</span> <span class="fu">tolower</span>(<span class="fu">trimws</span>(<span class="fu">as.character</span>(records[[group_col]])))</span>
@@ -1222,7 +1218,7 @@ Retry only if the gradient is too high
 </section>
 <section id="wash-own-contrast" class="level3">
 <h3 class="anchored" data-anchor-id="wash-own-contrast">Compare the two fitted probabilities</h3>
-<p>Use a fit that passed the checks and has no unresolved warnings. The probability in each group is for the <strong>second code among records with the first code</strong>. Subtract No from Yes and report the difference in percentage points.</p>
+<p>Use a fit that passed the checks and has no unresolved warnings. For the practice data, each probability describes <strong>service-quality coding among studies with the WASH knowledge code</strong>. With your own data, it describes the code in <code>outcome_item</code> among records with the code in <code>within_item</code>. Subtract No from Yes and report the difference in percentage points.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>report_fit <span class="ot">&lt;-</span> candidate  <span class="co"># Use retry if you checked it and chose it.</span></span>
 <span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>checks <span class="ot">&lt;-</span> <span class="fu">fit_checks</span>(report_fit)</span>

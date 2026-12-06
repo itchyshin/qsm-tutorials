@@ -59,6 +59,18 @@ name_food_emissions_probabilities <- function(probabilities) {
   setNames(probabilities, unname(food_names[names(probabilities)]))
 }
 
+name_wash_knowledge_service_probabilities <- function(probabilities) {
+  wash_names <- c(
+    first_item_across_records = "wash_knowledge_across_studies",
+    second_item_across_records = "service_quality_across_studies",
+    both_items = "wash_knowledge_and_service_quality",
+    second_item_when_first_present = "service_quality_among_studies_with_wash_knowledge",
+    second_item_when_first_absent = "service_quality_among_studies_without_wash_knowledge"
+  )
+  stopifnot(all(names(probabilities) %in% names(wash_names)))
+  setNames(probabilities, unname(wash_names[names(probabilities)]))
+}
+
 make_priors <- function(d, fixed_sd = NULL, loading_sd = .75, predictor=TRUE) {
   X <- model.matrix(if(predictor) ~ 0 + item + item:x else ~0 + item, data=d)
   if (is.null(fixed_sd)) return(data.frame(prior=sprintf('normal(0,%s)',loading_sd),class='ranef',coef='record'))
