@@ -1,0 +1,5 @@
+,total,eligible,AICcorrect,BICcorrect,MAEcorrect,Briercorrect,MB,allfour,fourright,AB,AM,BM,same,allright
+1,10,10,4,8,7,7,8,2,2,5,3,6,3,3
+2,10,10,7,10,9,10,9,6,6,7,6,9,6,6
+3,10,10,9,9,10,10,10,9,9,10,9,9,9,9
+total,30,30,20,27,26,27,27,17,17,22,18,24,18,18

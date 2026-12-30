@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Choosing the number of latent variables</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="rank_files/libs/clipboard/clipboard.min.js"></script>
+<script src="rank_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="rank_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="rank_files/libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="rank_files/libs/quarto-html/popper.min.js"></script>
+<script src="rank_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="rank_files/libs/quarto-html/anchor.min.js"></script>
+<link href="rank_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="rank_files/libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="rank_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="rank_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="rank_files/libs/bootstrap/bootstrap-7a1ba01e1618e08d8f307002997fc2d6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+<link rel="stylesheet" href="../tutorial.css">
+</head>
+
+<body class="quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#how-far-out-was-our-prediction" id="toc-how-far-out-was-our-prediction" class="nav-link active" data-scroll-target="#how-far-out-was-our-prediction">Measuring the prediction error</a></li>
+  <li><a href="#which-records-do-we-set-aside" id="toc-which-records-do-we-set-aside" class="nav-link" data-scroll-target="#which-records-do-we-set-aside">Setting aside whole records</a></li>
+  <li><a href="#what-did-the-two-maps-tell-us" id="toc-what-did-the-two-maps-tell-us" class="nav-link" data-scroll-target="#what-did-the-two-maps-tell-us">Comparing ranks in the two maps</a></li>
+  <li><a href="#can-we-recover-a-known-rank" id="toc-can-we-recover-a-known-rank" class="nav-link" data-scroll-target="#can-we-recover-a-known-rank">Can we recover a known rank?</a></li>
+  <li><a href="#what-should-we-check-next" id="toc-what-should-we-check-next" class="nav-link" data-scroll-target="#what-should-we-check-next">Checking the estimates that matter for our question</a></li>
+  </ul>
+</nav>
+</div>
+<main class="content" id="quarto-document-content" tabindex="-1">
+<a class="skip-link" href="#quarto-document-content">Skip to main content</a>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const main = document.getElementById("quarto-document-content");
+  const skip = document.querySelector(".skip-link");
+  if (main && skip) {
+    document.body.prepend(skip);
+    main.tabIndex = -1;
+  }
+});
+</script>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Choosing the number of latent variables</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><a href="../index.html">QSM tutorial home</a> · <a href="../foundations.html">Foundations</a> · <a href="../wash.html">WASH</a> · <a href="../food-policy.html">Food Policy</a> · Choosing the number of latent variables · <a href="../methods-reference.html#check-the-fit-and-uncertainty">Model checks</a> · <a href="../foundations.html#key-terms">Key terms glossary</a></p>
+<p>Why did we use two latent variables for WASH and three for food policy? In both examples, we wanted to predict how often two items would be coded together. We used this question to compare GLLVMs with different numbers of latent variables, or <em>ranks</em>.</p>
+<p>In community ecology, <a href="https://doi.org/10.1111/2041-210X.14437">Korhonen and colleagues (2024)</a> compared models by predicting species cover in later years left out of model fitting. We also left records out of the fit, but we divided each map at random. In the food-policy example, our aim was to predict co-reporting in other articles from the years covered by the map. Forecasting co-reporting in future years would call for a different split.</p>
+<p>Save the <a href="wash-scores.csv" download>WASH scores</a>, <a href="food-scores.csv" download>food-policy scores</a> and <a href="counts.csv" download>simulation counts</a> in your R working folder. Then run the <a href="rank-scores.R">R script</a> from that folder. We use the saved results from <a href="wash-scores.csv">WASH</a> and <a href="food-scores.csv">food policy</a>, so you can do the exercise without refitting the models.</p>
+<section id="how-far-out-was-our-prediction" class="level2">
+<h2 class="anchored" data-anchor-id="how-far-out-was-our-prediction">Measuring the prediction error</h2>
+<p>Suppose we set aside 50 articles. Five reported both animal-source food consumption and greenhouse-gas emissions. The observed percentage is 10%. One GLLVM predicts 12% and another predicts 8%. Which prediction is closer?</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Work in percentages, so differences are in percentage points.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>observed <span class="ot">&lt;-</span> <span class="dv">10</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>predicted <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">8</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">abs</span>(predicted <span class="sc">-</span> observed)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2 2</code></pre>
+</div>
+</div>
+<p>Both predictions are two percentage points away. If we averaged the signed differences, the two errors would cancel. Taking the absolute value first lets us describe how far the predictions are from the observed percentages.</p>
+</section>
+<section id="which-records-do-we-set-aside" class="level2">
+<h2 class="anchored" data-anchor-id="which-records-do-we-set-aside">Setting aside whole records</h2>
+<p>For WASH, we divided the 463 studies into five groups, keeping all 21 codes for each study together. We fitted the GLLVM to four groups. For each study in the fifth group, we used its recorded inclusion indicator to predict the probability that two themes were coded together. We averaged over possible latent scores for a new study. Using the study’s outcome codes to estimate its scores would have given us information we had set aside.</p>
+<p>For each pair of themes, we averaged these probabilities across the studies in the fifth group and compared the resulting percentage with the observed percentage. We repeated the calculation for all 210 pairs. Their mean absolute error (MAE) gives the error for this group.</p>
+<p>We took turns leaving out each group. This is five-fold cross-validation. Look at the first of the ten ways we divided the WASH studies. Each row below gives the number of studies left out (<code>n</code>) and the average errors for one group at rank two.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Each row summarises all pairs for one fold at one rank.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>wash <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"wash-scores.csv"</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>food <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"food-scores.csv"</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>scores <span class="ot">&lt;-</span> <span class="fu">rbind</span>(wash, food)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>keep <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"map"</span>, <span class="st">"split"</span>, <span class="st">"fold"</span>, <span class="st">"rank"</span>, <span class="st">"n"</span>, <span class="st">"MAE"</span>, <span class="st">"Brier4"</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>scores <span class="ot">&lt;-</span> scores[keep]</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(scores) <span class="sc">==</span> <span class="dv">500</span>, <span class="fu">all</span>(<span class="fu">xtabs</span>(<span class="sc">~</span>map <span class="sc">+</span> split <span class="sc">+</span> fold <span class="sc">+</span> rank, scores) <span class="sc">==</span> <span class="dv">1</span>))</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>first <span class="ot">&lt;-</span> <span class="fu">subset</span>(scores, map <span class="sc">==</span> <span class="st">"wash"</span> <span class="sc">&amp;</span> split <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> rank <span class="sc">==</span> <span class="dv">2</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>first</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     map split fold rank  n      MAE    Brier4
+21  wash     1    1    2 93 1.081366 0.3867166
+71  wash     1    2    2 93 1.054842 0.3845935
+121 wash     1    3    2 93 1.141894 0.3821060
+171 wash     1    4    2 92 1.285259 0.3993990
+221 wash     1    5    2 92 1.139888 0.3747655</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(first<span class="sc">$</span>MAE)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1.14065</code></pre>
+</div>
+</div>
+<p>Each pair contributes equally to the MAE, whether the themes are common or rare. Each of the five groups also contributes equally, even though some contain one more study than others. In the food-policy example, we did the same for 55 pairs of outcomes in 227 articles, using publication year as the predictor.</p>
+</section>
+<section id="what-did-the-two-maps-tell-us" class="level2">
+<h2 class="anchored" data-anchor-id="what-did-the-two-maps-tell-us">Comparing ranks in the two maps</h2>
+<p>We compared ranks zero to four. At rank zero, items are independent at a given predictor value. For each map we used the same groups, predictors, penalties and fitting approximation at every rank. We repeated the comparison ten times, dividing the records differently each time.</p>
+<p>As a further check, we asked how well we predicted all four possibilities for an individual record. Both items could be present, only the first, only the second or neither. We gave the observed outcome a value of one and the other three a value of zero. We summed the four squared differences between those values and their predicted probabilities. Averaging the sum over pairs and records gives the four-outcome Brier score. Here each record contributes equally, so we weight each group’s score by its size.</p>
+<p>We chose MAE because we can express the average error directly in percentage points. The code below averages each measure over the ten repetitions and counts how often each rank gave the lowest MAE. Compare the results with Table S1. Smaller values of MAE and the Brier score indicate better predictions.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># For each split, give each fold the same weight in the MAE.</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Weight fold Brier scores by group size so each record counts equally.</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>one_split <span class="ot">&lt;-</span> <span class="cf">function</span>(d) {</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">map =</span> d<span class="sc">$</span>map[<span class="dv">1</span>], <span class="at">split =</span> d<span class="sc">$</span>split[<span class="dv">1</span>], <span class="at">rank =</span> d<span class="sc">$</span>rank[<span class="dv">1</span>],</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>             <span class="at">MAE =</span> <span class="fu">mean</span>(d<span class="sc">$</span>MAE), <span class="at">Brier =</span> <span class="fu">weighted.mean</span>(d<span class="sc">$</span>Brier4, d<span class="sc">$</span>n))</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>groups <span class="ot">&lt;-</span> <span class="fu">split</span>(scores, scores[<span class="fu">c</span>(<span class="st">"map"</span>, <span class="st">"split"</span>, <span class="st">"rank"</span>)])</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>by_split <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(groups, one_split))</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>by_split<span class="sc">$</span>lowest <span class="ot">&lt;-</span> <span class="fu">with</span>(by_split, MAE <span class="sc">==</span> <span class="fu">ave</span>(MAE, map, split, <span class="at">FUN =</span> min))</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>means <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(<span class="fu">cbind</span>(MAE, Brier) <span class="sc">~</span> map <span class="sc">+</span> rank, by_split, mean)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>wins <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(lowest <span class="sc">~</span> map <span class="sc">+</span> rank, by_split, sum)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">merge</span>(means, wins, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"map"</span>, <span class="st">"rank"</span>))</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> results[<span class="fu">order</span>(<span class="fu">match</span>(results<span class="sc">$</span>map, <span class="fu">c</span>(<span class="st">"wash"</span>, <span class="st">"food"</span>)), results<span class="sc">$</span>rank), ]</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(results) <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(results<span class="sc">$</span>lowest <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">9</span>,<span class="dv">1</span>,<span class="dv">0</span>, <span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">9</span>,<span class="dv">1</span>)))</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>results<span class="sc">$</span>MAE <span class="ot">&lt;-</span> <span class="fu">round</span>(results<span class="sc">$</span>MAE, <span class="dv">3</span>)</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>results<span class="sc">$</span>Brier <span class="ot">&lt;-</span> <span class="fu">round</span>(results<span class="sc">$</span>Brier, <span class="dv">5</span>)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(results, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  map rank   MAE   Brier lowest
+ wash    0 1.321 0.38656      0
+ wash    1 1.232 0.38624      0
+ wash    2 1.168 0.38614      9
+ wash    3 1.184 0.38656      1
+ wash    4 1.209 0.38702      0
+ food    0 2.391 0.43925      0
+ food    1 1.879 0.43862      0
+ food    2 1.793 0.43820      0
+ food    3 1.728 0.43782      9
+ food    4 1.794 0.43787      1</code></pre>
+</div>
+</div>
+<p>For WASH, the lowest MAE was 1.168 percentage points at rank two, compared with 1.184 at rank three. For food policy, rank three gave 1.728 percentage points, compared with 1.793 at rank two and 1.794 at rank four. The Brier score favoured the same rank in each map. Each selected rank gave the lowest MAE in nine of the ten repetitions. The repetitions used the same records, so we cannot treat them as ten independent tests.</p>
+<p>The preferred rank can depend on the question. Suppose we know whether an article has the animal-source food code and want to predict whether it has the emissions code. For this question the mean squared prediction error was slightly smaller at rank one (0.15752) than at rank three (0.15820). A comparison across all pairs need not favour the best predictor for one particular pair.</p>
+</section>
+<section id="can-we-recover-a-known-rank" class="level2">
+<h2 class="anchored" data-anchor-id="can-we-recover-a-known-rank">Can we recover a known rank?</h2>
+<p>In a real map we rarely know how many shared patterns generated the responses. In a simulation we can choose this number. We generated ten datasets at each of ranks one, two and three. Each had 2,000 records and 20 binary items. Each item had a probability of presence between 0.30 and 0.70. For example, at rank two we assigned ten items to each of two independent groups. Items within a group had a latent-response correlation of about 0.39. Items in different groups had zero correlation.</p>
+<p>Here we fitted unpenalised GLLVMs without predictors. We could therefore compare Akaike’s information criterion (AIC) and the Bayesian information criterion (BIC) using the approximate likelihood for the full dataset. Substituting the penalised objective from the worked examples would change the calculation. We also used one five-fold split per dataset for MAE and the Brier score.</p>
+<p>Read the <a href="counts.csv">simulation counts</a> alongside Table S4. Each of the four columns from AIC to Brier counts how often the criterion recovered the generating rank. The last two columns refer to agreement among AIC, BIC and MAE, and how often their shared choice was correct.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>recovery <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"counts.csv"</span>, <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(recovery)[<span class="dv">1</span>] <span class="ot">&lt;-</span> <span class="st">"rank"</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>recovery <span class="ot">&lt;-</span> recovery[<span class="fu">c</span>(<span class="st">"rank"</span>,<span class="st">"eligible"</span>,<span class="st">"AICcorrect"</span>,<span class="st">"BICcorrect"</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>                       <span class="st">"MAEcorrect"</span>,<span class="st">"Briercorrect"</span>,<span class="st">"same"</span>,<span class="st">"allright"</span>)]</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(recovery) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"rank"</span>,<span class="st">"eligible"</span>,<span class="st">"AIC"</span>,<span class="st">"BIC"</span>,<span class="st">"MAE"</span>,<span class="st">"Brier"</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"agreed"</span>,<span class="st">"agreed_and_correct"</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">colSums</span>(recovery[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,<span class="sc">-</span><span class="dv">1</span>]) <span class="sc">==</span> <span class="fu">unlist</span>(recovery[<span class="dv">4</span>,<span class="sc">-</span><span class="dv">1</span>])))</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(recovery, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  rank eligible AIC BIC MAE Brier agreed agreed_and_correct
+     1       10   4   8   7     7      3                  3
+     2       10   7  10   9    10      6                  6
+     3       10   9   9  10    10      9                  9
+ total       30  20  27  26    27     18                 18</code></pre>
+</div>
+</div>
+<p>Of the 30 datasets, AIC recovered the generating rank in 20, BIC in 27, MAE in 26 and the Brier score in 27. AIC, BIC and MAE agreed in 18 datasets and were correct in all 18. MAE and the Brier score agreed in 27 datasets. All four criteria agreed in 17 datasets and were correct in each of those 17.</p>
+<p>BIC recovered the generating rank in just one more dataset than MAE did. With only ten datasets per rank, one more correct choice changes the recovery percentage at that rank by ten percentage points. The simulated maps were larger than either worked example and had clearly separated groups of items. We cannot infer how often we would recover the rank in smaller maps with overlapping groups.</p>
+<p>Section 4 of the Supporting Information describes what happened in smaller exploratory datasets with rarer items.</p>
+</section>
+<section id="what-should-we-check-next" class="level2">
+<h2 class="anchored" data-anchor-id="what-should-we-check-next">Checking the estimates that matter for our question</h2>
+<p>Two ranks can give similar predictions and quite different correlations or communalities. In WASH, for example, the estimated correlation between participation and safe menstrual hygiene management changed from 0.002 at rank two to −0.671 at rank three. If this pair were central to our question, we would report how much the estimate depended on rank.</p>
+<p><a href="../methods-reference.html#check-the-fit-and-uncertainty">Next, check the fit and uncertainty</a> or return to <a href="../wash.html">WASH</a> and <a href="../food-policy.html">food policy</a>.</p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
