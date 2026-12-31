@@ -25,8 +25,8 @@ code for preparing the data. The authors of the two maps supply the data.
    https://doi.org/10.6084/m9.figshare.26705739
 
 In R, install the packages once. Use a version of glmmTMB that supports
-priors on reduced-rank random effects. The supplement gives the versions
-used for the different analyses.
+priors on reduced-rank random effects. The supplement gives the versions used for
+the WASH model. Record your own versions with sessionInfo() in R.
 
     install.packages(c("readxl", "glmmTMB", "mvtnorm"))
 

@@ -147,15 +147,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </nav>
 </div>
 <main class="content" id="quarto-document-content" tabindex="-1">
-<a class="skip-link" href="#quarto-document-content">Skip to main content</a>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   const main = document.getElementById("quarto-document-content");
-  const skip = document.querySelector(".skip-link");
-  if (main && skip) {
-    document.body.prepend(skip);
-    main.tabIndex = -1;
-  }
+  if (!main) return;
+  const skip = document.getElementById("quarto-skip-link") || document.createElement("a");
+  skip.className = "skip-link";
+  skip.href = "#quarto-document-content";
+  skip.textContent = "Skip to main content";
+  document.body.prepend(skip);
+  main.tabIndex = -1;
 });
 </script>
 
