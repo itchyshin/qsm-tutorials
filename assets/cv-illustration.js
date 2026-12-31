@@ -47,7 +47,7 @@ summary { color:var(--blue); cursor:pointer; font-size:.94em }
 @container(max-width:690px) { .panels {grid-template-columns:1fr; gap:1.25em} }
 @media print { .controls {display:none} }
 </style>
-<p>Select a fold number to see which records we used to fit the GLLVMs and which we set aside. Change the random division to regroup the same records.</p>
+<p>Within each division, we used the same groups for all five ranks. Select a fold number to compare the prediction errors for that group.</p>
 <div class="controls">
 <label>Map <select id="map"><option value="wash">WASH</option><option value="food">Food policy</option></select></label>
 <label>Division <select id="rep"></select> of 10</label>
@@ -75,8 +75,8 @@ summary { color:var(--blue); cursor:pointer; font-size:.94em }
 <small id="units"></small>
 </section>
 </div>
-<p class="eq">5 ranks × 5 folds = <b>25 fits</b> per division. With 10 random divisions, we fitted each map <b>250 times</b>.</p>
-<p>Across WASH and food policy, this gave us <b>500 GLLVM fits</b>. Each fit gave us predictions for all pairs. We used the same predictions to calculate MAE and the Brier score.</p>`;
+<p class="eq" id="compare"></p>
+<p>Each fit gave us predictions for all pairs. We used the same predictions to calculate MAE and the Brier score.</p>`;
 const foodDetail={
  "1-1": {
   "ids": "3 7 8 9 16 17 26 29 30 31 35 38 39 43 45 46 60 62 67 86 100 103 104 109 118 130 136 140 145 149 153 167 171 176 178 179 180 181 184 190 201 204 209 214 220 221",
@@ -3206,6 +3206,11 @@ function render() {
   const unit = wash ? 'studies' : 'articles';
   const read = (i,k) => data[[m,r,i,k].join('-')];
   const n = read(fold,0)[0], group = letters[fold-1];
+  el('compare').textContent = r === '1'
+    ? 'Compare ranks 2 and 3 in folds 1 and 2. Rank '+(wash ? '2' : '3')+
+      ' gave the smaller MAE in fold 1, whereas rank '+(wash ? '3' : '2')+
+      ' gave the smaller MAE in fold 2. This is why we compared ranks across all folds and divisions.'
+    : 'Try another division. The groups are the same size, but their members change. We compared ranks across all five folds and ten divisions.';
   el('title').textContent = total+' '+unit+' in five groups';
   groups.forEach(i => {
     el('n'+i).textContent = read(i,0)[0];

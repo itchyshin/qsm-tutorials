@@ -156,11 +156,13 @@ document.addEventListener("DOMContentLoaded", () => {
 </section>
 <section id="which-records-do-we-set-aside" class="level2">
 <h2 class="anchored" data-anchor-id="which-records-do-we-set-aside">Setting aside whole records</h2>
-<p>For WASH, we divided the 463 studies into five groups, keeping all 21 codes for each study together. We fitted the GLLVM to four groups. For each study in the fifth group, we used its recorded inclusion indicator to predict the probability that two themes were coded together. We averaged over possible latent scores for a new study. Using the study’s outcome codes to estimate its scores would have given us information we had set aside.</p>
-<p>For each pair of themes, we averaged these probabilities across the studies in the fifth group and compared the resulting percentage with the observed percentage. We repeated the calculation for all 210 pairs. Their mean absolute error (MAE) gives the error for this group.</p>
-<p>We took turns leaving out each group. This is five-fold cross-validation.</p>
+<p>In the example above, we set aside 100 articles to test our predictions. We can repeat this comparison so that every record has a turn in the test group. For WASH, we randomly divided the 463 WASH studies into five groups, keeping all 21 outcome codes for each study together. We fitted a GLLVM to four groups (370 studies) and set aside the remaining 93 studies (group A).</p>
+<p>For each study in group A, we knew whether the map recorded an inclusion component. We used this information to predict the probability that both WASH knowledge and service quality were coded for that study. We averaged over possible latent scores for a new study because estimating these scores from the outcome codes would have used the very information we had set aside. We then averaged the 93 predicted probabilities to estimate the percentage of studies in group A with both codes.</p>
+<p>We compared this percentage with the observed percentage and calculated the absolute difference, as we did for the food-policy example above. Averaging the absolute differences across all 210 pairs of WASH themes gave us the mean absolute error (MAE) for group A.</p>
+<p>Having tested the GLLVM on group A, we next set aside group B and fitted the GLLVM again, this time including group A. We continued until each group had served once as the test group. This is <strong>five-fold cross-validation</strong>.</p>
+<p>Five-fold cross-validation required us to fit each GLLVM five times. As we compared five ranks (zero to four latent variables), we needed 25 fits for one random division of the studies. We used ten such divisions to see how much our results depended on the way we grouped the studies. This gave us 250 fits for WASH and, following the same procedure for food policy, <strong>500 GLLVM fits in total</strong>.</p>
 <div id="five-fold-validation" role="region" aria-labelledby="cv-title">
-<h3 id="cv-title">How five ranks give us 500 GLLVM fits</h3>
+<h3 id="cv-title">Comparing ranks across folds</h3>
 <div id="qsm-folds" hidden></div>
 <details id="cv-static" open>
 <summary>View the worked example for WASH (division 1, fold 1, rank 0)</summary>
@@ -194,11 +196,12 @@ document.addEventListener("DOMContentLoaded", () => {
 <pre><code>[1] 1.14065</code></pre>
 </div>
 </div>
+<p>For rank 2, the mean error across the five folds was 1.14 percentage points for this first division of the WASH studies. We repeated the calculation for each of the other nine divisions. Averaging over all ten gave us an MAE of 1.17 percentage points.</p>
 <p>Each pair contributes equally to the MAE, whether the themes are common or rare. Each of the five groups also contributes equally, even though some contain one more study than others. In the food-policy example, we did the same for 55 pairs of outcomes in 227 articles, using publication year as the predictor.</p>
 </section>
 <section id="what-did-the-two-maps-tell-us" class="level2">
 <h2 class="anchored" data-anchor-id="what-did-the-two-maps-tell-us">Comparing ranks in the two maps</h2>
-<p>We compared ranks zero to four. At rank zero, items are independent at a given predictor value. For each map we used the same groups, predictors, penalties and fitting approximation at every rank. We repeated the comparison ten times, dividing the records differently each time.</p>
+<p>We calculated the average error in the same way for each rank, keeping the predictors, penalties (where applicable) and fitting approximation the same. Rank zero provided a useful comparison because, at a given predictor value, the model assumes that items occur independently.</p>
 <p>Our main interest was in how often two items occurred together in a group of records. We chose MAE as our primary criterion because it gives us the average error in percentage points. We can also assess the predictions for each article separately. For a single binary outcome, the Brier score is the mean squared error (MSE) between the predicted probabilities and the observed zeros and ones. We applied the same idea to a pair of outcomes. For example, an article may report both animal-source food consumption and greenhouse-gas emissions, food consumption only, emissions only or neither.</p>
 <p>Suppose a GLLVM assigns probabilities of 0.10, 0.20, 0.15 and 0.55 to these four possibilities, respectively. If the article reported both outcomes, we give the first possibility a value of one and the other three a value of zero. To calculate the <em>Brier score</em>, we sum the four squared differences.</p>
 <div class="cell">
