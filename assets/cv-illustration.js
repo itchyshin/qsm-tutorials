@@ -6,24 +6,77 @@
 const host=document.getElementById('qsm-folds');
 if (!host || !host.attachShadow) return;
 const root=host.attachShadow({mode:'open'});
-root.innerHTML=`<style>
-*{box-sizing:border-box}:host{display:block;font:inherit;color:#15344c;max-width:1030px;margin:auto;padding:0}h1,h4,p{margin:0 0 12px}h1{font-size:clamp(25px,4vw,39px);letter-spacing:-.04em}h4{font-size:20px}section{border:1px solid #c6d9e2;padding:18px;border-radius:15px;margin:13px 0}button,select{font:inherit;color:inherit;background:white;border:1px solid #88a5b6;border-radius:7px;padding:8px;cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #773eb7;outline-offset:2px}[hidden]{display:none!important}.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}section div.grid,footer{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center}.grid button,.tile{padding:8px 0;background:#ddf1fb;border:0;color:#164868;font-size:clamp(13px,2vw,17px)}button[aria-pressed=true]{background:#a93e08;color:white}.tile{background:#e1f4ef;color:#08554c;border-radius:7px}.grid strong,footer strong{display:block;font-size:1.3em}.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:15px}footer{grid-template-columns:repeat(4,1fr);background:#133650;color:white;padding:16px;border-radius:12px}footer strong{color:#9debd6}small{display:block;margin:10px 0}table{width:100%;text-align:center;border-spacing:4px}td{color:#164868;background:#ddf1fb}td.on{color:white;background:#a93e08}details{margin:20px 0}summary{cursor:pointer;font-weight:bold}img{width:100%;margin-top:15px}#hold{margin:12px 0 0}a{color:#125888}@media(max-width:920px){.layout{display:block}footer{grid-template-columns:1fr 1fr}section{padding:10px}:host{display:block;font-size:16px}}@media print{.controls,details{display:none}}
-
-:host{container-type:inline-size} h4{font-size:1.05em}select,button{font-size:1rem}button:hover{outline:2px solid #15344c}
-@container (max-width:850px){.layout{display:block}footer{grid-template-columns:1fr 1fr}section{padding:10px}}
-@container (max-width:450px){.grid button,.tile,td,th{font-size:13px}section{padding:6px}footer{font-size:14px;padding:10px}#worked{padding:6px!important}select{max-width:100%}}
-@container (max-width:300px){.grid button,.tile,td,th{font-size:12px}.grid{gap:2px!important}table{border-spacing:1px}}
+root.innerHTML=`
+<style>
+:host { display:block; container-type:inline-size; font:inherit; color:inherit;
+  --blue:#155677; --rust:#a6410b; --rule:#bdcbd2; }
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+h4 { margin:0 0 .55rem; font-weight:600; line-height:1.3; font-size:1.06em }
+p { margin:.45rem 0 .8rem }
+.controls { display:flex; align-items:center; flex-wrap:wrap; gap:.6em 1.3em; margin:.8em 0 1em }
+button,select { cursor:pointer; color:inherit; background:white; font:inherit; font-size:.94em }
+select { padding:.24em .35em; border:1px solid #80919a; margin-left:.25em }
+button { border:0; color:var(--blue); padding:.25em; text-decoration:underline; text-underline-offset:3px }
+button:hover,summary:hover { color:var(--rust) }
+:focus-visible { outline:3px solid #79469e; outline-offset:2px }
+.panels { display:grid; grid-template-columns:1.05fr 1fr; gap:2em; border-block:1px solid var(--rule); padding:1.1em 0 }
+table { width:100%; font-variant-numeric:tabular-nums; font-size:.92em }
+th { font-weight:600 }
+#folds { border-spacing:3px; table-layout:fixed; text-align:center }
+#folds th { padding:0 0 .15em }
+#folds th span { display:block; font-weight:400 }
+#folds td { background:#deeff7; color:#164f6a }
+#folds td.on { color:#843300; background:#ffe4cc }
+#folds tr.selected td { font-weight:700; background:#b7deef }
+#folds tr.selected td.on { color:white; background:var(--rust) }
+#matrix tr { cursor:pointer }
+#matrix tr:hover { outline:1px solid var(--blue) }
+#matrix button { min-height:35px; width:95%; font-weight:600 }
+#matrix button[aria-pressed=true] { color:var(--rust); text-decoration:none; border-left:3px solid }
+#scores { border-collapse:collapse; text-align:right }
+#scores th,#scores td { padding:.32em .2em; border-bottom:1px solid #d9e2e6 }
+#scores thead th { border-block:1px solid #718692; vertical-align:bottom }
+#scores tr:last-child td,#scores tr:last-child th { border-bottom:1px solid #718692 }
+#scores th:first-child { text-align:left }
+#scores tr:hover { background:#eef6fa }
+#hold,#one { margin:.55em 0 }
+summary { color:var(--blue); cursor:pointer; font-size:.94em }
+#ids,small { font-size:.88em }
+.eq { margin:1em 0 .55em; font-variant-numeric:tabular-nums }
+@container(max-width:690px) { .panels {grid-template-columns:1fr; gap:1.25em} }
+@media print { .controls {display:none} }
 </style>
-<p>Choose a test group, then try another random division. The group sizes stay the same, but the records in each group change. These are the saved results from our two examples.</p>
-
-<div class=controls hidden id=controls><label>Map <select id=map><option value=wash>WASH</option><option value=food>Food policy</option></select></label><label>Random division <select id=rep></select> of 10</label><button id=next>Next division ↻</button></div>
-<div id=demo hidden><div class=layout><div>
-<section><h2 id=title></h4><div class=grid id=groups></div><p id=hold aria-live=polite></p><details id=idsbox><summary>Which WASH studies are in the test group?</summary><p>These are row numbers in the prepared data. All other rows were used for fitting.</p><p id=ids></p></details></section>
-<section><h4>2 · Fit all five ranks to the same four groups</h4><p id=pair></p><div id=worked style="background:#eff6fa;padding:12px;margin-bottom:12px"><label>Inspect one fit <select id=which><option value=0>Rank 0</option><option value=1>Rank 1</option><option value=2>Rank 2</option><option value=3>Rank 3</option><option value=4>Rank 4</option></select></label><p aria-live="polite" id=one aria-live=polite></p><details><summary>Worked example · Division 1, group A, rank 0</summary>4 of 93 studies had both codes (4.30%). The predicted percentage was 9.11%.<br>Absolute error = |9.11 − 4.30| = <strong>4.81 percentage points</strong>.</details></div><p>For each pair, compare the predicted and observed percentages in the test group. The mean absolute error (MAE) averages the absolute differences across pairs.</p><div aria-live="polite" id=scores class=grid></div><small id=units></small></section></div>
-<section><h4>3 · Test each group in turn</h4><p>Read across each row. Orange marks the test group. Blue marks the four groups used for fitting. Select a fold number to try it.</p><table><caption>One random division</caption><thead><tr><th>Fold</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead><tbody id=matrix></tbody></table><b>5 ranks × 5 folds = 25 fits</b><hr><h4>4 · Repeat for 10 divisions</h4><p>Each division changes which records belong to each group. We used the same ten divisions for every rank within a map.</p><b>25 × 10 = 250 fits per map</b></section></div></div>
-<footer><div>5 ranks<strong>5 fits</strong>per fold</div><div>× 5 folds<strong>25 fits</strong>per division</div><div>× 10 divisions<strong>250 fits</strong>per map</div><div>× 2 maps<strong>500 fits</strong>in total</div></footer>
-<p style="margin-top:14px">WASH contributed 250 fits and food policy another 250. Each fit gave predictions for all pairs. We used those same predictions to calculate MAE and the Brier score.</p>
-`;
+<p>Select a fold number to see which records we used to fit the GLLVMs and which we set aside. Change the random division to regroup the same records.</p>
+<div class="controls">
+<label>Map <select id="map"><option value="wash">WASH</option><option value="food">Food policy</option></select></label>
+<label>Division <select id="rep"></select> of 10</label>
+<button id="next">Next division</button>
+<button id="reset">Show the R example</button>
+</div>
+<div class="panels">
+<section>
+<h4 id="title"></h4>
+<table id="folds" aria-labelledby="title">
+<thead><tr id="sizes"><th scope="col">Fold</th></tr></thead>
+<tbody id="matrix"></tbody>
+</table>
+<p id="hold" aria-live="polite"></p>
+<details id="idsbox"><summary>Which studies did we set aside?</summary>
+<p id="ids"></p></details>
+</section>
+<section>
+<h4 id="heading"></h4>
+<p id="one"></p>
+<table id="scores" aria-labelledby="heading" aria-describedby="units">
+<thead><tr><th scope="col">Rank</th><th scope="col" id="pair">One pair<br>Absolute error</th><th scope="col" id="all"></th></tr></thead>
+<tbody id="errors" aria-live="polite"></tbody>
+</table>
+<small id="units"></small>
+</section>
+</div>
+<p class="eq">5 ranks × 5 folds = <b>25 fits</b> per division. With 10 random divisions, we fitted each map <b>250 times</b>.</p>
+<p>Across WASH and food policy, this gave us <b>500 GLLVM fits</b>. Each fit gave us predictions for all pairs. We used the same predictions to calculate MAE and the Brier score.</p>`;
 const detail={
  "1-1": {
   "ids": "4 8 10 12 15 32 36 37 45 49 60 63 64 69 75 77 78 83 100 102 112 114 125 128 131 133 134 135 137 138 141 147 148 154 164 166 170 171 172 173 177 179 191 192 203 207 212 213 217 221 223 225 233 234 237 244 251 253 256 269 274 287 289 292 298 301 304 305 316 322 326 333 346 352 357 368 369 370 383 384 399 407 413 415 416 418 420 427 431 433 439 441 442",
@@ -2578,23 +2631,63 @@ const data={
   1.888283
  ]
 };
-const el=id=>root.getElementById(id),cols=[1,2,3,4,5],ranks=[0,1,2,3,4],letters='ABCDE';
-let fold=1;
-for(let i=1;i<=10;i++)el('rep').add(new Option(i,i));
-cols.forEach(i=>{let b=document.createElement('button');b.onclick=()=>{fold=i;render()};el('groups').append(b)});
-function render(){
-let m=el('map').value,r=el('rep').value,w=m==='wash',N=w?463:227,unit=w?'studies':'articles',read=(i,k)=>data[[m,r,i,k].join('-')],n=read(fold,0)[0];
-el('title').textContent='1 · Choose a test group from '+N+' '+unit;
-cols.forEach(i=>{let b=el('groups').children[i-1];b.setAttribute('aria-pressed',i===fold);b.innerHTML=letters[i-1]+'<strong>'+read(i,0)[0]+'</strong>'+(i===fold?'Test':'Fit')});
-el('hold').textContent='Division '+r+', fold '+fold+'. Fit on '+(N-n)+' '+unit+' and test on '+n+' in group '+letters[fold-1]+'.';
-el('pair').textContent=w?'For example, predict the percentage of test studies coded for both WASH knowledge and service quality. Do this for all 210 pairs of themes.':'For example, predict the percentage of test articles coded for both animal-source food consumption and greenhouse-gas emissions. Do this for all 55 pairs of outcomes.';
-el('worked').hidden=el('idsbox').hidden=!w;
-if(w){const t=detail[r+'-'+fold];el('ids').textContent=t.ids;el('one').textContent='In group '+letters[fold-1]+', '+t.both+' of '+n+' studies had both codes ('+(100*t.both/n).toFixed(2)+'%). The absolute error for this pair at rank '+el('which').value+' was '+t.e[el('which').value].toFixed(2)+' percentage points.'}
-el('scores').innerHTML=ranks.map(k=>'<div class=tile>Rank '+k+'<br><b>'+read(fold,k)[1].toFixed(2)+'</b></div>').join('');
-el('units').textContent='Saved MAE in percentage points for this fold only. We averaged over all 50 folds to compare ranks.';
-const focusRow=el('matrix').contains(root.activeElement);el('matrix').innerHTML=cols.map(k=>'<tr><th scope=row><button aria-label="Show fold '+k+'" aria-pressed="'+(k===fold)+'">'+k+'</button></th>'+cols.map(i=>'<td class="'+(i===k?'on':'')+'">'+(i===k?'Test':'Fit')+'</td>').join('')+'</tr>').join('');root.querySelectorAll('tbody button').forEach((b,i)=>b.onclick=()=>{fold=i+1;render()});if(focusRow)el('matrix').querySelectorAll('button')[fold-1].focus({preventScroll:true})}
-el('which').onchange=el('rep').onchange=el('map').onchange=render;el('next').onclick=()=>{el('rep').value=Number(el('rep').value)%10+1;render()};render();el('controls').hidden=el('demo').hidden=false;
-
-host.hidden=false;
-document.getElementById('cv-static').open=false;
+const el = id => root.getElementById(id);
+const groups = [1, 2, 3, 4, 5];
+const letters = 'ABCDE';
+let fold = 1;
+for (let i = 1; i <= 10; i++) el('rep').add(new Option(i, i));
+for (const i of groups) {
+  el('sizes').insertAdjacentHTML('beforeend',
+    '<th scope="col">'+letters[i-1]+'<span id="n'+i+'"></span></th>');
+  const row = el('matrix').insertRow();
+  row.innerHTML = '<th scope="row"><button aria-label="Show fold '+i+'">'+i+'</button></th>';
+  for (const j of groups) {
+    const cell = row.insertCell();
+    cell.textContent = i === j ? 'Test' : 'Fit';
+    if (i === j) cell.className = 'on';
+  }
+  row.onclick = () => { fold = i; render(); };
+}
+function render() {
+  const m = el('map').value, r = el('rep').value;
+  const wash = m === 'wash', total = wash ? 463 : 227;
+  const unit = wash ? 'studies' : 'articles';
+  const read = (i,k) => data[[m,r,i,k].join('-')];
+  const n = read(fold,0)[0], group = letters[fold-1];
+  el('title').textContent = total+' '+unit+' in five groups';
+  groups.forEach(i => {
+    el('n'+i).textContent = read(i,0)[0];
+    const row = el('matrix').rows[i-1];
+    row.classList.toggle('selected', i === fold);
+    row.querySelector('button').setAttribute('aria-pressed',i === fold);
+  });
+  el('hold').textContent = 'Division '+r+', fold '+fold+'. We fitted all five ranks to '+(total-n)+' '+unit+' and tested them on the '+n+' in group '+group+'.';
+  el('idsbox').hidden = el('pair').hidden = !wash;
+  if (!wash) el('ids').textContent = '';
+  el('heading').textContent = 'Prediction errors for group '+group;
+  const t = detail[r+'-'+fold];
+  if (wash) {
+    el('ids').textContent = 'Row numbers in the prepared data for group '+group+' (division '+r+'): '+t.ids;
+    el('one').textContent = 'WASH knowledge and service quality were both coded in '+t.both+' of '+n+' studies ('+(100*t.both/n).toFixed(2)+'%).';
+  } else {
+    el('one').textContent = 'We compared the predicted and observed percentages of articles with both codes for each of the 55 pairs of outcomes.';
+  }
+  el('all').innerHTML = (wash ? '210' : '55')+' pairs<br>MAE';
+  el('errors').innerHTML = [0,1,2,3,4].map(k =>
+    '<tr><th scope="row">'+k+'</th>'+(wash ? '<td>'+t.e[k].toFixed(2)+'</td>' : '')+
+    '<td>'+read(fold,k)[1].toFixed(2)+'</td></tr>').join('');
+  el('units').textContent = (wash ? 'The one-pair column shows the absolute error for knowledge and service quality. ' : '')+
+    'MAE averages the absolute errors across all pairs in this fold. Errors are in percentage points.';
+}
+el('reset').onclick = () => {
+  el('map').value = 'wash';
+  el('rep').value = '1';
+  fold = 1;
+  render();
+};
+el('rep').onchange = el('map').onchange = render;
+el('next').onclick = () => { el('rep').value = Number(el('rep').value)%10+1; render(); };
+render();
+host.hidden = false;
+document.getElementById('cv-static').open = false;
 })();

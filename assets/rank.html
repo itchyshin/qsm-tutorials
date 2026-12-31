@@ -163,14 +163,14 @@ document.addEventListener("DOMContentLoaded", () => {
 <h3 id="cv-title">How five ranks give us 500 GLLVM fits</h3>
 <div id="qsm-folds" hidden></div>
 <details id="cv-static" open>
-<summary>View the WASH example as a single figure</summary>
+<summary>View the worked example for WASH (division 1, fold 1, rank 0)</summary>
 <a href="wash-cross-validation.png"><img src="wash-cross-validation.png" style="width:100%;height:auto" width="1536" height="1024" alt="Open the full-size WASH flowchart. The calculation is described below."></a>
 <p>In the first division, the five groups contained 93, 93, 93, 92 and 92 studies. We first fitted each rank to 370 studies. In the 93 remaining studies, the rank-zero GLLVM predicted that 9.11% would have both the knowledge and service quality codes. Four studies (4.30%) did. The absolute error for this pair was 4.81 percentage points. We averaged the errors for all 210 pairs.</p>
 <p>Each group took a turn as the test group. Five ranks (0 to 4) times five folds gave us 25 fits. Ten random divisions gave us 250 fits per map and 500 across WASH and food policy.</p>
 </details>
 <script src="cv-illustration.js"></script>
 </div>
-<p>Look at the first of the ten ways we divided the WASH studies. Each row below gives the number of studies left out (<code>n</code>) and the average errors for one group at rank two.</p>
+<p>The R example below uses WASH and division 1. Look at the MAE for rank 2 in each of the five folds. For the first fold, the MAE was 1.08 percentage points. The R output gives more decimal places and shows the number of studies set aside (<code>n</code>) and the Brier score for each fold.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Each row summarises all pairs for one fold at one rank.</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>wash <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"assets/wash-scores.csv"</span>)</span>
