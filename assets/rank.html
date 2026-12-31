@@ -132,13 +132,14 @@ document.addEventListener("DOMContentLoaded", () => {
 <p><a href="../index.html">QSM tutorial home</a> · <a href="../foundations.html">Foundations</a> · <a href="../wash.html">WASH</a> · <a href="../food-policy.html">Food Policy</a> · Choosing the number of latent variables · <a href="../methods-reference.html#check-the-fit-and-uncertainty">Model checks</a> · <a href="../foundations.html#key-terms">Key terms glossary</a></p>
 <p>Why did we use two latent variables for WASH and three for food policy? In both examples, we wanted to predict how often two items would be coded together. We used this question to compare GLLVMs with different numbers of latent variables, or <em>ranks</em>.</p>
 <p>In community ecology, <a href="https://doi.org/10.1111/2041-210X.14437">Korhonen and colleagues (2024)</a> compared models by predicting species cover in later years left out of model fitting. We also left records out of the fit, but we divided each map at random. In the food-policy example, our aim was to predict co-reporting in other articles from the years covered by the map. Forecasting co-reporting in future years would call for a different split.</p>
+<p><a href="https://github.com/itchyshin/qsm-tutorials/tree/gh-pages/simulation">Simulation scripts and results for all 300 datasets</a> · <a href="https://github.com/itchyshin/qsm-tutorials/blob/gh-pages/README.txt">Guide to the files</a></p>
 <p>Save the <a href="wash-scores.csv" download>WASH scores</a>, <a href="food-scores.csv" download>food-policy scores</a> and <a href="counts.csv" download>simulation counts</a> in your R working folder. Then run the <a href="rank-scores.R">R script</a> from that folder. We use the saved results from <a href="wash-scores.csv">WASH</a> and <a href="food-scores.csv">food policy</a>, so you can do the exercise without refitting the models.</p>
 <section id="how-far-out-was-our-prediction" class="level2">
 <h2 class="anchored" data-anchor-id="how-far-out-was-our-prediction">Measuring the prediction error</h2>
-<p>Suppose we set aside 50 articles. Five reported both animal-source food consumption and greenhouse-gas emissions. The observed percentage is 10%. One GLLVM predicts 12% and another predicts 8%. Which prediction is closer?</p>
+<p>Suppose we set aside 100 articles. Ten reported both animal-source food consumption and greenhouse-gas emissions. The observed percentage is 10%. One GLLVM predicts 12% and another predicts 8%. Which prediction is closer?</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Work in percentages, so differences are in percentage points.</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>observed <span class="ot">&lt;-</span> <span class="dv">10</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>observed <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> <span class="dv">10</span> <span class="sc">/</span> <span class="dv">100</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>predicted <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">8</span>)</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">abs</span>(predicted <span class="sc">-</span> observed)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -180,68 +181,252 @@ document.addEventListener("DOMContentLoaded", () => {
 <section id="what-did-the-two-maps-tell-us" class="level2">
 <h2 class="anchored" data-anchor-id="what-did-the-two-maps-tell-us">Comparing ranks in the two maps</h2>
 <p>We compared ranks zero to four. At rank zero, items are independent at a given predictor value. For each map we used the same groups, predictors, penalties and fitting approximation at every rank. We repeated the comparison ten times, dividing the records differently each time.</p>
-<p>As a further check, we asked how well we predicted all four possibilities for an individual record. Both items could be present, only the first, only the second or neither. We gave the observed outcome a value of one and the other three a value of zero. We summed the four squared differences between those values and their predicted probabilities. Averaging the sum over pairs and records gives the four-outcome Brier score. Here each record contributes equally, so we weight each group’s score by its size.</p>
-<p>We chose MAE because we can express the average error directly in percentage points. The code below averages each measure over the ten repetitions and counts how often each rank gave the lowest MAE. Compare the results with Table S1. Smaller values of MAE and the Brier score indicate better predictions.</p>
+<p>Our main interest was in how often two items occurred together in a group of records. We chose MAE as our primary criterion because it gives us the average error in percentage points. We can also assess the predictions for each article separately. For example, an article may report both animal-source food consumption and greenhouse-gas emissions, food consumption only, emissions only or neither.</p>
+<p>Suppose a GLLVM assigns probabilities of 0.10, 0.20, 0.15 and 0.55 to these four possibilities, respectively. If the article reported both outcomes, we give the first possibility a value of one and the other three a value of zero. To calculate the <em>Brier score</em>, we sum the four squared differences.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># For each split, give each fold the same weight in the MAE.</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Weight fold Brier scores by group size so each record counts equally.</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>one_split <span class="ot">&lt;-</span> <span class="cf">function</span>(d) {</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">map =</span> d<span class="sc">$</span>map[<span class="dv">1</span>], <span class="at">split =</span> d<span class="sc">$</span>split[<span class="dv">1</span>], <span class="at">rank =</span> d<span class="sc">$</span>rank[<span class="dv">1</span>],</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>             <span class="at">MAE =</span> <span class="fu">mean</span>(d<span class="sc">$</span>MAE), <span class="at">Brier =</span> <span class="fu">weighted.mean</span>(d<span class="sc">$</span>Brier4, d<span class="sc">$</span>n))</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>groups <span class="ot">&lt;-</span> <span class="fu">split</span>(scores, scores[<span class="fu">c</span>(<span class="st">"map"</span>, <span class="st">"split"</span>, <span class="st">"rank"</span>)])</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>by_split <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(groups, one_split))</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>by_split<span class="sc">$</span>lowest <span class="ot">&lt;-</span> <span class="fu">with</span>(by_split, MAE <span class="sc">==</span> <span class="fu">ave</span>(MAE, map, split, <span class="at">FUN =</span> min))</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>means <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(<span class="fu">cbind</span>(MAE, Brier) <span class="sc">~</span> map <span class="sc">+</span> rank, by_split, mean)</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>wins <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(lowest <span class="sc">~</span> map <span class="sc">+</span> rank, by_split, sum)</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">merge</span>(means, wins, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"map"</span>, <span class="st">"rank"</span>))</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> results[<span class="fu">order</span>(<span class="fu">match</span>(results<span class="sc">$</span>map, <span class="fu">c</span>(<span class="st">"wash"</span>, <span class="st">"food"</span>)), results<span class="sc">$</span>rank), ]</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(results) <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(results<span class="sc">$</span>lowest <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">9</span>,<span class="dv">1</span>,<span class="dv">0</span>, <span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">9</span>,<span class="dv">1</span>)))</span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>results<span class="sc">$</span>MAE <span class="ot">&lt;-</span> <span class="fu">round</span>(results<span class="sc">$</span>MAE, <span class="dv">3</span>)</span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>results<span class="sc">$</span>Brier <span class="ot">&lt;-</span> <span class="fu">round</span>(results<span class="sc">$</span>Brier, <span class="dv">5</span>)</span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(results, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The four outcomes are mutually exclusive and their probabilities sum to 1.</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>prob <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">both =</span> <span class="fl">0.10</span>, <span class="at">food_only =</span> <span class="fl">0.20</span>, <span class="at">emissions_only =</span> <span class="fl">0.15</span>, <span class="at">neither =</span> <span class="fl">0.55</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>observed_pair <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>((prob <span class="sc">-</span> observed_pair)<span class="sc">^</span><span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>  map rank   MAE   Brier lowest
- wash    0 1.321 0.38656      0
- wash    1 1.232 0.38624      0
- wash    2 1.168 0.38614      9
- wash    3 1.184 0.38656      1
- wash    4 1.209 0.38702      0
- food    0 2.391 0.43925      0
- food    1 1.879 0.43862      0
- food    2 1.793 0.43820      0
- food    3 1.728 0.43782      9
- food    4 1.794 0.43787      1</code></pre>
+<pre><code>[1] 1.175</code></pre>
 </div>
 </div>
-<p>For WASH, the lowest MAE was 1.168 percentage points at rank two, compared with 1.184 at rank three. For food policy, rank three gave 1.728 percentage points, compared with 1.793 at rank two and 1.794 at rank four. The Brier score favoured the same rank in each map. Each selected rank gave the lowest MAE in nine of the ten repetitions. The repetitions used the same records, so we cannot treat them as ten independent tests.</p>
+<p>For this article and pair of outcomes, we obtain 1.175. We average these scores over all pairs and records. As each record contributes equally, we weight each fold’s Brier score by its number of records (<code>n</code>). The Brier score has no units and ranges from zero to two. A Brier score of zero means we gave the observed combination a probability of one for every pair in every record. An MAE of zero would mean we predicted exactly how often both items occurred together in each fold.</p>
+<p>For each rank, we averaged each measure over the ten repetitions. We also counted how often each rank gave the lowest MAE and how often it gave the lowest Brier score. For both measures, smaller values indicate better predictions (Table S1).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># For each split, give each fold the same weight in the MAE.</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Weight fold Brier scores by group size so each record counts equally.</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>one_split <span class="ot">&lt;-</span> <span class="cf">function</span>(d) {</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">map =</span> d<span class="sc">$</span>map[<span class="dv">1</span>], <span class="at">split =</span> d<span class="sc">$</span>split[<span class="dv">1</span>], <span class="at">rank =</span> d<span class="sc">$</span>rank[<span class="dv">1</span>],</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>             <span class="at">MAE =</span> <span class="fu">mean</span>(d<span class="sc">$</span>MAE), <span class="at">Brier =</span> <span class="fu">weighted.mean</span>(d<span class="sc">$</span>Brier4, d<span class="sc">$</span>n))</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>groups <span class="ot">&lt;-</span> <span class="fu">split</span>(scores, scores[<span class="fu">c</span>(<span class="st">"map"</span>, <span class="st">"split"</span>, <span class="st">"rank"</span>)])</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>by_split <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(groups, one_split))</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>by_split<span class="sc">$</span>lowest_MAE <span class="ot">&lt;-</span> <span class="fu">with</span>(by_split, MAE <span class="sc">==</span> <span class="fu">ave</span>(MAE, map, split, <span class="at">FUN =</span> min))</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>by_split<span class="sc">$</span>lowest_Brier <span class="ot">&lt;-</span> <span class="fu">with</span>(by_split, Brier <span class="sc">==</span> <span class="fu">ave</span>(Brier, map, split, <span class="at">FUN =</span> min))</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>means <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(<span class="fu">cbind</span>(MAE, Brier) <span class="sc">~</span> map <span class="sc">+</span> rank, by_split, mean)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>wins <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(<span class="fu">cbind</span>(lowest_MAE, lowest_Brier) <span class="sc">~</span> map <span class="sc">+</span> rank, by_split, sum)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">merge</span>(means, wins, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"map"</span>, <span class="st">"rank"</span>))</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> results[<span class="fu">order</span>(<span class="fu">match</span>(results<span class="sc">$</span>map, <span class="fu">c</span>(<span class="st">"wash"</span>, <span class="st">"food"</span>)), results<span class="sc">$</span>rank), ]</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(results) <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(results<span class="sc">$</span>lowest_MAE <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">9</span>,<span class="dv">1</span>,<span class="dv">0</span>, <span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">9</span>,<span class="dv">1</span>)),</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(results<span class="sc">$</span>lowest_Brier <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">10</span>,<span class="dv">0</span>,<span class="dv">0</span>, <span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">5</span>,<span class="dv">4</span>)))</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>results<span class="sc">$</span>MAE <span class="ot">&lt;-</span> <span class="fu">round</span>(results<span class="sc">$</span>MAE, <span class="dv">3</span>)</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>results<span class="sc">$</span>Brier <span class="ot">&lt;-</span> <span class="fu">round</span>(results<span class="sc">$</span>Brier, <span class="dv">5</span>)</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(results, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="scroll-table" role="region" aria-label="Prediction errors and repetition counts for both maps" tabindex="0">
+<table class="caption-top table">
+<caption>The last two columns count repetitions out of ten.</caption>
+<colgroup>
+<col style="width: 14%">
+<col style="width: 6%">
+<col style="width: 28%">
+<col style="width: 14%">
+<col style="width: 13%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Map</th>
+<th style="text-align: right;">Rank</th>
+<th style="text-align: right;">MAE (percentage points)</th>
+<th style="text-align: right;">Brier score</th>
+<th style="text-align: right;">Lowest MAE</th>
+<th style="text-align: right;">Lowest Brier score</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">WASH</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.321</td>
+<td style="text-align: right;">0.38656</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">WASH</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.232</td>
+<td style="text-align: right;">0.38624</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">WASH</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.168</td>
+<td style="text-align: right;">0.38614</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">WASH</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1.184</td>
+<td style="text-align: right;">0.38656</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">WASH</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1.209</td>
+<td style="text-align: right;">0.38702</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Food policy</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2.391</td>
+<td style="text-align: right;">0.43925</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Food policy</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.879</td>
+<td style="text-align: right;">0.43862</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Food policy</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.793</td>
+<td style="text-align: right;">0.43820</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Food policy</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1.728</td>
+<td style="text-align: right;">0.43782</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Food policy</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1.794</td>
+<td style="text-align: right;">0.43787</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>For WASH, two latent variables gave the lowest MAE (1.168 percentage points) and the lowest Brier score (0.38614). This rank gave the lowest MAE in nine of the ten repetitions and the lowest Brier score in all ten.</p>
+<p>For food policy, three latent variables gave the lowest mean error across the ten repetitions (MAE of 1.728 percentage points). The corresponding MAEs for two and four latent variables were 1.793 and 1.794 percentage points, respectively. Rank three gave the lowest MAE in nine repetitions. It also gave the lowest average Brier score, although the scores for ranks three and four were very similar (0.43782 and 0.43787). In fact, rank three gave the lowest Brier score in five repetitions, rank four in four and rank two in one. We used the same articles in each repetition, so these counts tell us how sensitive our choice was to the way we divided the articles.</p>
 <p>The preferred rank can depend on the question. Suppose we know whether an article has the animal-source food code and want to predict whether it has the emissions code. For this question the mean squared prediction error was slightly smaller at rank one (0.15752) than at rank three (0.15820). A comparison across all pairs need not favour the best predictor for one particular pair.</p>
 </section>
 <section id="can-we-recover-a-known-rank" class="level2">
 <h2 class="anchored" data-anchor-id="can-we-recover-a-known-rank">Can we recover a known rank?</h2>
-<p>In a real map we rarely know how many shared patterns generated the responses. In a simulation we can choose this number. We generated ten datasets at each of ranks one, two and three. Each had 2,000 records and 20 binary items. Each item had a probability of presence between 0.30 and 0.70. For example, at rank two we assigned ten items to each of two independent groups. Items within a group had a latent-response correlation of about 0.39. Items in different groups had zero correlation.</p>
+<p>In a real map we rarely know how many shared patterns generated the responses. In a simulation we can choose this number. We generated 100 datasets at each of ranks one, two and three. Each had 2,000 records and 20 binary items. Each item had a probability of presence between 0.30 and 0.70. For example, at rank two we assigned ten items to each of two independent groups. Items within a group had a latent-response correlation of about 0.39. Items in different groups had zero correlation.</p>
 <p>Here we fitted unpenalised GLLVMs without predictors. We could therefore compare Akaike’s information criterion (AIC) and the Bayesian information criterion (BIC) using the approximate likelihood for the full dataset. Substituting the penalised objective from the worked examples would change the calculation. We also used one five-fold split per dataset for MAE and the Brier score.</p>
-<p>Read the <a href="counts.csv">simulation counts</a> alongside Table S4. Each of the four columns from AIC to Brier counts how often the criterion recovered the generating rank. The last two columns refer to agreement among AIC, BIC and MAE, and how often their shared choice was correct.</p>
+<p>For each dataset, we compared ranks zero to four and chose the rank giving the smallest value for each criterion. In two datasets (one generated at rank one and the other at rank two), the fit with four latent variables failed our numerical checks in one fold, even after we tried additional starting values. We therefore compared all four criteria using the same 298 datasets. In the <a href="counts.csv">simulation counts</a>, the column headed <code>eligible</code> gives the number of datasets we could use at each generating rank (Table S4).</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>recovery <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"counts.csv"</span>, <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(recovery)[<span class="dv">1</span>] <span class="ot">&lt;-</span> <span class="st">"rank"</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>recovery <span class="ot">&lt;-</span> recovery[<span class="fu">c</span>(<span class="st">"rank"</span>,<span class="st">"eligible"</span>,<span class="st">"AICcorrect"</span>,<span class="st">"BICcorrect"</span>,</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>                       <span class="st">"MAEcorrect"</span>,<span class="st">"Briercorrect"</span>,<span class="st">"same"</span>,<span class="st">"allright"</span>)]</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(recovery) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"rank"</span>,<span class="st">"eligible"</span>,<span class="st">"AIC"</span>,<span class="st">"BIC"</span>,<span class="st">"MAE"</span>,<span class="st">"Brier"</span>,</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"agreed"</span>,<span class="st">"agreed_and_correct"</span>)</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">colSums</span>(recovery[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,<span class="sc">-</span><span class="dv">1</span>]) <span class="sc">==</span> <span class="fu">unlist</span>(recovery[<span class="dv">4</span>,<span class="sc">-</span><span class="dv">1</span>])))</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(recovery, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"counts.csv"</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">colSums</span>(counts[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,<span class="sc">-</span><span class="dv">1</span>]) <span class="sc">==</span> <span class="fu">unlist</span>(counts[<span class="dv">4</span>,<span class="sc">-</span><span class="dv">1</span>])))</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>recovery <span class="ot">&lt;-</span> <span class="fu">with</span>(counts, <span class="fu">data.frame</span>(rank, <span class="at">simulated =</span> total, <span class="at">included =</span> eligible,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>                                    <span class="at">AIC =</span> AICcorrect, <span class="at">BIC =</span> BICcorrect,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>                                    <span class="at">MAE =</span> MAEcorrect, <span class="at">Brier =</span> Briercorrect))</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(recovery, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>overall <span class="ot">&lt;-</span> <span class="fu">subset</span>(recovery, rank <span class="sc">==</span> <span class="st">"total"</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>correct_pct <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> overall[<span class="fu">c</span>(<span class="st">"AIC"</span>, <span class="st">"BIC"</span>, <span class="st">"MAE"</span>, <span class="st">"Brier"</span>)] <span class="sc">/</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>                       overall<span class="sc">$</span>included, <span class="dv">1</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(correct_pct, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="scroll-table" role="region" aria-label="Simulation rank recovery by criterion" tabindex="0">
+<table class="caption-top table">
+<caption>The last four columns give the numbers of correct choices at each generating rank. Percentages refer to all 298 datasets included in the comparison.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rank</th>
+<th style="text-align: right;">Simulated</th>
+<th style="text-align: right;">Included</th>
+<th style="text-align: right;">AIC</th>
+<th style="text-align: right;">BIC</th>
+<th style="text-align: right;">MAE</th>
+<th style="text-align: right;">Brier</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">99</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">89</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">99</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">90</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">98</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Total</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">298</td>
+<td style="text-align: right;">203</td>
+<td style="text-align: right;">258</td>
+<td style="text-align: right;">230</td>
+<td style="text-align: right;">277</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Correct (%)</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">68.1</td>
+<td style="text-align: right;">86.6</td>
+<td style="text-align: right;">77.2</td>
+<td style="text-align: right;">93.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The Brier score recovered the generating rank in 277 of the 298 datasets, compared with 230 for MAE, 203 for AIC and 258 for BIC. The difference between MAE and the Brier score was largest when we generated the data with one latent variable (63 and 89 correct choices, respectively, out of 99).</p>
+<p>We can compare the two prediction measures more directly because we used the same datasets for both. MAE and the Brier score selected the same rank in 248 datasets. We can now look at the remaining 50.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># MB counts the datasets in which MAE and Brier chose the same rank.</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>paired <span class="ot">&lt;-</span> <span class="fu">with</span>(counts, <span class="fu">data.frame</span>(rank, <span class="at">different =</span> eligible <span class="sc">-</span> MB,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">Brier_only =</span> BrierOnlyCorrect,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">MAE_only =</span> MAEOnlyCorrect,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">neither =</span> NeitherCorrectWhenDifferent))</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">with</span>(paired, <span class="fu">all</span>(different <span class="sc">==</span> Brier_only <span class="sc">+</span> MAE_only <span class="sc">+</span> neither)),</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(counts<span class="sc">$</span>Briercorrect <span class="sc">-</span> counts<span class="sc">$</span>MAEcorrect <span class="sc">==</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>                paired<span class="sc">$</span>Brier_only <span class="sc">-</span> paired<span class="sc">$</span>MAE_only))</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(paired, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>  rank eligible AIC BIC MAE Brier agreed agreed_and_correct
-     1       10   4   8   7     7      3                  3
-     2       10   7  10   9    10      6                  6
-     3       10   9   9  10    10      9                  9
- total       30  20  27  26    27     18                 18</code></pre>
+<pre><code>  rank different Brier_only MAE_only neither
+     1        27         26        0       1
+     2        13         12        1       0
+     3        10         10        0       0
+ total        50         48        1       1</code></pre>
 </div>
 </div>
-<p>Of the 30 datasets, AIC recovered the generating rank in 20, BIC in 27, MAE in 26 and the Brier score in 27. AIC, BIC and MAE agreed in 18 datasets and were correct in all 18. MAE and the Brier score agreed in 27 datasets. All four criteria agreed in 17 datasets and were correct in each of those 17.</p>
-<p>BIC recovered the generating rank in just one more dataset than MAE did. With only ten datasets per rank, one more correct choice changes the recovery percentage at that rank by ten percentage points. The simulated maps were larger than either worked example and had clearly separated groups of items. We cannot infer how often we would recover the rank in smaller maps with overlapping groups.</p>
+<p>Of these 50 datasets, the Brier score recovered the generating rank in 48, MAE in one and neither criterion in one. All four criteria selected the same rank in 165 datasets and were correct in all 165.</p>
+<p>In the worked examples, we chose MAE for a specific purpose. We wanted to know how closely we could predict the percentage of records in which two items occurred together. In the simulation, we could also check whether we had recovered the number of latent variables we used to generate the data. The Brier score did better at this task. The simulated maps were larger than either worked example, and each item depended on only one latent variable. We may obtain different results when few records contain an item or when items depend on several latent variables.</p>
 <p>Section 4 of the Supporting Information describes what happened in smaller exploratory datasets with rarer items.</p>
 </section>
 <section id="what-should-we-check-next" class="level2">

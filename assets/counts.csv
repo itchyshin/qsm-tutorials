@@ -1,5 +1,5 @@
-,total,eligible,AICcorrect,BICcorrect,MAEcorrect,Briercorrect,MB,allfour,fourright,AB,AM,BM,same,allright
-1,10,10,4,8,7,7,8,2,2,5,3,6,3,3
-2,10,10,7,10,9,10,9,6,6,7,6,9,6,6
-3,10,10,9,9,10,10,10,9,9,10,9,9,9,9
-total,30,30,20,27,26,27,27,17,17,22,18,24,18,18
+rank,total,eligible,AICcorrect,BICcorrect,MAEcorrect,Briercorrect,MB,allfour,fourright,AB,AM,BM,same,allright,BrierOnlyCorrect,MAEOnlyCorrect,NeitherCorrectWhenDifferent
+1,100,99,24,74,63,89,72,14,14,44,25,47,16,14,26,0,1
+2,100,99,82,87,79,90,86,65,65,94,67,70,67,66,12,1,0
+3,100,100,97,97,88,98,90,86,86,100,87,87,87,86,10,0,0
+total,300,298,203,258,230,277,248,165,165,238,179,204,170,166,48,1,1

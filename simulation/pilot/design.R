@@ -1,0 +1,15 @@
+cells=expand.grid(n=c(250L,500L),q=1:3,replicate=1:2)
+cells$id=seq_len(nrow(cells))
+make=function(i){
+ m=cells[i,];n=m$n;q=m$q
+ ax=switch(q,rep(1,12),c(1,2,2,1,2,1,1,2,1,2,2,1),rep(1:3,4))
+ L=.8*diag(q)[ax,,drop=FALSE];p=rep(c(.05,.15,.30,.50),3);b=qnorm(p)*sqrt(1.64)
+ stopifnot(qr(L)$rank==q,all(table(ax)==12/q),max(abs(pnorm(b/sqrt(1+rowSums(L^2)))-p))<1e-12)
+ set.seed(629000+i)
+ y=1L*(sweep(matrix(rnorm(n*q),n)%*%t(L)+matrix(rnorm(n*12),n),2,b,"+")>0)
+ group=sample(rep(1:5,length.out=n))
+ stopifnot(all(table(group)==n/5),identical(dim(y),c(n,12L)))
+ list(y=y,group=group,L=L,p=p)
+}
+data=lapply(cells$id,make)
+grid=expand.grid(r=1:4,fold=0:5,pen=0L,id=cells$id)
