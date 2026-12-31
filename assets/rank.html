@@ -158,7 +158,19 @@ document.addEventListener("DOMContentLoaded", () => {
 <h2 class="anchored" data-anchor-id="which-records-do-we-set-aside">Setting aside whole records</h2>
 <p>For WASH, we divided the 463 studies into five groups, keeping all 21 codes for each study together. We fitted the GLLVM to four groups. For each study in the fifth group, we used its recorded inclusion indicator to predict the probability that two themes were coded together. We averaged over possible latent scores for a new study. Using the study’s outcome codes to estimate its scores would have given us information we had set aside.</p>
 <p>For each pair of themes, we averaged these probabilities across the studies in the fifth group and compared the resulting percentage with the observed percentage. We repeated the calculation for all 210 pairs. Their mean absolute error (MAE) gives the error for this group.</p>
-<p>We took turns leaving out each group. This is five-fold cross-validation. Look at the first of the ten ways we divided the WASH studies. Each row below gives the number of studies left out (<code>n</code>) and the average errors for one group at rank two.</p>
+<p>We took turns leaving out each group. This is five-fold cross-validation.</p>
+<div id="five-fold-validation" role="region" aria-labelledby="cv-title">
+<h3 id="cv-title">How five ranks give us 500 GLLVM fits</h3>
+<div id="qsm-folds" hidden></div>
+<details id="cv-static" open>
+<summary>View the WASH example as a single figure</summary>
+<a href="wash-cross-validation.png"><img src="wash-cross-validation.png" style="width:100%;height:auto" width="1536" height="1024" alt="Open the full-size WASH flowchart. The calculation is described below."></a>
+<p>In the first division, the five groups contained 93, 93, 93, 92 and 92 studies. We first fitted each rank to 370 studies. In the 93 remaining studies, the rank-zero GLLVM predicted that 9.11% would have both the knowledge and service quality codes. Four studies (4.30%) did. The absolute error for this pair was 4.81 percentage points. We averaged the errors for all 210 pairs.</p>
+<p>Each group took a turn as the test group. Five ranks (0 to 4) times five folds gave us 25 fits. Ten random divisions gave us 250 fits per map and 500 across WASH and food policy.</p>
+</details>
+<script src="cv-illustration.js"></script>
+</div>
+<p>Look at the first of the ten ways we divided the WASH studies. Each row below gives the number of studies left out (<code>n</code>) and the average errors for one group at rank two.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Each row summarises all pairs for one fold at one rank.</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>wash <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"assets/wash-scores.csv"</span>)</span>
