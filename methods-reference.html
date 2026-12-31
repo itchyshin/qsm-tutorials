@@ -130,7 +130,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 <p><a href="index.html">QSM tutorial home</a> · <a href="foundations.html">Foundations</a> · <a href="wash.html">WASH</a> · <a href="food-policy.html">Food Policy</a> · <a href="assets/rank.html">Choosing the number of latent variables</a> · <a href="methods-reference.html#check-the-fit-and-uncertainty">Model checks</a> · <a href="foundations.html#key-terms">Key terms glossary</a></p>
-<p>To run the restoration example, save the <a href="assets/restoration-practice.csv" download>practice data</a> and <a href="qsm-workflow.R" download>R helper</a> in your R working folder.</p>
+<aside class="run-guide" aria-label="Run this chapter in R">
+<p><strong>Run this chapter in R</strong> · <a href="index.html#before-you-start">First time? Set up R and download the data</a></p>
+<p>Allow a few minutes for the examples in base R and glmmTMB. The plot opens in an interactive R session. Run this command from the folder containing <code>README.txt</code>.</p>
+<pre><code>source("assets/methods-reference.R", echo = TRUE)</code></pre>
+<p><a href="assets/methods-reference.R" download>Download the Model checks R script</a>. It is also in the ZIP. You can run the script or follow the code below, one step at a time. Optional exercises are separate.</p></aside>
+<p>The <a href="assets/restoration-practice.csv" download>practice data</a> are in <code>assets/</code>. The <a href="qsm-workflow.R" download>R helper</a> is in the top folder.</p>
 <section id="go-further" class="level2">
 <h2 class="anchored" data-anchor-id="go-further">Go deeper into the method</h2>
 <p><span id="foundations-reference"></span></p>
@@ -303,8 +308,8 @@ greenhouse_gas greenhouse_gas        2       1       1</code></pre>
 <h4 class="anchored" data-anchor-id="missing-worked-example">Keep known responses from an incomplete study</h4>
 <p>In the restoration data, R03 has three known codes and one unchecked item. First print the exclusions by year. Compare the complete-record fit with a fit that keeps all the known responses. Both use the same four items, year predictor, probit link and one shared dimension.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Save restoration-practice.csv and qsm-workflow.R in your R working folder.</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>records <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"restoration-practice.csv"</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run from the unzipped folder containing README.txt.</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>records <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"assets/restoration-practice.csv"</span>)</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>items <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"seedling_survival"</span>, <span class="st">"plant_cover"</span>, <span class="st">"species_richness"</span>, <span class="st">"erosion"</span>)</span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>key <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Reported"</span> <span class="ot">=</span> <span class="dv">1</span>L, <span class="st">"Checked and absent"</span> <span class="ot">=</span> <span class="dv">0</span>L, <span class="st">"Unchecked"</span> <span class="ot">=</span> <span class="cn">NA_integer_</span>)</span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">unlist</span>(records[items]) <span class="sc">%in%</span> <span class="fu">names</span>(key)))</span>

@@ -8,3 +8,10 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+.run-guide { border-left: .22rem solid #226779; background: #eff7f8; color: #162f40; padding: .8rem 1rem; margin: 1.2rem 0; }
+.run-guide a { color: #145468; text-decoration: underline; }
+.run-guide p { margin-bottom: .55rem; }
+.run-guide p:last-child { margin-bottom: 0; }
+.run-guide pre, #before-you-start pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #163d48; padding: .6rem; background: #fff; border: 1px solid #bfd4da; }
+.run-guide code, #before-you-start code { white-space: pre-wrap; overflow-wrap: anywhere; }

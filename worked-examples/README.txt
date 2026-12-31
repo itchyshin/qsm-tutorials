@@ -9,7 +9,9 @@ study for WASH and one row per article for food policy.
 
 Getting the data
 
-Work in this folder. The original subfolder already contains the two
+For the chapter examples, follow the top-level README.txt in R. The
+commands below are for optional reproduction of the longer analyses.
+Use a terminal in worked-examples for these commands only. The original subfolder already contains the two
 Excel files below. We omitted the WASH abstracts. See original/SOURCES.txt.
 We have included the R
 code for preparing the data. The authors of the two maps supply the data.
@@ -28,7 +30,7 @@ In R, install the packages once. Use a version of glmmTMB that supports
 priors on reduced-rank random effects. The supplement gives the versions used for
 the WASH model. Record your own versions with sessionInfo() in R.
 
-    install.packages(c("readxl", "glmmTMB", "mvtnorm"))
+    install.packages(c("readxl", "glmmTMB", "mvtnorm"), repos = "https://cloud.r-project.org")
 
 Run the following commands in a terminal, starting in this folder.
 
@@ -42,6 +44,9 @@ Check the counts printed by the scripts (463 studies and 227 articles).
 The prepared files remain in the prepared subfolder.
 
 Fitting the GLLVMs
+
+Allow several minutes per model. The full food-policy analysis tries
+30 starting values. The web chapter uses 12 for the sensitivity fit.
 
     Rscript examples.R wash
     Rscript examples.R food
@@ -76,6 +81,7 @@ start. We stop if none of the starts pass the checks in the supplement.
 
 Predicting co-occurrence (Table S1)
 
+    # A complete comparison fits 250 models per map. Allow hours.
     Rscript cross-validation.R wash 1
     Rscript cross-validation.R food 1
 
@@ -119,6 +125,7 @@ For the full calculations use the following commands. Each requires
 thousands of optimisations. Check time and disk space on a short run
 before attempting these. Save earlier results separately before rerunning.
 
+    # A thousand refits can take many hours or days. Time one first.
     Rscript bootstrap.R wash adjusted 1000
     Rscript bootstrap.R wash free 1000
     Rscript bootstrap.R food adjusted 1000

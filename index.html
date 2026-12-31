@@ -54,7 +54,7 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#before-you-start" id="toc-before-you-start" class="nav-link active" data-scroll-target="#before-you-start">Choose a chapter</a></li>
+  <li><a href="#before-you-start" id="toc-before-you-start" class="nav-link active" data-scroll-target="#before-you-start">Before you start</a></li>
   </ul>
 </nav>
 </div>
@@ -93,9 +93,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
 <p>These tutorials are for researchers working on evidence maps or scoping reviews in health and medicine, the social sciences, ecology, and other fields. Learn how to turn notes about studies into a table, find out which topics or outcomes tend to be reported together, and decide when a statistical model helps.</p>
 <section id="before-you-start" class="level2">
-<h2 class="anchored" data-anchor-id="before-you-start">Choose a chapter</h2>
-<p>You can follow both worked examples without running R. To practise, start with the fictional restoration studies in Foundations. To fit the WASH and food-policy models yourself, download the original workbooks from the links in each chapter.</p>
-<p><a href="https://github.com/itchyshin/qsm-tutorials/blob/gh-pages/README.txt">Guide to the files</a> · <a href="https://github.com/itchyshin/qsm-tutorials/archive/refs/heads/gh-pages.zip">Download the tutorial, R code and simulation results (ZIP)</a>. Unzip the folder and open README.txt. You can reproduce Tables S1 and S4 using base R and the saved results.</p>
+<h2 class="anchored" data-anchor-id="before-you-start">Before you start</h2>
+<p>You can <a href="#chapters">read the examples</a> and explore the figures without installing R. To run the analyses, start here.</p>
+<ol>
+<li><p><a href="https://github.com/itchyshin/qsm-tutorials/archive/refs/heads/gh-pages.zip">Download the tutorial, R scripts and data (ZIP)</a> and unzip it. Both workbooks are included. The WASH copy omits the article abstracts. All codes used in the analyses are unchanged.</p></li>
+<li><p>Open R in the folder containing <code>README.txt</code> and <code>qsm-workflow.R</code>. In RStudio, choose <strong>Session → Set Working Directory → Choose Directory</strong>. In the R console, check that both answers below are <code>TRUE</code>.</p>
+<pre><code>file.exists(c("qsm-workflow.R", "assets/restoration-practice.csv"))</code></pre>
+<p>If either answer is <code>FALSE</code>, run <code>getwd()</code> to see which folder R is using. Keep all the files in their original folders.</p></li>
+<li><p>Install the packages once in the R console. Allow 10–20 minutes if R builds them from source. The chapter on choosing the number of latent variables uses only base R.</p>
+<pre><code>install.packages(c("readxl", "glmmTMB", "mvtnorm"), repos = "https://cloud.r-project.org")</code></pre></li>
+<li><p>For a first example, run the following command. You should see the restoration study counts, followed by the fitted percentages.</p>
+<pre><code>source("assets/foundations.R", echo = TRUE)</code></pre>
+<p>Start each chapter in a fresh R session in the same folder. Each chapter has its own script. The longer simulations and bootstrap analyses are separate. See the <a href="https://github.com/itchyshin/qsm-tutorials/blob/gh-pages/README.txt">guide to the files</a> for details.</p></li>
+</ol>
+<h2 id="chapters">Choose a chapter</h2>
 <ul>
 <li><a href="foundations.html">Foundations</a>. Start here if the method is new to you. Count six studies by hand, then use the full fictional restoration dataset to reach a conclusion in R.</li>
 <li><a href="wash.html">WASH</a>. Compare outcome reporting in water, sanitation and hygiene studies with and without a recorded gender-equality or social-inclusion component.</li>

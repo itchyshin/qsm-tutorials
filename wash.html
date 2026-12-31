@@ -98,7 +98,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#open-the-workbook" id="toc-open-the-workbook" class="nav-link" data-scroll-target="#open-the-workbook">Read the original data</a></li>
   <li><a href="#follow-one-study-across-publications" id="toc-follow-one-study-across-publications" class="nav-link" data-scroll-target="#follow-one-study-across-publications">Follow one study across publications</a></li>
   <li><a href="#build-one-row-per-study" id="toc-build-one-row-per-study" class="nav-link" data-scroll-target="#build-one-row-per-study">Build one row per study</a></li>
-  <li><a href="#use-the-prepared-data" id="toc-use-the-prepared-data" class="nav-link" data-scroll-target="#use-the-prepared-data">Choose original or prepared data</a></li>
+  <li><a href="#use-the-prepared-data" id="toc-use-the-prepared-data" class="nav-link" data-scroll-target="#use-the-prepared-data">Check the response matrix</a></li>
   </ul></li>
   <li><a href="#inspect-the-codes-and-the-predictor" id="toc-inspect-the-codes-and-the-predictor" class="nav-link" data-scroll-target="#inspect-the-codes-and-the-predictor">Inspect the codes and the predictor</a>
   <ul class="collapse">
@@ -180,6 +180,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 <p><a href="index.html">QSM tutorial home</a> · <a href="foundations.html">Foundations</a> · <a href="wash.html">WASH</a> · <a href="food-policy.html">Food Policy</a> · <a href="assets/rank.html">Choosing the number of latent variables</a> · <a href="methods-reference.html#check-the-fit-and-uncertainty">Model checks</a> · <a href="foundations.html#key-terms">Key terms glossary</a></p>
+<aside class="run-guide" aria-label="Run this chapter in R">
+<p><strong>Run this chapter in R</strong> · <a href="index.html#before-you-start">First time? Set up R and download the data</a></p>
+<p>Allow about 1–3 minutes for the two fits. Start with the counts if you only need the observed proportions. Run this command from the folder containing <code>README.txt</code>.</p>
+<pre><code>source("assets/wash.R", echo = TRUE)</code></pre>
+<p><a href="assets/wash.R" download>Download the WASH R script</a>. It is also in the ZIP. You can run the script or follow the code below, one step at a time. Optional exercises are separate.</p></aside>
 <section id="what-can-we-learn-from-this-map" class="level2">
 <h2 class="anchored" data-anchor-id="what-can-we-learn-from-this-map">What can we learn from this map?</h2>
 <p>In this first example, we use a map of water, sanitation and hygiene (WASH) interventions. Among studies coded for WASH knowledge, how often did the map also record service quality? Does this proportion differ between studies with and without a recorded gender-equality or social-inclusion component? We first describe how themes occur together across all studies. Then we compare the estimated probabilities in the two groups.</p>
@@ -187,7 +192,7 @@ document.addEventListener("DOMContentLoaded", () => {
 <h3 class="anchored" data-anchor-id="chapter-guide">How to use this chapter</h3>
 <ul>
 <li><strong>Read the manuscript example.</strong> Start with <a href="#define-the-records-and-response-items">the data and codes</a>, check <a href="#inspect-the-codes-and-the-predictor">the observed counts</a>, then follow <a href="#add-the-predictor">how the two groups compare</a>. Read the checks and uncertainty, then stop at <a href="#what-would-i-report">What would I report?</a>. The results are shown on the page.</li>
-<li><strong>Fit the models in R.</strong> Use the <a href="#open-the-workbook">publisher’s spreadsheet</a> and choose <strong>Fresh fit</strong> to estimate the models yourself. Use the analysis bundle and <strong>Saved fit</strong> to inspect the exact manuscript fits and intervals printed here. Both routes join at <a href="#inspect-the-codes-and-the-predictor">model setup</a>. You can <a href="#inspect-the-codes-and-the-predictor">stop after counting</a> if the observed proportions answer your question.</li>
+<li><strong>Fit the models in R.</strong> Start with the <a href="#open-the-workbook">included workbook</a>. Each model is fitted from the data. Compare your results with the estimates printed here. Small numerical differences can arise across software versions.</li>
 <li><strong>Practise or use your own data.</strong> <a href="#try-your-own-map">Try this with your own map</a> walks through a comparison between two groups. Start with the fictional spreadsheet on this page or use your own data. <a href="foundations.html">Foundations</a> teaches the same workflow with fictional restoration data.</li>
 </ul>
 <p><strong>Optional.</strong> Open <a href="#repeat-the-fits-with-gllvmtmb">the gllvmTMB comparison</a> to compare packages at the same model settings, or <a href="#compare-an-unpenalised-model-and-explore-further">the gllvm comparison</a> to explore a related model with different settings.</p>
@@ -199,10 +204,10 @@ document.addEventListener("DOMContentLoaded", () => {
 <p>Each study is one <a href="foundations.html#term-record-item">record</a>. The themes we code are the <strong>items</strong>. The <a href="foundations.html#term-response-matrix">response matrix</a> keeps one column per modelled theme. The <strong>predictor</strong> is how the map coded gender equality and social inclusion. A 1 means the map recorded a component. A 0 means it recorded none. A 0 gives no information about components that may have gone unreported.</p>
 <p>The <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9884933/">systematic map by Macura et al.&nbsp;(2023)</a> covers WASH interventions in low- and middle-income countries. Of the 499 publication records in the original dataset, 433 represent single-publication studies and 66 are linked to 30 studies with more than one publication. We use one row per study, giving 463 rows. The preparation script verifies that the themes and inclusion indicator for each linked-study summary agree with the combined codes from its publications.</p>
 <p>The original map records 25 themes. We retain the 21 that appear in at least ten studies, following the manuscript analysis. The threshold limits the fitted question to those themes. Keeping a rare theme may be important in another analysis, even if it is harder to estimate. A 1 means the map assigned the theme to the study, and a 0 means none of the study’s linked publications received the code. These values describe the map’s coding. The <a href="methods-reference.html#missing-responses-and-predictors">missing-response example</a> shows how to handle unknowns.</p>
-<p><a href="#use-the-prepared-data">Use the prepared data</a> only if you already have the private bundle.</p>
+
 <section id="open-the-workbook" class="level3">
-<h3 class="anchored" data-anchor-id="open-the-workbook">Read the original data</h3><p>If you <a href="https://github.com/itchyshin/qsm-tutorials/archive/refs/heads/gh-pages.zip">downloaded the whole repository</a>, open R in the unzipped top folder. The workbook is already in <code>worked-examples/original</code>. The WASH copy omits published abstracts. We use the same outcome codes and study links. To obtain it separately, follow the source link below.</p>
-<p>Download <a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC9884933.1/bmjgh-2022-010850supp008.xlsx">Supplemental file 6, the evidence database</a>. If the download opens the article or a browser check, use the supplemental-material link in the <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9884933/">source article</a>. Create the folder <code>worked-examples/original</code> if needed. Save the Excel file as <code>wash-original-supplement-S6.xlsx</code> in <code>worked-examples/original</code>, relative to the folder where R is running. Some rows describe a publication, while others summarise a study reported in several publications. First check how the data identify these rows.</p>
+<h3 class="anchored" data-anchor-id="open-the-workbook">Read the original data</h3><p>If you <a href="https://github.com/itchyshin/qsm-tutorials/archive/refs/heads/gh-pages.zip">downloaded the whole repository</a>, open R in the unzipped top folder. The workbook is already in <code>worked-examples/original</code>. The WASH copy omits published abstracts. We use the same outcome codes and study links. You can proceed directly to the R code.</p>
+<details><summary>Optional: obtain the workbook from the publisher</summary><p>Download <a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC9884933.1/bmjgh-2022-010850supp008.xlsx">Supplemental file 6, the evidence database</a>. If the download opens the article or a browser check, use the supplemental-material link in the <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9884933/">source article</a>. Create the folder <code>worked-examples/original</code> if needed. Save the Excel file as <code>wash-original-supplement-S6.xlsx</code> in <code>worked-examples/original</code>, relative to the folder where R is running.</p></details><p>Some rows describe a publication, while others summarise a study reported in several publications. First check how the data identify these rows.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(<span class="st">"worked-examples/original/wash-original-supplement-S6.xlsx"</span>,</span>
@@ -285,23 +290,16 @@ document.addEventListener("DOMContentLoaded", () => {
 </div>
 </section>
 <p><a href="https://github.com/itchyshin/qsm-tutorials/tree/gh-pages/worked-examples">R scripts and instructions for both worked examples</a></p>
-<p><strong>Running the public example.</strong> Use the publisher’s workbook and choose <strong>Fresh fit</strong>. Blocks labelled <strong>Saved fit</strong> and saved interval checks require the private analysis bundle. You can read their results on this page.</p>
+
 <section id="use-the-prepared-data" class="level3">
-<h3 class="anchored" data-anchor-id="use-the-prepared-data">Choose original or prepared data</h3>
-<p>Use <code>data_route = "original"</code> after preparing the original spreadsheet. The model will use the codes and predictor you just prepared. Choose <code>"prepared"</code> only if you have the private analysis bundle. Put the <a href="qsm-workflow.R">tutorial R script</a> in your working folder. It supplies reshaping, fit checks and probabilities. See the <a href="methods-reference.html#tutorial-r-helpers">helper reference</a> for what each function takes and returns.</p>
+<h3 class="anchored" data-anchor-id="use-the-prepared-data">Check the response matrix</h3>
+<p>We now combine the outcome codes, the predictor and the record identifiers. The <a href="qsm-workflow.R">R helper</a> supplies the functions we use to reshape these data and calculate probabilities.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"qsm-workflow.R"</span>)</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co"># The original spreadsheet gives us the inputs for a fresh fit.</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>data_route <span class="ot">&lt;-</span> <span class="st">"original"</span></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (data_route <span class="sc">==</span> <span class="st">"original"</span>) {</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  study_id <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(<span class="st">"study_%03d"</span>, <span class="fu">seq_len</span>(<span class="fu">nrow</span>(Y)))</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  wash <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">Y =</span> Y, <span class="at">x =</span> x, <span class="at">ids =</span> study_id, <span class="at">name =</span> <span class="fu">colnames</span>(Y))</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  wash <span class="ot">&lt;-</span> <span class="fu">read_wash</span>(<span class="st">"../data/prepared/wash-outcomes.csv"</span>,</span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>                    <span class="st">"../data/prepared/wash-inclusion.csv"</span>)</span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(wash<span class="sc">$</span>Y)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r">source("qsm-workflow.R")
+
+study_id &lt;- sprintf("study_%03d", seq_len(nrow(Y)))
+wash &lt;- list(Y = Y, x = x, ids = study_id, name = colnames(Y))
+dim(wash$Y)</code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 463  21</code></pre>
 </div>
@@ -410,13 +408,11 @@ Counting studies with recorded inclusion
 <section id="set-up-the-two-fits" class="level3">
 <h3 class="anchored" data-anchor-id="set-up-the-two-fits">Set up the two fits</h3>
 <p>The model table has one row for each study record and theme. The same study has the same <code>record</code> and <code>x</code> on each row. The <code>item</code> column identifies the theme, and <code>value</code> gives its 0/1 code.</p>
-<p>Choose one fit route for the chapter. Use <code>"fresh"</code> to estimate a model from your inputs and check its output. Use <code>"saved"</code> with the bundle for the selected manuscript fits and their saved intervals. Keep the route the same when comparing packages. The folded blocks labelled <strong>Saved fit code</strong> are needed only on the saved route. On the fresh route, use <strong>Fresh fit</strong> instead. If you switch routes, start a new R session and run the setup and fits again.</p>
+
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Starting with the original data calls for a fresh fit.</span></span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Change the default to "fresh" below if you also want to refit the prepared data.</span></span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>fit_route <span class="ot">&lt;-</span> <span class="cf">if</span> (data_route <span class="sc">==</span> <span class="st">"original"</span>) <span class="st">"fresh"</span> <span class="cf">else</span> <span class="st">"saved"</span></span>
-<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">make_long</span>(wash<span class="sc">$</span>Y, wash<span class="sc">$</span>x, wash<span class="sc">$</span>ids)</span>
-<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">show_record</span>(long), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r">fit_route &lt;- "fresh"
+long &lt;- make_long(wash$Y, wash$x, wash$ids)
+head(show_record(long), 3)</code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  record record_id item                       item_name value x
 1      1 study_001  i01  (Non)discrimination &amp; equality     1 0
@@ -435,8 +431,8 @@ Counting studies with recorded inclusion
 <h3 class="anchored" data-anchor-id="fit-with-glmmtmb">Fit without the predictor (glmmTMB)</h3>
 <p>If you jumped here, run <a href="#define-the-records-and-response-items">data preparation</a> and <a href="#inspect-the-codes-and-the-predictor">model setup</a> first.</p>
 <p><a href="food-policy.html#fit-with-glmmtmb">See the corresponding food policy section</a>.</p>
-<p>The formula gives each theme its own intercept (<code>0 + item</code>) and gives each study two shared dimensions (<code>rr()</code> with <code>d = 2</code>). The call shows the model for one start, or <a href="methods-reference.html#starting-values">initial set of parameter values for the optimiser</a>. It is displayed for running in R. The page reads the saved three-start analysis.</p>
-<p><strong>Choose a route.</strong> With <code>fit_route = "fresh"</code>, run <strong>Fresh fit</strong> and check its output. With <code>fit_route = "saved"</code>, run <strong>Saved fit</strong>. Then continue to the interpretation.</p>
+<p>The formula gives each theme its own intercept (<code>0 + item</code>) and gives each study two shared dimensions (<code>rr()</code> with <code>d = 2</code>). The call shows the model for one start, or <a href="methods-reference.html#starting-values">initial set of parameter values for the optimiser</a>. For the manuscript, we tried three sets of initial values.</p>
+
 <p><strong>Fresh fit</strong></p>
 <p>The <code>control</code> line asks R to search for smaller improvements before stopping. See <a href="foundations.html#restoration-optimiser">what the tighter tolerance does</a> in the practice fit.</p>
 <div class="cell">
@@ -459,17 +455,7 @@ Counting studies with recorded inclusion
 <span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a>            <span class="fu">is.finite</span>(checks<span class="sc">$</span>max_gradient) <span class="sc">&amp;&amp;</span> checks<span class="sc">$</span>max_gradient <span class="sc">&lt;=</span> <span class="fl">0.001</span>)</span>
 <span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a>wash_free_glmm <span class="ot">&lt;-</span> wash_free_glmm_fresh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><strong>Saved fit</strong></p>
-<div class="cell">
-<details class="code-fold">
-<summary>Saved fit code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"saved"</span>)) {</span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">library</span>(glmmTMB)</span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  wash_free <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/package-routes/wash-predictor-free-gllvmTMB.rds"</span>)</span>
-<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  wash_free_glmm <span class="ot">&lt;-</span> glmmTMB<span class="sc">::</span><span class="fu">up2date</span>(wash_free<span class="sc">$</span>glmm_fit)</span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
+
 <p>The fresh-fit chunk stops if the <a href="methods-reference.html#is-the-fit-ready">three numerical checks</a> fail. If it stops, inspect the warnings and try another starting value for this model before interpreting it. Read any warnings even when all three checks pass.</p>
 </section>
 <section id="inspect-and-interpret-the-fit" class="level3">
@@ -505,8 +491,8 @@ Counting studies with recorded inclusion
 <h3 class="anchored" data-anchor-id="fit-with-glmmtmb-1">Fit with the predictor (glmmTMB)</h3>
 <p>If you jumped here, run <a href="#define-the-records-and-response-items">data preparation</a> and <a href="#inspect-the-codes-and-the-predictor">model setup</a> first.</p>
 <p><a href="food-policy.html#fit-with-glmmtmb-1">See the corresponding food policy section</a>.</p>
-<p>This call shows the adjusted specification for one start. If you start here, run the data preparation and long-table setup first. The displayed output uses the saved fit selected from six sets of starting values. All six passed the numerical checks.</p>
-<p><strong>Choose a route.</strong> With <code>fit_route = "fresh"</code>, run <strong>Fresh fit</strong> and check its output. With <code>fit_route = "saved"</code>, run <strong>Saved fit</strong>. Then continue to the interpretation.</p>
+<p>This call shows the adjusted specification for one start. If you start here, run the data preparation and long-table setup first. For the manuscript, we tried six sets of starting values. All six passed the numerical checks.</p>
+
 <p><strong>Fresh fit</strong></p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(fit_route, <span class="st">"fresh"</span>))</span>
@@ -525,17 +511,7 @@ Counting studies with recorded inclusion
 <span id="cb36-14"><a href="#cb36-14" aria-hidden="true" tabindex="-1"></a>            <span class="fu">is.finite</span>(checks<span class="sc">$</span>max_gradient) <span class="sc">&amp;&amp;</span> checks<span class="sc">$</span>max_gradient <span class="sc">&lt;=</span> <span class="fl">0.001</span>)</span>
 <span id="cb36-15"><a href="#cb36-15" aria-hidden="true" tabindex="-1"></a>wash_incl_glmm <span class="ot">&lt;-</span> wash_incl_glmm_fresh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><strong>Saved fit</strong></p>
-<div class="cell">
-<details class="code-fold">
-<summary>Saved fit code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"saved"</span>)) {</span>
-<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">library</span>(glmmTMB)</span>
-<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  wash_incl_saved <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/current-baselines/wash-result.rds"</span>)</span>
-<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>  wash_incl_glmm <span class="ot">&lt;-</span> glmmTMB<span class="sc">::</span><span class="fu">up2date</span>(wash_incl_saved<span class="sc">$</span>selected)</span>
-<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
+
 <p>The fresh-fit chunk stops if the <a href="methods-reference.html#is-the-fit-ready">three numerical checks</a> fail. If it stops, inspect the warnings and try another starting value for this model before interpreting it. Read any warnings even when all three checks pass.</p>
 </section>
 <section id="inspect-and-interpret-the-fit-1" class="level3">
@@ -779,7 +755,7 @@ See all 21 theme correlations and communalities
 </section>
 <section id="read-the-bootstrap-intervals" class="level3">
 <h3 class="anchored" data-anchor-id="read-the-bootstrap-intervals">Read the bootstrap intervals</h3>
-<p>These are saved intervals for the manuscript analysis. The code reads a bundled results file. For a model you fit yourself, <a href="#wash-own-uncertainty">simulate and refit from your own model</a>.</p>
+<p>The intervals shown here come from the manuscript analysis. For a model you fit yourself, <a href="#wash-own-uncertainty">simulate and refit from your own model</a>.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="assets/wash-summary.png" class="img-fluid figure-img" alt="Saved WASH results showing study and selected theme positions on two axes, latent-response correlations, theme communalities, and service-quality coding among studies with the WASH knowledge code by inclusion group."></p>
@@ -797,14 +773,7 @@ How were the adjusted bootstrap refits checked?
 </details>
 <p>Here are the saved probabilities for each inclusion group and the paired difference. The group rows are percentages and the difference row is in percentage points.</p>
 <div class="cell">
-<details class="code-fold">
-<summary>Read the saved manuscript intervals</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>intervals <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../review/parametric-wash/interval-diagnostics.csv"</span>)</span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>rows <span class="ot">&lt;-</span> <span class="fu">match</span>(<span class="fu">c</span>(<span class="st">"conditional0"</span>, <span class="st">"conditional1"</span>, <span class="st">"contrast"</span>), intervals<span class="sc">$</span>target)</span>
-<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>summary_table <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> intervals[rows, <span class="fu">c</span>(<span class="st">"point"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>)], <span class="dv">1</span>)</span>
-<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(summary_table) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"None recorded"</span>, <span class="st">"Component recorded"</span>, <span class="st">"Recorded minus none recorded"</span>)</span>
-<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>summary_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
+
 <div class="cell-output cell-output-stdout">
 <pre><code>                             point lower upper
 None recorded                 17.3  12.9  24.1
@@ -859,7 +828,7 @@ Use the unified prior table in gllvmTMB 0.9.0
 <p>Start with the model without predictors.</p>
 <p><a href="food-policy.html#repeat-with-gllvmtmb">See the corresponding food policy section</a>.</p>
 <p>Keep the long table, probit link, two dimensions and the same penalties. The fixed-effect prior table names the 21 intercepts from the model matrix. Both fits use the Laplace approximation to average over latent scores during fitting. Setting <code>aghq = FALSE</code> and <code>laplace_auto_refit = FALSE</code> keeps the comparison on that approximation.</p>
-<p><strong>Choose a route.</strong> With <code>fit_route = "fresh"</code>, run <strong>Fresh fit</strong> and check its output. With <code>fit_route = "saved"</code>, run <strong>Saved fit</strong>. Then continue to the interpretation.</p>
+
 <p><strong>Fresh fit</strong></p>
 <div class="cell">
 <details class="code-fold">
@@ -886,19 +855,9 @@ Use the unified prior table in gllvmTMB 0.9.0
 <span id="cb44-20"><a href="#cb44-20" aria-hidden="true" tabindex="-1"></a>wash_free_native <span class="ot">&lt;-</span> wash_free_native_fresh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p><strong>Saved fit</strong></p>
-<div class="cell">
-<details class="code-fold">
-<summary>Saved fit code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"saved"</span>)) {</span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>  wash_free_native <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(</span>
-<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"../analysis/package-routes/wash-predictor-free-gllvmTMB.rds"</span></span>
-<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  )<span class="sc">$</span>fit</span>
-<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
+
 <p>For a fresh fit, look for convergence code 0, a positive-definite Hessian and a finite maximum absolute gradient at or below 0.001, the threshold used for the matched numerical check. Read any warnings, including warnings about how the fit averages over latent scores. The numerical comparisons and warning summaries on this page describe the saved fits.</p>
-<p>In version 0.8.0, <code>n_init = 6</code> gives seven optimiser runs: the initial values, one data-informed start and five jittered starts. All seven returned convergence code zero, and run 6 was selected. The saved package receipt records these attempts. The displayed results come from the saved fits.</p>
+<p>In version 0.8.0, <code>n_init = 6</code> gives seven optimiser runs: the initial values, one data-informed start and five jittered starts. All seven returned convergence code zero, and run 6 was selected. The displayed results come from the saved fits.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Calculate the fitted probabilities</summary>
@@ -932,7 +891,7 @@ gllvmTMB                       16.7                      35.1</code></pre>
 <p>Now fit the model with the predictor.</p>
 <p><a href="food-policy.html#repeat-with-gllvmtmb-1">See the corresponding food policy section</a>.</p>
 <p>The formula and model matrix now include <code>item:x</code>. Use the 42 coefficient names to assign the same SD 10 to both intercepts and slopes. That SD is the setting for this WASH analysis. The other matching settings are the two dimensions, probit link, loading SD 0.75 and Laplace approximation.</p>
-<p><strong>Choose a route.</strong> With <code>fit_route = "fresh"</code>, run <strong>Fresh fit</strong> and check its output. With <code>fit_route = "saved"</code>, run <strong>Saved fit</strong>. Then continue to the interpretation.</p>
+
 <p><strong>Fresh fit</strong></p>
 <div class="cell">
 <details class="code-fold">
@@ -959,17 +918,7 @@ gllvmTMB                       16.7                      35.1</code></pre>
 <span id="cb48-20"><a href="#cb48-20" aria-hidden="true" tabindex="-1"></a>wash_incl_native <span class="ot">&lt;-</span> wash_incl_native_fresh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p><strong>Saved fit</strong></p>
-<div class="cell">
-<details class="code-fold">
-<summary>Saved fit code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"saved"</span>)) {</span>
-<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  wash_incl_route <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/package-routes/wash-gllvmTMB.rds"</span>)</span>
-<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">identical</span>(wash_incl_route<span class="sc">$</span>key<span class="sc">$</span>input, digest<span class="sc">::</span><span class="fu">digest</span>(<span class="fu">list</span>(wash<span class="sc">$</span>Y, wash<span class="sc">$</span>x))))</span>
-<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>  wash_incl_native <span class="ot">&lt;-</span> wash_incl_route<span class="sc">$</span>result</span>
-<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
+
 <p>For a fresh fit, look for convergence code 0, a positive-definite Hessian and a finite maximum absolute gradient at or below 0.001, the threshold used for the matched numerical check. Read any warnings, including warnings about how the fit averages over latent scores. The numerical comparisons and warning summaries on this page describe the saved fits.</p>
 <p>The adjusted call uses <code>n_init = 1</code>, while the predictor-free call above uses six. The saved WASH comparison used released <code>gllvmTMB</code> 0.8.0. It converged with a positive-definite Hessian and maximum absolute gradient of about 0.00052. The largest difference in pair correlations from <code>glmmTMB</code> was 0.00000947. The comparison receipt also records probabilities with and without the knowledge code for each inclusion group.</p>
 <p>Both rows use studies with the WASH knowledge code. The columns compare the fitted percentage with service-quality coding by inclusion group.</p>
@@ -1016,7 +965,7 @@ What did the WASH warnings flag?
 <p>If you jumped here, start with <a href="#define-the-records-and-response-items">data preparation</a> and <a href="#inspect-the-codes-and-the-predictor">model setup</a>. You can run this section without fitting either of the other package models.</p>
 <p><a href="food-policy.html#fit-the-related-model-with-gllvm">See the corresponding food policy section</a>.</p>
 <p>We use the same studies and ask the same question about inclusion. The <code>gllvm</code> call uses one row per study, with themes in one table and inclusion status in another. It leaves out the penalties that discouraged large loadings, intercepts and inclusion coefficients in the earlier fits. This is what we mean by an <em>unpenalised</em> fit. Differences in the results can reflect that choice as well as how each package fits the model. The comparison keeps the item order, probit link, two latent variables and Laplace approximation.</p>
-<p><strong>Choose a route.</strong> With <code>fit_route = "fresh"</code>, run <strong>Fresh fit</strong> and check its output. With <code>fit_route = "saved"</code>, run <strong>Saved fit</strong>. Then continue to the interpretation.</p>
+
 <p><strong>Fresh fit</strong></p>
 <div class="cell">
 <details class="code-fold">
@@ -1033,20 +982,7 @@ What did the WASH warnings flag?
 <span id="cb52-10"><a href="#cb52-10" aria-hidden="true" tabindex="-1"></a>wash_incl_gllvm <span class="ot">&lt;-</span> wash_incl_gllvm_fresh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p><strong>Saved fit</strong></p>
-<div class="cell">
-<details class="code-fold">
-<summary>Saved fit code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"saved"</span>)) {</span>
-<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>  wash_gllvm_route <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/package-routes/wash-gllvm.rds"</span>)</span>
-<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(</span>
-<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">identical</span>(wash_gllvm_route<span class="sc">$</span>key<span class="sc">$</span>input, digest<span class="sc">::</span><span class="fu">digest</span>(<span class="fu">list</span>(wash<span class="sc">$</span>Y, wash<span class="sc">$</span>x))),</span>
-<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">isTRUE</span>(wash_gllvm_route<span class="sc">$</span>result<span class="sc">$</span>qualified)</span>
-<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a>  wash_incl_gllvm <span class="ot">&lt;-</span> wash_gllvm_route<span class="sc">$</span>result<span class="sc">$</span>fit</span>
-<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
+
 <p>For a fresh fit, check that convergence is reported, the gradient is finite and at most 0.05, and the fit has no disqualifying warnings.</p>
 <p>The exploratory <code>gllvm</code> screen requires reported convergence, a finite maximum absolute gradient of 0.05 or less, and no disqualifying warning. These calls use <code>sd.errors = FALSE</code>. The main <code>glmmTMB</code> screen uses 0.001 and requires a positive-definite Hessian.</p>
 <p>The saved probit fit used <code>gllvm</code> 2.0.13 and passed its exploratory numerical screen, with a maximum absolute gradient of about 0.00064.</p>
@@ -1081,11 +1017,7 @@ gllvm          16.9               13.1</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Compare links code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">identical</span>(fit_route, <span class="st">"fresh"</span>)) {</span>
-<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>  wash_logit <span class="ot">&lt;-</span> <span class="fu">fit_gllvm_comparison</span>(wash, <span class="at">q =</span> <span class="dv">2</span>, <span class="at">link =</span> <span class="st">"logit"</span>)</span>
-<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
-<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>  wash_logit <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../analysis/package-routes/wash-gllvm-logit.rds"</span>)<span class="sc">$</span>result</span>
-<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1">wash_logit &lt;- fit_gllvm_comparison(wash, q = 2, link = "logit")</span>
 <span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a>wash_logit[<span class="fu">c</span>(<span class="st">"qualified"</span>, <span class="st">"gradient"</span>, <span class="st">"warnings"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
@@ -1181,9 +1113,9 @@ gllvm          16.9               13.1</code></pre>
 <p>Run the visible blocks to get a checked comparison. Open the optional interval after the counts if you want uncertainty for the observed comparison.</p>
 <section id="wash-own-import" class="level3">
 <h3 class="anchored" data-anchor-id="wash-own-import">Read your data and name the columns</h3>
-<p>If needed, run <code>install.packages(c("readxl", "glmmTMB"))</code> once. Put your data file and the <a href="qsm-workflow.R">R helper</a> in the same folder. For practice, save the <a href="assets/wash-practice.xlsx">fictional study data</a> in that folder as <code>my-map.xlsx</code>. In R, use <code>getwd()</code> to check that you are working in that folder. The example reads Excel. For CSV, replace the import with <code>records &lt;- read.csv("my-map.csv", check.names = FALSE)</code>. If your data are already in R, assign your table to <code>records</code> and skip the import.</p>
+<p>The code below reads the <a href="assets/wash-practice.xlsx">fictional study data</a> from the ZIP. To use your own workbook, replace <code>assets/wash-practice.xlsx</code> with its path and check the sheet and column names. The example reads Excel. For CSV, replace the import with <code>records &lt;- read.csv("my-map.csv", check.names = FALSE)</code>. If your data are already in R, assign your table to <code>records</code> and skip the import.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>records <span class="ot">&lt;-</span> readxl<span class="sc">::</span><span class="fu">read_excel</span>(<span class="st">"my-map.xlsx"</span>, <span class="at">sheet =</span> <span class="st">"Sheet1"</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>records <span class="ot">&lt;-</span> readxl<span class="sc">::</span><span class="fu">read_excel</span>(<span class="st">"assets/wash-practice.xlsx"</span>, <span class="at">sheet =</span> <span class="st">"Sheet1"</span>)</span>
 <span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>id_col <span class="ot">&lt;-</span> <span class="st">"record_id"</span>      <span class="co"># One ID per record</span></span>
 <span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>group_col <span class="ot">&lt;-</span> <span class="st">"inclusion"</span>     <span class="co"># The yes/no group column</span></span>
 <span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a>within_item <span class="ot">&lt;-</span> <span class="st">"item_a"</span>   <span class="co"># Restrict the question to records with this code</span></span>

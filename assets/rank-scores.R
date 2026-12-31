@@ -1,3 +1,7 @@
+# Run from the unzipped folder. Also allow earlier instructions that start in assets.
+score_dir <- if (file.exists("assets/wash-scores.csv")) "assets" else "."
+if (!file.exists(file.path(score_dir, "wash-scores.csv"))) stop("Open the unzipped tutorial folder first.")
+
 ## ---- absolute-error ----
 # Work in percentages, so differences are in percentage points.
 observed <- 100 * 10 / 100
@@ -6,8 +10,8 @@ abs(predicted - observed)
 
 ## ---- read-folds ----
 # Each row summarises all pairs for one fold at one rank.
-wash <- read.csv("wash-scores.csv")
-food <- read.csv("food-scores.csv")
+wash <- read.csv(file.path(score_dir, "wash-scores.csv"))
+food <- read.csv(file.path(score_dir, "food-scores.csv"))
 scores <- rbind(wash, food)
 keep <- c("map", "split", "fold", "rank", "n", "MAE", "Brier4")
 scores <- scores[keep]
@@ -45,7 +49,7 @@ results$Brier <- round(results$Brier, 5)
 print(results, row.names = FALSE)
 
 ## ---- rank-recovery ----
-counts <- read.csv("counts.csv")
+counts <- read.csv(file.path(score_dir, "counts.csv"))
 stopifnot(all(colSums(counts[1:3,-1]) == unlist(counts[4,-1])))
 recovery <- with(counts, data.frame(rank, simulated = total, included = eligible,
                                     AIC = AICcorrect, BIC = BICcorrect,

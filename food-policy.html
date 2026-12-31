@@ -98,7 +98,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#open-the-workbook" id="toc-open-the-workbook" class="nav-link" data-scroll-target="#open-the-workbook">Read the original data</a></li>
   <li><a href="#turn-outcome-labels-into-0s-and-1s" id="toc-turn-outcome-labels-into-0s-and-1s" class="nav-link" data-scroll-target="#turn-outcome-labels-into-0s-and-1s">Turn outcome labels into 0s and 1s</a></li>
   <li><a href="#make-one-row-per-article" id="toc-make-one-row-per-article" class="nav-link" data-scroll-target="#make-one-row-per-article">Make one row per article</a></li>
-  <li><a href="#use-the-prepared-data" id="toc-use-the-prepared-data" class="nav-link" data-scroll-target="#use-the-prepared-data">Choose original or prepared data</a></li>
+  <li><a href="#use-the-prepared-data" id="toc-use-the-prepared-data" class="nav-link" data-scroll-target="#use-the-prepared-data">Check the response matrix</a></li>
   </ul></li>
   <li><a href="#inspect-the-codes-and-the-predictor" id="toc-inspect-the-codes-and-the-predictor" class="nav-link" data-scroll-target="#inspect-the-codes-and-the-predictor">Inspect the codes and the predictor</a></li>
   <li><a href="#describe-associations-without-a-predictor" id="toc-describe-associations-without-a-predictor" class="nav-link" data-scroll-target="#describe-associations-without-a-predictor">See which codes occur together</a>
@@ -167,6 +167,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 <p><a href="index.html">QSM tutorial home</a> · <a href="foundations.html">Foundations</a> · <a href="wash.html">WASH</a> · <a href="food-policy.html">Food Policy</a> · <a href="assets/rank.html">Choosing the number of latent variables</a> · <a href="methods-reference.html#check-the-fit-and-uncertainty">Model checks</a> · <a href="foundations.html#key-terms">Key terms glossary</a></p>
+<aside class="run-guide" aria-label="Run this chapter in R">
+<p><strong>Run this chapter in R</strong> · <a href="index.html#before-you-start">First time? Set up R and download the data</a></p>
+<p>Allow about 2–5 minutes for the two fits. Each tries 12 sets of starting values. Run this command from the folder containing <code>README.txt</code>.</p>
+<pre><code>source("assets/food-policy.R", echo = TRUE)</code></pre>
+<p><a href="assets/food-policy.R" download>Download the food-policy R script</a>. It is also in the ZIP. You can run the script or follow the code below, one step at a time. Optional exercises are separate.</p></aside>
 <section id="what-can-we-learn-from-this-map" class="level2">
 <h2 class="anchored" data-anchor-id="what-can-we-learn-from-this-map">What can we learn from this map?</h2>
 <p>This chapter analyses the original food-policy evidence map (manuscript Section 4.2).</p>
@@ -175,7 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
 <h3 class="anchored" data-anchor-id="chapter-guide">How to use this chapter</h3>
 <ul>
 <li><strong>Read the manuscript example.</strong> Start with <a href="#define-the-records-and-response-items">the data and codes</a>, check <a href="#inspect-the-codes-and-the-predictor">the observed counts</a>, then follow <a href="#add-the-predictor">what changes across years</a>. Read the checks and uncertainty, then stop at <a href="#what-would-i-report">What would I report?</a>. The results are shown on the page.</li>
-<li><strong>Fit the models in R.</strong> Use the <a href="#open-the-workbook">publisher’s spreadsheet</a> and choose <strong>Fresh fit</strong> to estimate the models yourself. Use the analysis bundle and <strong>Saved fit</strong> to inspect the 12-start fits from the sensitivity analysis and the manuscript intervals. Both routes join at <a href="#inspect-the-codes-and-the-predictor">model setup</a>. You can <a href="#inspect-the-codes-and-the-predictor">stop after counting</a> if the observed proportions answer your question.</li>
+<li><strong>Fit the models in R.</strong> Start with the <a href="#open-the-workbook">included workbook</a>. Each model is fitted from the data. Compare your results with the estimates printed here. Small numerical differences can arise across software versions.</li>
 <li><strong>Use your own data.</strong> <a href="#try-your-own-map">Try this with your own map</a> for the fitting template. <a href="foundations.html">Foundations</a> shows why you might count, fit a separate regression, or fit items jointly.</li>
 </ul>
 <p><strong>Optional.</strong> Explore the same question in <a href="#repeat-the-fits-with-gllvmtmb">gllvmTMB</a> or <a href="#compare-an-unpenalised-model-and-explore-further">gllvm</a>. These exercises require fresh fits.</p>
@@ -185,10 +190,10 @@ document.addEventListener("DOMContentLoaded", () => {
 <section id="define-the-records-and-response-items" class="level2">
 <h2 class="anchored" data-anchor-id="define-the-records-and-response-items">Decide what one row and one code mean</h2>
 <p>Each article is one <a href="foundations.html#term-record-item">record</a>. The outcomes we code are the <strong>items</strong>. The <a href="foundations.html#term-response-matrix">response matrix</a> keeps one column per modelled item. Publication year is the <strong>predictor</strong> we use to ask how reporting changes over time.</p>
-<p><a href="#use-the-prepared-data">Use the prepared data</a> only if you already have the private bundle.</p>
+
 <section id="open-the-workbook" class="level3">
-<h3 class="anchored" data-anchor-id="open-the-workbook">Read the original data</h3><p>If you <a href="https://github.com/itchyshin/qsm-tutorials/archive/refs/heads/gh-pages.zip">downloaded the whole repository</a>, open R in the unzipped top folder. The workbook is already in <code>worked-examples/original</code>. The food-policy workbook is unchanged apart from the file name. To obtain it separately, follow the source link below.</p>
-<p>The original <a href="https://doi.org/10.1186/s13750-024-00333-6">systematic map by Ran et al.&nbsp;(2024)</a> supplies the original data as an Excel file. Download <a href="https://ndownloader.figshare.com/files/48547791">Additional file 5, the article and intervention database</a>. The <a href="https://doi.org/10.6084/m9.figshare.26705739">data record</a> also describes the file. Save it as <code>ran-2024-map.xlsx</code> in <code>worked-examples/original</code>, relative to the folder where R is running. Create that folder if needed. Each row describes an intervention, such as a food label or a pricing policy. Its outcome field lists the outcomes coded for that intervention, one per line. Several interventions can share the same article identifier, stored in the source column called <code>Item</code>. That column identifies the article record. The outcome items are in the outcome field.</p>
+<h3 class="anchored" data-anchor-id="open-the-workbook">Read the original data</h3><p>If you <a href="https://github.com/itchyshin/qsm-tutorials/archive/refs/heads/gh-pages.zip">downloaded the whole repository</a>, open R in the unzipped top folder. The workbook is already in <code>worked-examples/original</code>. The food-policy workbook is unchanged apart from the file name. You can proceed directly to the R code.</p>
+<details><summary>Optional: obtain the workbook from the publisher</summary><p>The original <a href="https://doi.org/10.1186/s13750-024-00333-6">systematic map by Ran et al.&nbsp;(2024)</a> supplies the original data as an Excel file. Download <a href="https://ndownloader.figshare.com/files/48547791">Additional file 5, the article and intervention database</a>. The <a href="https://doi.org/10.6084/m9.figshare.26705739">data record</a> also describes the file. Save it as <code>ran-2024-map.xlsx</code> in <code>worked-examples/original</code>, relative to the folder where R is running. Create that folder if needed.</p></details><p>Each row describes an intervention, such as a food label or a pricing policy. Its outcome field lists the outcomes coded for that intervention, one per line. Several interventions can share the same article identifier, stored in the source column called <code>Item</code>. That column identifies the article record. The outcome items are in the outcome field.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -288,21 +293,15 @@ See the eleven exact labels in the source data
 </div>
 </section>
 <p><a href="https://github.com/itchyshin/qsm-tutorials/tree/gh-pages/worked-examples">R scripts and instructions for both worked examples</a></p>
-<p><strong>Running the public example.</strong> Use the publisher’s workbook and choose <strong>Fresh fit</strong>. Blocks labelled <strong>Saved fit</strong> and saved interval checks require the private analysis bundle. You can read their results on this page.</p>
+
 <section id="use-the-prepared-data" class="level3">
-<h3 class="anchored" data-anchor-id="use-the-prepared-data">Choose original or prepared data</h3>
-<p>Use <code>data_route = "original"</code> after preparing the original spreadsheet. The model will use the codes and predictor you just prepared. Choose <code>"prepared"</code> only if you have the private analysis bundle. Put the <a href="qsm-workflow.R">tutorial R script</a> in your working folder. It supplies reshaping, fit checks and probabilities. See the <a href="methods-reference.html#tutorial-r-helpers">helper reference</a> for what each function takes and returns.</p>
+<h3 class="anchored" data-anchor-id="use-the-prepared-data">Check the response matrix</h3>
+<p>We now combine the outcome codes, the predictor and the record identifiers. The <a href="qsm-workflow.R">R helper</a> supplies the functions we use to reshape these data and calculate probabilities.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"qsm-workflow.R"</span>)</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co"># The original spreadsheet gives us the inputs for a fresh fit.</span></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>data_route <span class="ot">&lt;-</span> <span class="st">"original"</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (data_route <span class="sc">==</span> <span class="st">"original"</span>) {</span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  food <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">Y =</span> Y, <span class="at">x =</span> x, <span class="at">ids =</span> <span class="fu">rownames</span>(Y), <span class="at">name =</span> <span class="fu">colnames</span>(Y))</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  food <span class="ot">&lt;-</span> <span class="fu">read_food</span>(<span class="st">"../data/prepared/food-input.rds"</span>)</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(food<span class="sc">$</span>Y)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r">source("qsm-workflow.R")
+
+food &lt;- list(Y = Y, x = x, ids = rownames(Y), name = colnames(Y))
+dim(food$Y)</code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 227  11</code></pre>
 </div>
@@ -409,13 +408,11 @@ animal_food   0   1
 </div>
 </details>
 <p>Publication year is a continuous predictor. The fit uses <code>x = (year - 2018) / 10</code>, so 2018 is 0, 2015 is −0.3 and 2020 is 0.2. Each item can change differently over time. In the model table, each article has one row per item. Rows from the same article share the <code>record</code> code and year value <code>x</code>. The <code>value</code> column gives the item’s 0 or 1 code.</p>
-<p>Choose one fit route for the chapter. Use <code>"fresh"</code> to estimate a model from your inputs and check its output. Use <code>"saved"</code> with the bundle to read the estimates from the sensitivity analysis. If you switch routes, start a new R session and run the setup and fits again.</p>
+
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Starting with the original data calls for a fresh fit.</span></span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Change the default to "fresh" below if you also want to refit the prepared data.</span></span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>fit_route <span class="ot">&lt;-</span> <span class="cf">if</span> (data_route <span class="sc">==</span> <span class="st">"original"</span>) <span class="st">"fresh"</span> <span class="cf">else</span> <span class="st">"saved"</span></span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">make_long</span>(food<span class="sc">$</span>Y, food<span class="sc">$</span>x, food<span class="sc">$</span>ids)</span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">show_record</span>(long), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r">fit_route &lt;- "fresh"
+long &lt;- make_long(food$Y, food$x, food$ids)
+head(show_record(long), 3)</code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  record                   record_id item
 1      1 Abadie (2016) (ID:69085471)  i01
@@ -436,7 +433,7 @@ animal_food   0   1
 <h3 class="anchored" data-anchor-id="fit-with-glmmtmb">Fit without the predictor (glmmTMB)</h3>
 <p>Use the <a href="assets/food-rank3.R">food-policy R helper</a> in the <code>assets</code> folder. The helper is written for these 11 outcomes in this order. Use the <a href="#try-your-own-map">general template</a> for your own data.</p>
 <p><strong>Fresh fit.</strong> With <code>fit_route = "fresh"</code>, the helper fits a probit GLLVM using <code>glmmTMB</code>. The formula is <code>value ~ 0 + trait + rr(0 + trait | unit, d = 3)</code>. Here <code>trait</code> identifies an outcome, <code>unit</code> identifies an article and <code>d = 3</code> gives each outcome three loadings. We use a normal penalty centred on zero with a standard deviation of 0.75 for the loadings. We leave the intercepts and year coefficients unpenalised.</p>
-<p><strong>Saved fit.</strong> With <code>fit_route = "saved"</code>, the helper checks your codes and years against the stored inputs in the analysis bundle. It reads the coefficients, covariance matrices and numerical checks for the same <a href="methods-reference.html#starting-values">12 starts</a>. Both routes select the fit with the lowest penalised negative log likelihood among those that passed the checks.</p>
+
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"assets/food-rank3.R"</span>)</span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>food_free <span class="ot">&lt;-</span> <span class="fu">food_rank3</span>(food, <span class="at">year =</span> <span class="cn">FALSE</span>, <span class="at">route =</span> fit_route)</span>
@@ -474,7 +471,7 @@ $gradient
 <h2 class="anchored" data-anchor-id="add-the-predictor">Ask how reporting changes with year</h2>
 <section id="fit-with-glmmtmb-1" class="level3">
 <h3 class="anchored" data-anchor-id="fit-with-glmmtmb-1">Fit with the predictor (glmmTMB)</h3>
-<p>Keep the same fit route. Setting <code>year = TRUE</code> adds <code>trait:x</code> to the formula. Each outcome now has its own slope for publication year on the probit scale. Nine of the 12 starts passed for this model in the <a href="#check-rank-and-the-loading-penalty">penalty comparison</a>. This is the fit we use in the tutorial. For Figures 4 and 5, we tried 30 starts and 22 passed. Both searches gave the same focal probabilities to one decimal place.</p>
+<p>Setting <code>year = TRUE</code> adds <code>trait:x</code> to the formula. Each outcome now has its own slope for publication year on the probit scale. Nine of the 12 starts passed for this model in the <a href="#check-rank-and-the-loading-penalty">penalty comparison</a>. This is the fit we use in the tutorial. For Figures 4 and 5, we tried 30 starts and 22 passed. Both searches gave the same focal probabilities to one decimal place.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>food_year <span class="ot">&lt;-</span> <span class="fu">food_rank3</span>(food, <span class="at">year =</span> <span class="cn">TRUE</span>, <span class="at">route =</span> fit_route)</span>
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>food_year[<span class="fu">c</span>(<span class="st">"passed"</span>, <span class="st">"selected"</span>, <span class="st">"gradient"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -967,11 +964,11 @@ Read the loadings for all 11 outcomes
 <section id="check-rank-and-the-loading-penalty" class="level3">
 <h3 class="anchored" data-anchor-id="check-rank-and-the-loading-penalty">Check rank and the loading penalty</h3>
 <p>We <a href="assets/rank.html">compare the five candidate ranks</a> after this example. For now, keep the rank at three and vary the loading penalty.</p>
-<p>To see the effect of the penalty, consider the length of the arrow for local food consumption across all three dimensions. With the penalty its length was 2.37. Without it the length reached 100.16 and varied considerably across starts. We would be wary of interpreting that very long arrow. In the analysis bundle, the penalty comparison gives the length in <code>norm7</code>. The start diagnostics identify individual attempts by model and start number.</p>
+<p>To see the effect of the penalty, consider the length of the arrow for local food consumption across all three dimensions. With the penalty its length was 2.37. Without it the length reached 100.16 and varied considerably across starts. We would be wary of interpreting that very long arrow. </p>
 </section>
 <section id="read-the-bootstrap-intervals" class="level3">
 <h3 class="anchored" data-anchor-id="read-the-bootstrap-intervals">Read the bootstrap intervals</h3>
-<p>We simulated new binary codes from the fitted GLLVM, keeping publication years fixed, and refitted the model to each simulated dataset. In the bundle, the year-adjusted intervals summarise 1,000 parametric bootstrap replicates. Look up <code>rho_1_3</code> for the correlation and <code>gap2018</code> for the difference in percentage points. Use the separate analysis without year for the unadjusted correlation. The bootstrap estimates of some correlations and communalities were centred well away from their fitted values. We would interpret their intervals cautiously. The printed intervals refer to the saved analyses. A fresh fit needs its own bootstrap if the estimates change.</p>
+<p>We simulated new binary codes from the fitted GLLVM, keeping publication years fixed, and refitted the model to each simulated dataset. We used 1,000 bootstrap replicates for each model. The bootstrap estimates of some correlations and communalities were centred well away from their fitted values. We would interpret their intervals cautiously. The printed intervals refer to the manuscript analyses. A fresh fit needs its own bootstrap if the estimates change.</p>
 </section>
 <section id="what-would-i-report" class="level3">
 <h3 class="anchored" data-anchor-id="what-would-i-report">What would I report?</h3>
@@ -1055,7 +1052,7 @@ Read the loadings for all 11 outcomes
 <summary>
 R template for fitting and retrying with your map data
 </summary>
-<p>Start with the original dataset from your evidence map. Check what each row describes and find the column that identifies it. The template reads an Excel file. If your data are already in R, start with that table and skip the import line. For a CSV file, use <code>read.csv("my-map.csv", check.names = FALSE)</code>. Replace the example names with the names in your data. If several source rows belong to one analysis record, combine them under your coding rules and check one combined row by hand. If you already have one row per record, select your item columns directly.</p>
+<p>Start with the original dataset from your evidence map. Check what each row describes and find the column that identifies it. The template reads an Excel file. Replace <code>my-map.xlsx</code> with the path to your own workbook. If your data are already in R, start with that table and skip the import line. For a CSV file, use <code>read.csv("my-map.csv", check.names = FALSE)</code>. Replace the example names with the names in your data. If several source rows belong to one analysis record, combine them under your coding rules and check one combined row by hand. If you already have one row per record, select your item columns directly.</p>
 <p>Here is a starting point for a sheet with one row per record. Replace the file, sheet and column names with yours. Select the item columns to form <code>Y</code> and keep the original ID beside it. If you bring a predictor from another sheet, match it by ID before this step.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
@@ -1073,7 +1070,7 @@ R template for fitting and retrying with your map data
 <span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">useNA =</span> <span class="st">"ifany"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>If your question is how often both codes appear, report the count in the 1/1 cell and the number of records with both codes known. If you ask how often the second code appears among records with the first code, use the first-item 1 row and count only known second-item values in the denominator. You can report these counts without fitting.</p>
-<p>For a GLLVM, save the <a href="qsm-workflow.R">R helper</a> in your working folder. In the private bundle it is already in the <code>tutorials</code> folder. Then choose how to handle the predictor.</p>
+<p>For a GLLVM, use the <a href="qsm-workflow.R">R helper</a> in the top folder. Then choose how to handle the predictor.</p>
 <p><strong>No predictor.</strong> Skip the predictor chunks and use <code>x &lt;- rep(0, nrow(Y))</code> to give the reshaping helper a placeholder. Run the model without <code>item:x</code> and use <code>my_fit</code> when extracting a result. The zero column plays no part in that model.</p>
 <p><strong>Numerical predictor.</strong> Replace <code>year</code> with the name of your numerical column. Here we subtract 2018 so that zero represents 2018, then divide by ten so the coefficient describes a decade.</p>
 <div class="cell">
@@ -1137,7 +1134,7 @@ Retry only if the gradient is too high
 </div>
 <p>Read the warnings for both fits. If the retry passes the checks and has no unresolved warnings, use it in the interpretation below and compare the focal estimate with the original as a stability check. If the fit still fails or the estimates change materially, investigate the coding and compare starts before interpreting either fit.</p>
 </details>
-<p>Use your own fitted object below. Use <code>candidate</code> after it passes the checks, or replace it with <code>retry</code> after checking the retry. The earlier chunks that load saved fits with <code>readRDS()</code> are for the bundled data. Find your chosen item names in the original matrix, then use their positions to look up the fitted correlation.</p>
+<p>Use your own fitted object below. Use <code>candidate</code> after it passes the checks, or replace it with <code>retry</code> after checking the retry. Find your chosen item names in the original matrix, then use their positions to look up the fitted correlation.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Use the item names from your response matrix, in the order you want to report them.</span></span>
 <span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>pair <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"item_a"</span>, <span class="st">"item_b"</span>)</span>

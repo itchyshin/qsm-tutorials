@@ -4,20 +4,38 @@ Open https://itchyshin.github.io/qsm-tutorials/ to read the tutorial.
 To run the examples, download the repository and unzip it first.
 https://github.com/itchyshin/qsm-tutorials/archive/refs/heads/gh-pages.zip
 
-1. Start with the results
+1. Before you start
 
-Open R in the top folder and run these two lines.
+Unzip the whole download. Keep the files together. In RStudio, choose
+Session > Set Working Directory > Choose Directory and select the folder
+containing this README.txt and qsm-workflow.R. In R, check for two TRUEs.
 
-    setwd("assets")
-    source("rank-scores.R")
+    file.exists(c("qsm-workflow.R", "assets/restoration-practice.csv"))
 
-This reproduces Tables S1 and S4 from the saved fold scores and simulation
-counts. You need only base R. Return to the top folder with setwd("..").
-To check the simulation counts directly from the individual results, run
+If either answer is FALSE, use getwd() to check the current folder.
+Both workbooks are included. The WASH copy omits the published abstracts.
+Install the packages once. Allow 10–20 minutes if R compiles from source.
 
-    setwd("simulation")
-    source("summary.R")
-    setwd("..")
+    install.packages(c("readxl", "glmmTMB", "mvtnorm"), repos = "https://cloud.r-project.org")
+
+Run one command at a time in a fresh R session in the same folder.
+The times below are rough guides after installation. The food-policy
+example took about two minutes on our test Mac. Your computer may differ.
+
+    source("assets/foundations.R", echo = TRUE)       # about 1 minute
+    source("assets/wash.R", echo = TRUE)              # a few minutes
+    source("assets/food-policy.R", echo = TRUE)       # about 2–5 minutes
+    source("assets/rank-scores.R", echo = TRUE)       # seconds, base R only
+    source("assets/methods-reference.R", echo = TRUE) # a few minutes
+
+The two worked examples fit new GLLVMs from the workbooks. The rank
+chapter reproduces Tables S1 and S4 from the supplied results. Check
+the simulation counts from the individual records in base R with
+
+    source("simulation/summary.R", chdir = TRUE)
+
+R returns to the top folder automatically. None of these five chapters
+starts a full bootstrap or repeats the simulation campaign.
 
 For both maps we used mean absolute error (MAE) to choose the number of
 latent variables. The four-outcome Brier score gave us a second way to
@@ -43,16 +61,15 @@ rotate the ordination. The table below it gives the same 11 sets of loadings.
 
 first-fit.R and qsm-workflow.R contain the introductory R examples.
 assets/restoration-practice.csv and assets/wash-practice.xlsx are fictional.
-assets/food-rank3.R fits the food-policy example. The two score files in
+assets/food-rank3.R supplies functions used by assets/food-policy.R. The two score files in
 assets, wash-scores.csv and food-scores.csv, give results by fold. The file
 counts.csv summarises the simulation.
 
 worked-examples/README.txt explains the two source workbooks, packages,
 data preparation, fresh fits, cross-validation, penalties, bootstrap and
-additional checks. Start in that folder to work with the included data.
+additional checks. These optional terminal scripts run from the worked-examples folder.
 See worked-examples/original/SOURCES.txt for credits and reuse terms.
-The saved-fit route in the web chapters refers to the authors' local
-analysis archive. Use the fresh-fit route with the public files.
+The chapter scripts above need no saved model objects.
 
 simulation/README.txt explains the R scripts, seeds and numerical results
 for 300 simulated maps and a separate exploration with 12 smaller maps.
