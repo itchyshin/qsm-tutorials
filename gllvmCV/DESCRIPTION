@@ -1,0 +1,14 @@
+Package: gllvmCV
+Type: Package
+Title: Cross-Validation for Binary Generalised Linear Latent Variable Models
+Version: 0.1.0
+Authors@R: person("Shinichi", "Nakagawa", email = "snakagaw@ualberta.ca", role = c("aut", "cre"))
+Description: Compares candidate ranks by predicting joint binary responses
+    for new records. Reports mean absolute error and categorical Brier
+    scores with optional information criteria for unpenalised models.
+License: GPL-3
+Encoding: UTF-8
+Imports: stats, utils
+Suggests: glmmTMB, gllvm, gllvmTMB
+URL: https://github.com/itchyshin/qsm-tutorials
+Config/roxygen2/version: 8.1.2

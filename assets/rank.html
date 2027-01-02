@@ -61,6 +61,13 @@ div.sourceCode
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
+#fit-your-own-map pre > code.sourceCode {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-right: 1.4rem;
+}
+#fit-your-own-map details { margin-block: 1em; }
+#fit-your-own-map summary { font-weight: 600; }
 </style>
 
 
@@ -92,6 +99,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#how-far-out-was-our-prediction" id="toc-how-far-out-was-our-prediction" class="nav-link active" data-scroll-target="#how-far-out-was-our-prediction">Measuring the prediction error</a></li>
   <li><a href="#which-records-do-we-set-aside" id="toc-which-records-do-we-set-aside" class="nav-link" data-scroll-target="#which-records-do-we-set-aside">Setting aside whole records</a></li>
   <li><a href="#what-did-the-two-maps-tell-us" id="toc-what-did-the-two-maps-tell-us" class="nav-link" data-scroll-target="#what-did-the-two-maps-tell-us">Comparing ranks in the two maps</a></li>
+  <li><a href="#fit-your-own-map" id="toc-fit-your-own-map" class="nav-link" data-scroll-target="#fit-your-own-map">Comparing ranks with your own data</a></li>
   <li><a href="#can-we-recover-a-known-rank" id="toc-can-we-recover-a-known-rank" class="nav-link" data-scroll-target="#can-we-recover-a-known-rank">Can we recover a known rank?</a></li>
   <li><a href="#what-should-we-check-next" id="toc-what-should-we-check-next" class="nav-link" data-scroll-target="#what-should-we-check-next">Checking the estimates that matter for our question</a></li>
   </ul>
@@ -135,7 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
 <p><strong>Run this chapter in R</strong> · <a href="../index.html#before-you-start">First time? Set up R and download the data</a></p>
 <p>A few seconds in base R. This summarises the supplied scores and simulation counts. Run this command from the folder containing <code>README.txt</code>.</p>
 <pre><code>source("assets/rank-scores.R", echo = TRUE)</code></pre>
-<p><a href="rank-scores.R" download>Download the rank comparison R script</a>. It is also in the ZIP. You can run the script or follow the code below, one step at a time. Optional exercises are separate.</p></aside>
+<p><a href="rank-scores.R" download>Download the rank comparison R script</a>. It is also in the ZIP. You can run the script or follow the code below, one step at a time. To fit new models, see <a href="#fit-your-own-map">Comparing ranks with your own data</a>.</p></aside>
 <p>Why did we use two latent variables for WASH and three for food policy? In the two worked examples, we focused on particular pairs of items. To choose the number of latent variables, we considered how well the GLLVM predicted co-reporting across all pairs of items in each map. We used this question to compare GLLVMs with different numbers of latent variables, or <em>ranks</em>.</p>
 <p>In community ecology, <a href="https://doi.org/10.1111/2041-210X.14437">Korhonen and colleagues (2024)</a> compared models by predicting species cover in later years left out of model fitting. We also left records out of the fit, but we divided each map at random. In the food-policy example, our aim was to predict co-reporting in other articles from the years covered by the map. Forecasting co-reporting in future years would call for a different split.</p>
 <p><a href="https://github.com/itchyshin/qsm-tutorials/tree/gh-pages/simulation">Simulation scripts and results for all 300 datasets</a> · <a href="https://github.com/itchyshin/qsm-tutorials/blob/gh-pages/README.txt">Guide to the files</a></p>
@@ -345,6 +353,64 @@ document.addEventListener("DOMContentLoaded", () => {
 <p>For WASH, two latent variables gave the lowest MAE (1.168 percentage points) and the lowest Brier score (0.38614). This rank gave the lowest MAE in nine of the ten repetitions and the lowest Brier score in all ten.</p>
 <p>For food policy, three latent variables gave the lowest mean error across the ten repetitions (MAE of 1.728 percentage points). The corresponding MAEs for two and four latent variables were 1.793 and 1.794 percentage points, respectively. Rank three gave the lowest MAE in nine repetitions. It also gave the lowest average Brier score, although the scores for ranks three and four were very similar (0.43782 and 0.43787). In fact, rank three gave the lowest Brier score in five repetitions, rank four in four and rank two in one. We used the same articles in each repetition, so these counts tell us how sensitive our choice was to the way we divided the articles.</p>
 <p>The preferred rank can depend on the question. Suppose we know whether an article has the animal-source food code and want to predict whether it has the emissions code. For this question the mean squared prediction error was slightly smaller at rank one (0.15752) than at rank three (0.15820). A comparison across all pairs need not favour the best predictor for one particular pair.</p>
+</section>
+<section id="fit-your-own-map" class="level2">
+<h2 class="anchored" data-anchor-id="fit-your-own-map">Comparing ranks with your own data</h2>
+<p>So far we have used the scores from the two maps. To see how we obtained the scores, we can start with a short exercise. In the <a href="https://github.com/itchyshin/qsm-tutorials/tree/gh-pages/gllvmCV">gllvmCV package</a>, we have included a fictional map of 240 forest studies. Each study has six outcome codes. We will compare two GLLVMs, one without a latent variable and one with a single latent variable. Both include a predictor indicating whether the study was part of a programme.</p>
+<p>Install the packages once. If you prefer to continue with the supplied results, you can <a href="#can-we-recover-a-known-rank">go straight to the simulation</a>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode r code-with-copy"><code class="sourceCode r">install.packages(c(
+  "glmmTMB", "remotes"
+))
+remotes::install_github(
+  "itchyshin/qsm-tutorials",
+  subdir = "gllvmCV",
+  upgrade = "never"
+)</code></pre></div><button type="button" title="Copy to Clipboard" aria-label="Copy install commands" class="code-copy-button"><i aria-hidden="true" class="bi"></i></button></div>
+<p>From the top folder of the unzipped tutorial, run the <a href="https://github.com/itchyshin/qsm-tutorials/blob/gh-pages/worked-examples/forest-cv.R">forest example</a>. This script reads the data, fits a GLLVM and calls <code>cv_gllvm()</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode r code-with-copy"><code class="sourceCode r">source("worked-examples/forest-cv.R")
+head(d)
+head(long)
+forest$summary</code></pre></div><button type="button" title="Copy to Clipboard" aria-label="Copy forest example" class="code-copy-button"><i aria-hidden="true" class="bi"></i></button></div>
+<p>In <code>d</code>, each study occupies one row. In <code>long</code>, the same study occupies six rows, one for each outcome. We use the study ID to keep all six rows together when we divide the map into folds. The script has already run the following lines. They show how we use the fitted model as a template. We estimate the coefficients and loadings afresh for each training sample.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode r code-with-copy"><code class="sourceCode r">fit &lt;- glmmTMB(y ~ 0 + item + item:programme +
+                 rr(0 + item | study, d = 1),
+               family = binomial("probit"), data = long)
+forest &lt;- cv_gllvm(fit, ranks = 0:1, folds = 5,
+                   seed = 71, ic = TRUE)</code></pre></div><button type="button" title="Copy to Clipboard" aria-label="Copy model and cross-validation code" class="code-copy-button"><i aria-hidden="true" class="bi"></i></button></div>
+<p>Check the <code>passed</code> and <code>total</code> columns first. Both ranks should have five successful fits. In our run, the mean absolute error across the 15 pairs fell from 6.75 to 4.62 percentage points when we included one latent variable. The Brier score also fell, from 0.751 to 0.739. If any fold fails, we leave the scores for that rank blank. If you see <code>retry = TRUE</code> and <code>passed = TRUE</code>, a later attempt succeeded. Investigate rows with <code>passed = FALSE</code> before comparing ranks.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode r code-with-copy"><code class="sourceCode r">subset(forest$diagnostics, !passed | retry)
+forest$information</code></pre></div><button type="button" title="Copy to Clipboard" aria-label="Copy diagnostic commands" class="code-copy-button"><i aria-hidden="true" class="bi"></i></button></div>
+<p>We did not use penalties in this example. With <code>ic = TRUE</code>, we also fit each rank to all 240 studies to calculate AIC and BIC. Smaller values favour a model. For BIC, we counted 240 independent studies. To count all 1,440 binary responses, as the three modelling packages did in our checks, use <code>bic_n = "cells"</code>. This choice affects how strongly BIC penalises additional parameters. For penalised comparisons, including WASH and food policy, we use MAE and the Brier score and leave ordinary AIC and BIC blank.</p>
+<details>
+<summary>Adapt the forest example to your map</summary>
+<p>Make a copy of <code>worked-examples/forest-cv.R</code>. Replace the line that reads the practice data and the line defining <code>items</code>. For example, if your file has one row per study, an ID called <code>study</code>, a numeric predictor called <code>programme</code> and four binary outcomes, you could use the following lines.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode r code-with-copy"><code class="sourceCode r">d &lt;- read.csv("my-map.csv")
+items &lt;- c("survival", "growth", "cover", "richness")</code></pre></div><button type="button" title="Copy to Clipboard" aria-label="Copy data input example" class="code-copy-button"><i aria-hidden="true" class="bi"></i></button></div>
+<p>Use the names of your own columns. Keep the checks in the script. Each ID should occur once in the wide data and every outcome should be coded 0 or 1. Resolve missing codes before using this example. An unknown outcome should not be recoded as absent. If records are related, keep them in the same fold using <code>fold_id</code>. See <code>?cv_gllvm</code> for supported model structures.</p>
+<p>Once the first comparison runs, you can repeat it with different random divisions. The following call compares two ranks in each of ten divisions, giving 100 training fits.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode r code-with-copy"><code class="sourceCode r">repeated &lt;- cv_gllvm(fit, ranks = 0:1, folds = 5,
+                     repeats = 10, seed = 71)
+repeated$divisions</code></pre></div><button type="button" title="Copy to Clipboard" aria-label="Copy repeated comparison" class="code-copy-button"><i aria-hidden="true" class="bi"></i></button></div>
+</details>
+<details>
+<summary>Refit the WASH and food-policy GLLVMs</summary>
+<p>These analyses take much longer. We start with the original workbooks, use the same five folds for all ranks in each division and try six sets of starting values per fit. If none passes the checks, we try additional starts. The <a href="https://github.com/itchyshin/qsm-tutorials/blob/gh-pages/worked-examples/package-cv.R">worked-example script</a> supplies the penalties and fold assignments.</p>
+<p>Start a fresh R session in the top folder to keep the map data separate from the forest exercise. Run this code with <code>readxl</code> and <code>mvtnorm</code> installed. Start with one division and two ranks for food policy.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode r code-with-copy"><code class="sourceCode r">source("worked-examples/prepare-wash.R", chdir = TRUE)
+source("worked-examples/prepare-food.R", chdir = TRUE)
+source("worked-examples/package-cv.R", chdir = TRUE)
+trial &lt;- check_map("food", divisions = 1, ranks = 0:1)
+print(trial)</code></pre></div><button type="button" title="Copy to Clipboard" aria-label="Copy trial refit" class="code-copy-button"><i aria-hidden="true" class="bi"></i></button></div>
+<p>For the complete analysis, compare ranks zero to four in all ten divisions. This gives 250 training fits per map. Allow several hours on a single computer. Save each result so you can inspect it later without refitting.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode r code-with-copy"><code class="sourceCode r">wash_cv &lt;- check_map("wash")
+saveRDS(wash_cv, "wash-cv.rds")
+food_cv &lt;- check_map("food")
+saveRDS(food_cv, "food-cv.rds")
+wash_cv$summary
+food_cv$summary</code></pre></div><button type="button" title="Copy to Clipboard" aria-label="Copy full comparison" class="code-copy-button"><i aria-hidden="true" class="bi"></i></button></div>
+<p>Compare the two summaries with the table above. Small differences can occur across software versions or when the optimiser finds a different solution. Check <code>diagnostics</code> before interpreting discrepancies.</p>
+</details>
+<p>With a real map, we can compare prediction errors, but we do not know how many latent variables generated the data. We can examine this question in a simulation.</p>
 </section>
 <section id="can-we-recover-a-known-rank" class="level2">
 <h2 class="anchored" data-anchor-id="can-we-recover-a-known-rank">Can we recover a known rank?</h2>
