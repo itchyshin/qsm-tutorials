@@ -17,5 +17,6 @@ long <- data.frame(y=c(as.matrix(d[items])),
 fit <- glmmTMB(y ~ 0 + item + item:programme + rr(0 + item | study, d=1),
                family=binomial("probit"), data=long)
 forest <- cv_gllvm(fit, ranks=0:1, folds=5, seed=71, ic=TRUE)
+# Check passed against total before comparing mae_pp and brier.
 print(forest)
 subset(forest$diagnostics, !passed | retry)
