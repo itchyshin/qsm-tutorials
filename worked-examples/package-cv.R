@@ -5,6 +5,8 @@ source("models.R")
 .example_dir <- getwd()
 
 map_template <- function(map) {
+  old <- setwd(.example_dir)
+  on.exit(setwd(old))
   a <- read_map(map)
   n <- nrow(a$Y)
   p <- ncol(a$Y)

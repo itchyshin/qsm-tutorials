@@ -16,7 +16,11 @@ If either answer is FALSE, use getwd() to check the current folder.
 Both workbooks are included. The WASH copy omits the published abstracts.
 Install the packages once. Allow 10–20 minutes if R compiles from source.
 
-    install.packages(c("readxl", "glmmTMB", "mvtnorm"), repos = "https://cloud.r-project.org")
+    install.packages(c("readxl", "glmmTMB", "mvtnorm", "remotes"), repos = "https://cloud.r-project.org")
+
+For the rank chapter, install gllvmCV once as well.
+
+    remotes::install_github("itchyshin/qsm-tutorials", subdir = "gllvmCV", upgrade = "never")
 
 Run one command at a time in a fresh R session in the same folder.
 The times below are rough guides after installation. The food-policy
@@ -25,12 +29,15 @@ example took about two minutes on our test Mac. Your computer may differ.
     source("assets/foundations.R", echo = TRUE)       # about 1 minute
     source("assets/wash.R", echo = TRUE)              # a few minutes
     source("assets/food-policy.R", echo = TRUE)       # about 2–5 minutes
-    source("assets/rank-scores.R", echo = TRUE)       # seconds, base R only
+    source("worked-examples/forest-cv.R")             # 10 training fits with gllvmCV
     source("assets/methods-reference.R", echo = TRUE) # a few minutes
 
-The two worked examples fit new GLLVMs from the workbooks. The rank
-chapter reproduces Tables S1 and S4 from the supplied results. Check
-the simulation counts from the individual records in base R with
+To check Tables S1 and S4 without fitting models, use the saved scores.
+This shortcut takes a few seconds and uses only base R.
+
+    source("assets/rank-scores.R", echo = TRUE)
+
+Check the simulation counts from the individual records in base R with
 
     source("simulation/summary.R", chdir = TRUE)
 
@@ -43,21 +50,14 @@ check our choice. The mean scores favoured two latent variables for WASH
 and three for food policy. For food policy, three and four gave very
 similar Brier scores.
 
-Optional. Compare ranks using gllvmCV
+Compare ranks using gllvmCV
 
-The rank chapter includes a short example using 240 fictional forest
-studies. Install the modelling package and gllvmCV in R.
-
-    install.packages(c("glmmTMB", "remotes"))
-    remotes::install_github("itchyshin/qsm-tutorials", subdir = "gllvmCV", upgrade = "never")
-
-If you already have the unzipped repository, you can replace the second
-command with remotes::install_local("gllvmCV", upgrade = "never").
-From the top folder, run
-
-    source("worked-examples/forest-cv.R")
-    forest$summary
-    forest$information
+The forest script fits a model to 240 fictional studies. cv_gllvm()
+keeps each study's six responses together and tests both ranks on the
+same five groups. Look for five successful fits per rank, then compare
+mae_pp and brier. For these unpenalised models we also request AIC and BIC.
+If installing from the ZIP, use remotes::install_local("gllvmCV",
+upgrade = "never") in place of install_github() above.
 
 For your own map, see gllvmCV/USAGE.md. For fresh WASH and food-policy
 fits see worked-examples/package-cv.R and the instructions at

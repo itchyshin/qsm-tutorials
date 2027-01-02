@@ -1,3 +1,5 @@
+# Shortcut for saved scores only. To fit models with gllvmCV, run
+# source("worked-examples/forest-cv.R") from the unzipped tutorial folder.
 # Run from the unzipped folder. Also allow earlier instructions that start in assets.
 score_dir <- if (file.exists("assets/wash-scores.csv")) "assets" else "."
 if (!file.exists(file.path(score_dir, "wash-scores.csv"))) stop("Open the unzipped tutorial folder first.")

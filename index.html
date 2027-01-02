@@ -100,7 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
 <li><p>Open R in the folder containing <code>README.txt</code> and <code>qsm-workflow.R</code>. In RStudio, choose <strong>Session → Set Working Directory → Choose Directory</strong>. In the R console, check that both answers below are <code>TRUE</code>.</p>
 <pre><code>file.exists(c("qsm-workflow.R", "assets/restoration-practice.csv"))</code></pre>
 <p>If either answer is <code>FALSE</code>, run <code>getwd()</code> to see which folder R is using. Keep all the files in their original folders.</p></li>
-<li><p>Install the packages once in the R console. Allow 10–20 minutes if R builds them from source. The chapter on choosing the number of latent variables uses only base R.</p>
+<li><p>Install the packages once in the R console. Allow 10–20 minutes if R builds them from source. To compare ranks, we also use <a href="assets/rank.html#fit-your-own-map">gllvmCV</a>. We show how to install it in that chapter. You can inspect the saved scores in base R.</p>
 <pre><code>install.packages(c("readxl", "glmmTMB", "mvtnorm"), repos = "https://cloud.r-project.org")</code></pre></li>
 <li><p>For a first example, run the following command. You should see the restoration study counts, followed by the fitted percentages.</p>
 <pre><code>source("assets/foundations.R", echo = TRUE)</code></pre>
@@ -111,7 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
 <li><a href="foundations.html">Foundations</a>. Start here if the method is new to you. Count six studies by hand, then use the full fictional restoration dataset to reach a conclusion in R.</li>
 <li><a href="wash.html">WASH</a>. Compare outcome reporting in water, sanitation and hygiene studies with and without a recorded gender-equality or social-inclusion component.</li>
 <li><a href="food-policy.html">Food Policy</a>. Compare outcome reporting across publication years and <a href="food-policy.html#food-3d">rotate the three-dimensional ordination</a>.</li>
-<li><a href="assets/rank.html">Choosing the number of latent variables</a>. Compare predictions for records left out of each fit. Check how often we recovered a known rank in simulated maps.</li>
+<li><a href="assets/rank.html">Choosing the number of latent variables</a>. Use <code>cv_gllvm()</code> to compare ranks on a small forest map, then try it on your own data. Check how often we recovered a known rank in simulated maps.</li>
 <li><a href="methods-reference.html#check-the-fit-and-uncertainty">Model checks</a>. Examine the penalties, fitting diagnostics and uncertainty in the estimates.</li>
 </ul>
 <p>If you already know the basic workflow, start with the real example closest to your question. Both examples include guidance for your own data. If you want to describe how often one item was reported, start with <a href="foundations.html#count-one-item-by-year">counting one item across two years</a>. The <a href="methods-reference.html">methods reference</a> covers model choice, missing responses, the Box 2 R lab and connections to the manuscript.</p>
