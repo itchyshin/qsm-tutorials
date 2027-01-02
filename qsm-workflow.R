@@ -1,10 +1,14 @@
 # Tools for the two worked examples. Input data are supplied separately.
 make_long <- function(Y, x, ids = seq_len(nrow(Y))) {
   stopifnot(is.matrix(Y), nrow(Y)==length(x), nrow(Y)==length(ids),
-            !anyDuplicated(ids), !is.null(colnames(Y)), !anyDuplicated(colnames(Y)),
+            !anyNA(ids), all(nzchar(trimws(ids))), !anyDuplicated(as.character(ids)),
+            !is.null(colnames(Y)), !anyNA(colnames(Y)),
+            all(nzchar(trimws(colnames(Y)))), !anyDuplicated(colnames(Y)),
             !anyNA(Y), all(Y %in% 0:1), !anyNA(x))
   n <- nrow(Y); p <- ncol(Y)
-  data.frame(value=as.vector(Y), item=factor(rep(sprintf('i%02d',seq_len(p)),each=n)),
+  # Preserve input order even when i100 would sort before i11.
+  codes <- sprintf('i%02d', seq_len(p))
+  data.frame(value=as.vector(Y), item=factor(rep(codes, each=n), levels=codes),
              record=factor(rep(seq_len(n),times=p)), x=rep(x,times=p),
              record_id=rep(as.character(ids),times=p),
              item_name=rep(colnames(Y),each=n))

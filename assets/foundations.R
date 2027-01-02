@@ -10,13 +10,19 @@ for (pkg in c("glmmTMB")) {
 message("Read the restoration studies")
 
 # Work from the unzipped folder containing README.txt.
-records <- read.csv("assets/restoration-practice.csv")
+records <- read.csv("assets/restoration-practice.csv",
+                    na.strings = c("", "NA"), colClasses = c(study = "character"))
+id <- trimws(records[["study"]])
+stopifnot("Each study needs one unique, nonblank ID" =
+            length(id) == nrow(records) && !anyNA(id) &&
+            all(nzchar(id)) && !anyDuplicated(id))
 head(records[c("study", "seedling_survival", "plant_cover")], 6)
 
 # Use the item column names and the exact labels in your data.
 items <- c("seedling_survival", "plant_cover", "species_richness", "erosion")
 key <- c("Reported" = 1L, "Checked and absent" = 0L, "Unchecked" = NA_integer_)
-stopifnot(all(unlist(records[items]) %in% names(key)))
+notes <- unlist(records[items])
+stopifnot(all(is.na(notes) | notes %in% names(key)))
 
 codes <- lapply(records[items], function(notes) unname(key[notes]))
 Y <- as.matrix(as.data.frame(codes))
@@ -40,20 +46,21 @@ complete <- complete.cases(Y) & !is.na(records$year)
 records$study[!complete]
 
 survival_records <- which(complete & Y[, "seedling_survival"] == 1)
-complete_survival <- table(factor(records$year[survival_records], levels = years))
+support <- table(
+  year = factor(records$year[complete], levels = years),
+  survival = factor(Y[complete, "seedling_survival"], levels = 0:1)
+)
 fit_support <- data.frame(
   year = years,
   counted_among_survival = as.integer(rowSums(counts)),
-  complete_survival_records = as.integer(complete_survival),
-  complete_records = as.integer(table(factor(records$year[complete], levels = years)))
+  complete_with = as.integer(support[, "1"]),
+  complete_without = as.integer(support[, "0"])
 )
 print(fit_support, row.names = FALSE)
 
-if (any(fit_support$complete_survival_records == 0L)) {
-  unsupported_years <- years[fit_support$complete_survival_records == 0L]
-  stop("No complete records reporting survival in ",
-       paste(unsupported_years, collapse = ", "),
-       ". Review missing responses before fitting the comparison.")
+if (any(support == 0L)) {
+  stop("A survival group has no complete records in a comparison year. ",
+       "Check the table and missing codes before comparing both groups.")
 }
 
 # Fit the simple regression

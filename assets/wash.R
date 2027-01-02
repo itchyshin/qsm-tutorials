@@ -17,11 +17,18 @@ row_type <- raw[["Part of a broader study?"]]
 table(row_type)
 
 link_id <- raw[["Study link ID"]]
-example_id <- link_id[which(row_type == "Yes")[1]]
-rows <- which(link_id == example_id)
-data.frame(publication_belongs_to_broader_study = row_type[rows],
-           inclusion_component_recorded =
-             raw[["Intervention with GESI component"]][rows])
+rows <- which(link_id == "51709554")
+outcomes <- strsplit(raw[["Outcomes"]][rows], "|", fixed = TRUE)
+has_theme <- function(theme) {
+  vapply(outcomes, function(z) theme %in% trimws(z), logical(1))
+}
+linked <- data.frame(
+  row = ifelse(row_type[rows] == "Yes", "Paper", "Summary"),
+  inclusion = raw[["Intervention with GESI component"]][rows],
+  service = has_theme("Service quality"),
+  equality = has_theme("(Non)discrimination & equality")
+)
+print(linked, row.names = FALSE)
 
 # Keep one record per study
 message("Keep one record per study")
@@ -49,6 +56,9 @@ x <- as.integer(inclusion == "Yes")
 dim(Y)
 
 table(x)
+c(single = sum(x[seq_along(single)]),
+  linked = sum(x[-seq_along(single)]),
+  total = sum(x))
 
 # Check the response matrix
 message("Check the response matrix")

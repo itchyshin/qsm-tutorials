@@ -59,8 +59,14 @@ mae_pp and brier. For these unpenalised models we also request AIC and BIC.
 If installing from the ZIP, use remotes::install_local("gllvmCV",
 upgrade = "never") in place of install_github() above.
 
-For your own map, see gllvmCV/USAGE.md. For WASH and food policy, the
-rank chapter shows how to run cv_gllvm() with the original groups.
+For your own map, make a copy of worked-examples/forest-cv.R. Before
+running it, specify the study ID, predictor and item columns. If several
+studies belong to the same project, use group_col to keep them together
+when predicting for new projects. The example requires complete binary
+codes. Keep unknown codes distinct from zeros. See the Methods reference
+for missing values and gllvmCV/USAGE.md for supported models.
+
+For WASH and food policy, the rank chapter shows how to run cv_gllvm() with the original groups.
 Start with the ten food-policy fits before trying all 500.
 
 https://itchyshin.github.io/qsm-tutorials/assets/rank.html#refit-maps
