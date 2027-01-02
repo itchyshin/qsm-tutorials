@@ -59,9 +59,11 @@ mae_pp and brier. For these unpenalised models we also request AIC and BIC.
 If installing from the ZIP, use remotes::install_local("gllvmCV",
 upgrade = "never") in place of install_github() above.
 
-For your own map, see gllvmCV/USAGE.md. For fresh WASH and food-policy
-fits see worked-examples/package-cv.R and the instructions at
-https://itchyshin.github.io/qsm-tutorials/assets/rank.html#fit-your-own-map
+For your own map, see gllvmCV/USAGE.md. For WASH and food policy, the
+rank chapter shows how to run cv_gllvm() with the original groups.
+Start with the ten food-policy fits before trying all 500.
+
+https://itchyshin.github.io/qsm-tutorials/assets/rank.html#refit-maps
 
 The gllvmCV package code is licensed under GPL-3. This does not change
 the terms for the tutorial or the original data.

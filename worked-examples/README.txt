@@ -13,8 +13,7 @@ For the chapter examples, follow the top-level README.txt in R. The
 commands below are for optional reproduction of the longer analyses.
 Use a terminal in worked-examples for these commands only. The original subfolder already contains the two
 Excel files below. We omitted the WASH abstracts. See original/SOURCES.txt.
-We have included the R
-code for preparing the data. The authors of the two maps supply the data.
+The R scripts prepare the data supplied by the authors of the two maps.
 
 1. Macura et al., supplemental file 6 (Evidence database)
    original/wash-original-supplement-S6.xlsx
@@ -80,6 +79,19 @@ The second value printed is the largest absolute gradient for the first
 start. We stop if none of the starts pass the checks in the supplement.
 
 Predicting co-occurrence (Table S1)
+
+To compare ranks with cv_gllvm(), follow the rank chapter in R.
+Start in the top folder of the unzipped tutorial, one level above
+worked-examples. Install gllvmCV as described in the top-level README.txt.
+The chapter starts with a short exercise and shows how to reuse the
+original groups for WASH and food policy.
+
+https://itchyshin.github.io/qsm-tutorials/assets/rank.html#refit-maps
+
+The scripts below use the same groups as the rank chapter. Use them
+if you also want to save individual fits or examine the additional
+predictions described here. Run these commands in a terminal from
+worked-examples.
 
     # A complete comparison fits 250 models per map. Allow hours.
     Rscript cross-validation.R wash 1
