@@ -245,7 +245,7 @@ items &lt;- c("survival", "growth", "cover", "richness")</code></pre></div><butt
                      repeats = 10, seed = 71)
 repeated$divisions</code></pre></div><button type="button" title="Copy to Clipboard" aria-label="Copy repeated comparison" class="code-copy-button"><i aria-hidden="true" class="bi"></i></button></div>
 </details>
-<p>With just two ranks, we can see how much the prediction error changes when we add a latent variable. We used the same procedure to compare five ranks in each of our two maps.</p></section>
+<p>With just two ranks, we can see how much the prediction error changes when we add a latent variable. You can also <a href="../methods-reference.html#tutorial-r-helpers">try this with the restoration model from Foundations</a>. We now compare five ranks for WASH and food policy.</p></section>
 <section id="what-did-the-two-maps-tell-us" class="level2">
 <h2 class="anchored" data-anchor-id="what-did-the-two-maps-tell-us">Comparing ranks in the two maps</h2>
 <p>We calculated the average error in the same way for each rank, keeping the predictors, penalties (where applicable) and fitting approximation the same. Rank zero provided a useful comparison because, at a given predictor value, the model assumes that items occur independently.</p>
@@ -261,9 +261,9 @@ repeated$divisions</code></pre></div><button type="button" title="Copy to Clipbo
 </div>
 </div>
 <p>For this article and pair of outcomes, we obtain 1.175. We average these scores over all pairs and records. As each record contributes equally, we weight each fold’s Brier score by its number of records (<code>n</code>). The Brier score has no units and ranges from zero to two. A Brier score of zero means we gave the observed combination a probability of one for every pair in every record. An MAE of zero would mean we predicted exactly how often both items occurred together in each fold.</p>
-<p>For each rank, <code>cv_gllvm()</code> gives us the mean scores in <code>$summary</code> and the scores for each random division in <code>$divisions</code>. We used the latter to count how often each rank gave the lowest error. You can read the results below without repeating the 500 fits.</p>
-<details><summary>Run cv_gllvm() on the WASH and food-policy maps</summary>
-<p>Start a fresh R session in the unzipped folder. Install <code>readxl</code> and <code>mvtnorm</code> if needed. The first two scripts read the workbooks. The third supplies the model for each map (<code>map_template</code>) and the original groups of studies or articles (<code>map_folds</code>). We pass these groups to <code>cv_gllvm()</code> using <code>fold_id</code>. For your own data, you can simply specify <code>folds</code> and <code>repeats</code> as in the forest example.</p>
+<p>For each rank, <code>cv_gllvm()</code> gives us the mean scores in <code>$summary</code> and the scores for each random division in <code>$divisions</code>. We used the latter to count how often each rank gave the lowest error. You can also <a href="#map-results">read the results</a> without repeating the 500 fits.</p>
+<details id="refit-maps" open><summary>Run cv_gllvm() on the WASH and food-policy maps</summary>
+<p>Start a fresh R session in the unzipped folder. Follow the <a href="#fit-your-own-map">installation instructions for gllvmCV</a> and install <code>readxl</code> and <code>mvtnorm</code> if needed. The first two scripts read the workbooks. The third supplies the model for each map (<code>map_template</code>) and the original groups of studies or articles (<code>map_folds</code>). We pass these groups to <code>cv_gllvm()</code> using <code>fold_id</code>. If your records are independent, you can specify <code>folds</code> and <code>repeats</code> as in the forest example.</p>
 <p>Start with one division of the 227 food-policy articles and two ranks (ten fits). We use <code>qsm_starts = TRUE</code> to try six sets of starting values for each fit and more if needed. Both maps use penalties, so we compare their prediction errors and omit ordinary AIC and BIC.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode r code-with-copy"><code class="sourceCode r">source("worked-examples/prepare-wash.R", chdir = TRUE)
 source("worked-examples/prepare-food.R", chdir = TRUE)

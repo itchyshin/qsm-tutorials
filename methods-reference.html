@@ -404,8 +404,15 @@ known_cells      49.3 74.8</code></pre>
 </section>
 </section>
 <section id="tutorial-r-helpers" class="level3">
-<h3 class="anchored" data-anchor-id="tutorial-r-helpers">What the tutorial helper does</h3>
-<p>Open or download <a href="qsm-workflow.R">qsm-workflow.R</a> to inspect the definitions. These functions belong to the tutorial.</p>
+<h3 class="anchored" data-anchor-id="tutorial-r-helpers">Which R functions do we use?</h3>
+<p>In <a href="foundations.html">Foundations</a> we fitted a binary probit GLLVM (<code>map_fit</code>) to the restoration studies with complete codes for all four outcomes. We can pass this fitted model to <code>cv_gllvm()</code> to check how much a single latent variable helps us predict co-reporting in other studies.</p>
+<p>After <a href="assets/rank.html#fit-your-own-map">installing gllvmCV</a>, run the following in the same R session as Foundations. If you are starting afresh, first run <code>source("assets/foundations.R")</code> from the unzipped tutorial folder.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code"><pre class="sourceCode r code-with-copy"><code class="sourceCode r">restoration_cv &lt;- gllvmCV::cv_gllvm(
+  map_fit, ranks = 0:1, folds = 5, seed = 71
+)
+restoration_cv$summary</code></pre></div><button type="button" title="Copy to Clipboard" aria-label="Copy restoration cross-validation" class="code-copy-button"><i aria-hidden="true" class="bi"></i></button></div>
+<p>Check that both ranks passed all five folds. In our run, the mean absolute error across the six pairs fell from 6.54 to 4.88 percentage points. This comparison uses one division of the restoration studies. In the <a href="assets/rank.html#fit-your-own-map">rank chapter</a> we use a separate forest map with six outcomes to show how to repeat the comparison.</p>
+<p>The functions in the table below come from <a href="qsm-workflow.R">qsm-workflow.R</a>. You can open the script to see how each calculation works.</p>
 <div class="scroll-table" tabindex="0" role="region" aria-label="Tutorial functions, inputs and outputs">
 <table class="caption-top table">
 <colgroup>
