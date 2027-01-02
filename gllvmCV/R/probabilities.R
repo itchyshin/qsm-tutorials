@@ -52,6 +52,23 @@
   ans
 }
 
+# For two probit responses the latent residuals add one to each variance.
+# Sign changes give the four rectangles directly, avoiding tail subtraction.
+.probit_pair <- function(a, L, tol) {
+  V <- diag(2L) + tcrossprod(L)
+  b <- a / sqrt(diag(V))
+  R <- stats::cov2cor(V)
+  if (!all(is.finite(V)) || !is.finite(R[1,2]) || abs(R[1,2]) >= 1)
+    stop("Cannot resolve the latent correlation for this pair.")
+  apply(2 * .patterns(2L) - 1, 1L, function(signs) {
+    prob <- mvtnorm::pmvnorm(upper=unname(signs*b), corr=R*tcrossprod(signs),
+                             algorithm=mvtnorm::TVPACK(abseps=tol))
+    if (!identical(attr(prob,"msg"),"Normal Completion"))
+      stop("Bivariate normal calculation failed.")
+    as.numeric(prob)
+  })
+}
+
 .one_set <- function(eta, L, link, tol) {
   k <- ncol(eta)
   inv <- if (link == "probit") stats::pnorm else stats::plogis
@@ -89,6 +106,10 @@
           }
         }
         prev <- val
+      }
+      if (!stable && k == 2L && link == "probit") {
+        out[i, ] <- .probit_pair(a, L, tol)
+        next
       }
       if (!stable) stop("Quadrature did not stabilise for ",
         paste(colnames(eta), collapse = ", "), " at record ", match(i, map),

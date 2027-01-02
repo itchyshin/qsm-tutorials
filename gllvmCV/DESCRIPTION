@@ -8,7 +8,7 @@ Description: Compares candidate ranks by predicting joint binary responses
     scores with optional information criteria for unpenalised models.
 License: GPL-3
 Encoding: UTF-8
-Imports: stats, utils
+Imports: stats, utils, mvtnorm
 Suggests: glmmTMB, gllvm, gllvmTMB
 URL: https://github.com/itchyshin/qsm-tutorials
 Config/roxygen2/version: 8.1.2

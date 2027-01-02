@@ -70,4 +70,17 @@ reject(.score_division(list(one,NULL)))
 # Unresolved integration and invalid links must not yield a score.
 reject(.joint_probs(eta,zero,"cloglog",sets))
 reject(.joint_probs(eta,L*1e4,"logit",list(nm[1:2])))
+# Steep probit responses can exhaust the Hermite rule. At zero thresholds
+# P(11) = 1/4 + asin(rho)/(2*pi), also for a negatively correlated pair.
+for (sgn in c(-1,1)) {
+  steep <- matrix(c(50,sgn*10),2,1,dimnames=list(nm[1:2],NULL))
+  eta2 <- eta[1,1:2,drop=FALSE]*0
+  p <- .joint_probs(eta2, steep, "probit",list(nm[1:2]))[[1]]
+  both <- .25 + asin(sgn*500/sqrt(2501*101))/(2*pi)
+  close_to(as.numeric(p), c(both,.5-both,.5-both,both),1e-10)
+  # Asymmetric thresholds also check the two off-diagonal cells.
+  a <- c(.6,-.4)
+  z <- getFromNamespace(".probit_pair","gllvmCV")(a,steep,1e-10)
+  close_to(c(sum(z[c(2,4)]),sum(z[c(3,4)])),pnorm(a/sqrt(c(2501,101))))
+}
 cat("PASS: analytic, numerical, order, label, failure and weighting checks\n")
