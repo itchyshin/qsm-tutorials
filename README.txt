@@ -43,6 +43,29 @@ check our choice. The mean scores favoured two latent variables for WASH
 and three for food policy. For food policy, three and four gave very
 similar Brier scores.
 
+Optional. Compare ranks using gllvmCV
+
+The rank chapter includes a short example using 240 fictional forest
+studies. Install the modelling package and gllvmCV in R.
+
+    install.packages(c("glmmTMB", "remotes"))
+    remotes::install_github("itchyshin/qsm-tutorials", subdir = "gllvmCV", upgrade = "never")
+
+If you already have the unzipped repository, you can replace the second
+command with remotes::install_local("gllvmCV", upgrade = "never").
+From the top folder, run
+
+    source("worked-examples/forest-cv.R")
+    forest$summary
+    forest$information
+
+For your own map, see gllvmCV/USAGE.md. For fresh WASH and food-policy
+fits see worked-examples/package-cv.R and the instructions at
+https://itchyshin.github.io/qsm-tutorials/assets/rank.html#fit-your-own-map
+
+The gllvmCV package code is licensed under GPL-3. This does not change
+the terms for the tutorial or the original data.
+
 2. Find the example you want
 
 index.html                       Chapter guide
