@@ -228,20 +228,28 @@ document.addEventListener("DOMContentLoaded", () => {
 <h3 class="anchored" data-anchor-id="follow-one-study-across-publications">Follow one study across publications</h3>
 <p>Use the study link ID to find publications from the same study and its summary. The summary combines the outcome labels. The original data record inclusion as yes if any linked publication records yes. The preparation script verifies both rules for all linked studies.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>link_id <span class="ot">&lt;-</span> raw[[<span class="st">"Study link ID"</span>]]</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>example_id <span class="ot">&lt;-</span> link_id[<span class="fu">which</span>(row_type <span class="sc">==</span> <span class="st">"Yes"</span>)[<span class="dv">1</span>]]</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>rows <span class="ot">&lt;-</span> <span class="fu">which</span>(link_id <span class="sc">==</span> example_id)</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">publication_belongs_to_broader_study =</span> row_type[rows],</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">inclusion_component_recorded =</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>             raw[[<span class="st">"Intervention with GESI component"</span>]][rows])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>link_id &lt;- raw[["Study link ID"]]</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>rows &lt;- which(link_id == "51709554")</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>outcomes &lt;- strsplit(raw[["Outcomes"]][rows], "|", fixed = TRUE)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>has_theme &lt;- function(theme) {</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  vapply(outcomes, function(z) theme %in% trimws(z), logical(1))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>linked &lt;- data.frame(</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  row = ifelse(row_type[rows] == "Yes", "Paper", "Summary"),</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  inclusion = raw[["Intervention with GESI component"]][rows],</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  service = has_theme("Service quality"),</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  equality = has_theme("(Non)discrimination &amp; equality")</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>print(linked, row.names = FALSE)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>  publication_belongs_to_broader_study inclusion_component_recorded
-1                                  Yes                           No
-2                                  Yes                           No
-3 Summary line for linked publications                           No</code></pre>
+<pre><code>     row inclusion service equality
+   Paper        No    TRUE    FALSE
+   Paper       Yes   FALSE     TRUE
+ Summary       Yes    TRUE     TRUE</code></pre>
 </div>
 </div>
-<p>The first column describes how the publication is linked. The second says whether the map records an inclusion component. A publication can be linked and still have no inclusion component recorded.</p>
+<p>Cover the summary row and try to reconstruct it. Which paper supplies each code? The first lists service quality and the second lists (non)discrimination and equality. The study receives both codes even though neither paper lists both. The second paper also records an inclusion component, so the study receives a Yes.</p>
+<p>For your own map, trace one study from its papers to a single row. Check the coding guide for each item. If either paper reports an item, an “any paper” rule gives the study a 1, even if the other paper is unchecked. If one paper is unchecked and the other was checked and found to lack the item, the study code remains unknown. Count the study once.</p>
 </section>
 <section id="build-one-row-per-study" class="level3">
 <h3 class="anchored" data-anchor-id="build-one-row-per-study">Build one row per study</h3>
@@ -281,12 +289,18 @@ document.addEventListener("DOMContentLoaded", () => {
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 463  21</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(x)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>table(x)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>c(single = sum(x[seq_along(single)]),</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  linked = sum(x[-seq_along(single)]),</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  total = sum(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>x
   0   1 
-358 105 </code></pre>
+358 105
+single linked  total
+    99      6    105</code></pre>
 </div>
+<p>The workbook gives 99 single-publication studies plus six linked studies with an inclusion component. We use that total of 105. The published article reports 104. We could not establish why the counts differ.</p>
 </div>
 </section>
 <p><a href="https://github.com/itchyshin/qsm-tutorials/tree/gh-pages/worked-examples">R scripts and instructions for both worked examples</a></p>
@@ -403,7 +417,7 @@ knowledge   0   1
 <summary>
 Counting studies with recorded inclusion
 </summary>
-<p>The published map reports 104 studies with a recorded inclusion component. The instructions for combining publications into study rows give 105: 99 single-publication studies and six linked studies. Five linked studies have both yes and no among their publications. Under that rule, a single yes gives the study a yes. As an exploratory check, changing each of these five study indicators to no, one at a time, moved the two focal fitted probabilities by less than half a percentage point. These separate single-start checks explore hypothetical recodings. The reason for the source-count difference remains unresolved.</p>
+<p>Could one different coding decision explain the difference between 104 and 105? Five linked studies have both yes and no among their publications. Under that rule, a single yes gives the study a yes. As an exploratory check, changing each of these five study indicators to no, one at a time, moved the two focal fitted probabilities by less than half a percentage point. These separate single-start checks explore hypothetical recodings. The reason for the source-count difference remains unresolved.</p>
 </details>
 <section id="set-up-the-two-fits" class="level3">
 <h3 class="anchored" data-anchor-id="set-up-the-two-fits">Set up the two fits</h3>

@@ -34,12 +34,14 @@ data.frame(
 message("Compare two ways of handling missing values")
 
 # Work from the unzipped folder containing README.txt.
-records <- read.csv("assets/restoration-practice.csv")
+records <- read.csv("assets/restoration-practice.csv", colClasses = c(study = "character"))
 items <- c("seedling_survival", "plant_cover", "species_richness", "erosion")
 key <- c("Reported" = 1L, "Checked and absent" = 0L, "Unchecked" = NA_integer_)
-stopifnot(all(unlist(records[items]) %in% names(key)))
+notes <- unlist(records[items])
+stopifnot(all(is.na(notes) | notes %in% names(key)))
 Y <- as.matrix(as.data.frame(lapply(records[items], function(notes) unname(key[notes]))))
-stopifnot(!anyNA(records$study), !anyDuplicated(records$study))
+records$study <- trimws(records$study)
+stopifnot(!anyNA(records$study), all(nzchar(records$study)), !anyDuplicated(records$study))
 if (anyNA(records$year)) stop("Resolve missing years before fitting.")
 
 complete_record <- complete.cases(Y)
@@ -51,11 +53,16 @@ cover_observed <- which(Y[, "seedling_survival"] == 1 & !is.na(Y[, "plant_cover"
 cover_by_year <- table(factor(records$year[cover_observed], levels = comparison_years))
 if (any(cover_by_year == 0)) stop("An endpoint has no assessed cover among survival studies.")
 
+# Do we still have observations at both years after excluding incomplete records?
+both <- cover_observed[complete_record[cover_observed]]
+complete_by_year <- table(factor(records$year[both], levels = comparison_years))
+if (any(complete_by_year == 0)) stop("An endpoint lacks complete records with survival reported.")
+
 number_of_records <- nrow(Y)
 item_codes <- sprintf("i%02d", seq_along(items))
 long_all <- data.frame(
   value = as.vector(Y),
-  item = factor(rep(item_codes, each = number_of_records)),
+  item = factor(rep(item_codes, each = number_of_records), levels = item_codes),
   record = factor(rep(seq_len(number_of_records), times = length(items))),
   x = rep((records$year - 2015) / 10, times = length(items)),
   record_id = rep(records$study, times = length(items)),

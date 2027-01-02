@@ -211,9 +211,14 @@ Check the count
 <section id="restoration-import" class="level3">
 <h3 class="anchored" data-anchor-id="restoration-import">Read the original notes</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run from the unzipped folder containing README.txt.</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>records <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"assets/restoration-practice.csv"</span>)</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(records[<span class="fu">c</span>(<span class="st">"study"</span>, <span class="st">"seedling_survival"</span>, <span class="st">"plant_cover"</span>)], <span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a># Work from the unzipped folder containing README.txt.</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>records &lt;- read.csv("assets/restoration-practice.csv",</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                    na.strings = c("", "NA"), colClasses = c(study = "character"))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>id &lt;- trimws(records[["study"]])</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>stopifnot("Each study needs one unique, nonblank ID" =</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>            length(id) == nrow(records) &amp;&amp; !anyNA(id) &amp;&amp;</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>            all(nzchar(id)) &amp;&amp; !anyDuplicated(id))</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>head(records[c("study", "seedling_survival", "plant_cover")], 6)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  study  seedling_survival        plant_cover
 1   R01           Reported           Reported
@@ -229,14 +234,15 @@ Check the count
 <h3 class="anchored" data-anchor-id="restoration-coding">Turn the notes into codes</h3>
 <p>Each item has a column. We’ll model the codes for survival, cover, species richness and erosion together. The table of these four columns is the <strong>response matrix</strong>. Study ID and year stay with the original records.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Use the item column names and the exact labels in your data.</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>items <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"seedling_survival"</span>, <span class="st">"plant_cover"</span>, <span class="st">"species_richness"</span>, <span class="st">"erosion"</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>key <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Reported"</span> <span class="ot">=</span> <span class="dv">1</span>L, <span class="st">"Checked and absent"</span> <span class="ot">=</span> <span class="dv">0</span>L, <span class="st">"Unchecked"</span> <span class="ot">=</span> <span class="cn">NA_integer_</span>)</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">unlist</span>(records[items]) <span class="sc">%in%</span> <span class="fu">names</span>(key)))</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>codes <span class="ot">&lt;-</span> <span class="fu">lapply</span>(records[items], <span class="cf">function</span>(notes) <span class="fu">unname</span>(key[notes]))</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>Y <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">as.data.frame</span>(codes))</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>Y[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="fu">c</span>(<span class="st">"seedling_survival"</span>, <span class="st">"plant_cover"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a># Use the item column names and the exact labels in your data.</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>items &lt;- c("seedling_survival", "plant_cover", "species_richness", "erosion")</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>key &lt;- c("Reported" = 1L, "Checked and absent" = 0L, "Unchecked" = NA_integer_)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>notes &lt;- unlist(records[items])</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>stopifnot(all(is.na(notes) | notes %in% names(key)))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>codes &lt;- lapply(records[items], function(notes) unname(key[notes]))</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>Y &lt;- as.matrix(as.data.frame(codes))</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>Y[1:6, c("seedling_survival", "plant_cover")]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     seedling_survival plant_cover
 [1,]                 1           1
@@ -275,33 +281,34 @@ year    0  1
 <section id="restoration-separate" class="level3">
 <h3 class="anchored" data-anchor-id="restoration-separate">Fit a separate regression for cover</h3>
 <p>If the question is about how cover reporting varies over time among studies that report survival, a binary regression can answer it. We use the studies with all four item codes known so we can compare both models on the same eligible records. The counts above use those same eligible studies in 2005 and 2025 because the only excluded study, R03, is from 2015.</p>
-<p>The next table shows how many records enter each analysis in the two comparison years. If a year has no complete records reporting survival, stop before fitting or quoting a modelled comparison. Check the exclusions and consider the <a href="methods-reference.html#missing-responses-and-predictors">known-response approach</a>.</p>
+<p>The next table shows how many records enter each analysis in the two comparison years. The first count includes studies reporting survival with a known cover code. The last two columns count studies with all four codes known, grouped by whether they reported survival. In 2005, 33 reported survival and 47 did not. In 2025, the counts were 45 and 35. If either group is empty in either year, a fitted percentage for that group would rely on other years. Stop before comparing both groups. Check the exclusions and consider the <a href="methods-reference.html#missing-responses-and-predictors">known-response approach</a>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>complete <span class="ot">&lt;-</span> <span class="fu">complete.cases</span>(Y) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(records<span class="sc">$</span>year)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>records<span class="sc">$</span>study[<span class="sc">!</span>complete]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "R03"</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>survival_records <span class="ot">&lt;-</span> <span class="fu">which</span>(complete <span class="sc">&amp;</span> Y[, <span class="st">"seedling_survival"</span>] <span class="sc">==</span> <span class="dv">1</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>complete_survival <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="fu">factor</span>(records<span class="sc">$</span>year[survival_records], <span class="at">levels =</span> years))</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>fit_support <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">year =</span> years,</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">counted_among_survival =</span> <span class="fu">as.integer</span>(<span class="fu">rowSums</span>(counts)),</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">complete_survival_records =</span> <span class="fu">as.integer</span>(complete_survival),</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">complete_records =</span> <span class="fu">as.integer</span>(<span class="fu">table</span>(<span class="fu">factor</span>(records<span class="sc">$</span>year[complete], <span class="at">levels =</span> years)))</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(fit_support, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>survival_records &lt;- which(complete &amp; Y[, "seedling_survival"] == 1)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>support &lt;- table(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  year = factor(records$year[complete], levels = years),</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  survival = factor(Y[complete, "seedling_survival"], levels = 0:1)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>fit_support &lt;- data.frame(</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  year = years,</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  counted_among_survival = as.integer(rowSums(counts)),</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  complete_with = as.integer(support[, "1"]),</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  complete_without = as.integer(support[, "0"])</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>print(fit_support, row.names = FALSE)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code> year counted_among_survival complete_survival_records complete_records
- 2005                     33                        33               80
- 2025                     45                        45               80</code></pre>
+<pre><code> year counted_among_survival complete_with complete_without
+ 2005                     33            33               47
+ 2025                     45            45               35</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">any</span>(fit_support<span class="sc">$</span>complete_survival_records <span class="sc">==</span> <span class="dv">0</span>L)) {</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  unsupported_years <span class="ot">&lt;-</span> years[fit_support<span class="sc">$</span>complete_survival_records <span class="sc">==</span> <span class="dv">0</span>L]</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">"No complete records reporting survival in "</span>,</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>       <span class="fu">paste</span>(unsupported_years, <span class="at">collapse =</span> <span class="st">", "</span>),</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>       <span class="st">". Review missing responses before fitting the comparison."</span>)</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>if (any(support == 0L)) {</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  stop("A survival group has no complete records in a comparison year. ",</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>       "Check the table and missing codes before comparing both groups.")</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>reference_year <span class="ot">&lt;-</span> <span class="dv">2015</span></span>
@@ -475,24 +482,30 @@ Optional: simulate and refit once
 </ul>
 <section id="count-one-item-by-year" class="level3">
 <h3 class="anchored" data-anchor-id="count-one-item-by-year">Count one item by year</h3>
-<p>Use this route for a question such as “How often did studies report cooling in each year?” Start with a CSV with one row per study, a year column and an item column. Save it as <code>my-map.csv</code> in your R working folder or replace the filename below with your file path. For the item, use 1 for reported, 0 for checked and absent, and <code>NA</code> or a blank for unknown.</p>
+<p>Use this route for a question such as “How often did studies report cooling in each year?” Start with a CSV with one row per study, a study ID, a year column and an item column. Save it as <code>my-map.csv</code> in your R working folder or replace the filename below with your file path. For the item, use 1 for reported, 0 for checked and absent, and <code>NA</code> or a blank for unknown.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>records <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"my-map.csv"</span>)</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Replace these column names and years with yours.</span></span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>year_column <span class="ot">&lt;-</span> <span class="st">"year"</span></span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>item_column <span class="ot">&lt;-</span> <span class="st">"cooling_reported"</span></span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>years <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2017</span>, <span class="dv">2024</span>)</span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="st">"Check the year and item column names"</span> <span class="ot">=</span></span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>            <span class="fu">all</span>(<span class="fu">c</span>(year_column, item_column) <span class="sc">%in%</span> <span class="fu">names</span>(records)))</span>
-<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>year <span class="ot">&lt;-</span> records[[year_column]]</span>
-<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>reported <span class="ot">&lt;-</span> records[[item_column]]</span>
-<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="st">"Choose two distinct numeric years in order"</span> <span class="ot">=</span></span>
-<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>            <span class="fu">is.numeric</span>(years) <span class="sc">&amp;&amp;</span> <span class="fu">length</span>(years) <span class="sc">==</span> <span class="dv">2</span>L <span class="sc">&amp;&amp;</span></span>
-<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>            <span class="fu">all</span>(<span class="fu">is.finite</span>(years)) <span class="sc">&amp;&amp;</span> years[<span class="dv">1</span>] <span class="sc">&lt;</span> years[<span class="dv">2</span>],</span>
-<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>          <span class="st">"Use a numeric year column"</span> <span class="ot">=</span> <span class="fu">is.numeric</span>(year),</span>
-<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>          <span class="st">"Code the item as numeric 0, 1 or NA"</span> <span class="ot">=</span></span>
-<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>            (<span class="fu">is.numeric</span>(reported) <span class="sc">||</span> <span class="fu">all</span>(<span class="fu">is.na</span>(reported))) <span class="sc">&amp;&amp;</span></span>
-<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>            <span class="fu">all</span>(<span class="fu">is.na</span>(reported) <span class="sc">|</span> reported <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a># Replace these column names and years with yours.</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>id_column &lt;- "study"</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>year_column &lt;- "year"</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>item_column &lt;- "cooling_reported"</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>years &lt;- c(2017, 2024)</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>records &lt;- read.csv("my-map.csv", na.strings = c("", "NA"),</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>                    colClasses = setNames("character", id_column))</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>stopifnot("Check the ID, year and item column names" =</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>            all(c(id_column, year_column, item_column) %in% names(records)))</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>id &lt;- trimws(records[[id_column]])</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>stopifnot("Each study needs one unique, nonblank ID" =</span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>            length(id) == nrow(records) &amp;&amp; !anyNA(id) &amp;&amp;</span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>            all(nzchar(id)) &amp;&amp; !anyDuplicated(id))</span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>year &lt;- records[[year_column]]</span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>reported &lt;- records[[item_column]]</span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>stopifnot("Choose two distinct numeric years in order" =</span>
+<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a>            is.numeric(years) &amp;&amp; length(years) == 2L &amp;&amp;</span>
+<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a>            all(is.finite(years)) &amp;&amp; years[1] &lt; years[2],</span>
+<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a>          "Use a numeric year column" = is.numeric(year),</span>
+<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a>          "Code the item as numeric 0, 1 or NA" =</span>
+<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a>            (is.numeric(reported) || all(is.na(reported))) &amp;&amp;</span>
+<span id="cb26-22"><a href="#cb26-22" aria-hidden="true" tabindex="-1"></a>            all(is.na(reported) | reported %in% c(0, 1)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>selected <span class="ot">&lt;-</span> year <span class="sc">%in%</span> years</span>
